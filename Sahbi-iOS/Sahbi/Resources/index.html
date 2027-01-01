@@ -5322,4 +5322,251 @@ document.addEventListener("visibilitychange",function(){
 })();
 </script>
 
+
+
+<script>
+/* ===== v3.5: Adult own onboarding + Adult AI language help (Adam) =====
+   Mode grid first: Student / Adult.
+   Adult onboarding order: 1) language to learn 2) name + username
+   3) email + password (existing online auth create/login)
+   4) check email verification code/link (existing confirm flow).
+   Then adult home: YouTube videos + Dictionary + AI language help.
+   AI entitlement: Basic = Dictionary+videos only (AI locked),
+   Pro = 20/day, Pro Max = unlimited, trial = 3 AI tastes +
+   full Dictionary. On-device smart helper, NOT cloud AI.
+   Student: grade page; Prep1-3 + Secondary1-3 regular;
+   Primary4-6 -> give phone to adult -> Kids/Parent. */
+(function(){
+ var LANGS=[["ar","🇪🇬 عربي مصري Egyptian Arabic"],["en","🇬🇧 English"],
+  ["zh","🇨🇳 中文 Chinese"],["es","🇪🇸 Español Spanish"],
+  ["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français French"]];
+ var TIPS={ar:"ركّز على اللهجة المصرية: إزيك/عايز/كده، واسمع الجملة وكررها بصوت عالي.",
+  en:"Watch word order (subject + verb + object) and stress the key word.",
+  zh:"Tones change meaning — listen first, then repeat slowly with the pinyin.",
+  es:"Gender + verb endings matter: el/la, and match the verb to the person.",
+  de:"Verb position is king: second position in main clauses, end after weil/dass.",
+  fr:"Silent letters are normal — trust the audio, link words (liaison) when speaking."};
+ var profile={lang:"en",name:"",username:""}, step=0, adultFlow=false;
+ try{var saved=JSON.parse(localStorage.getItem("sahbiAdultProfile")||"null");
+   if(saved&&saved.lang)profile=saved;}catch(e){}
+ function saveProfile(){try{localStorage.setItem("sahbiAdultProfile",
+   JSON.stringify(profile))}catch(e){}}
+ window.sahbiAdultProfile=function(){return profile};
+ window.sahbiAdultOnboardStep=function(){return step};
+ function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){
+   return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function build(){
+  if(document.getElementById("adultOnboard"))return;
+  var ob=document.getElementById("onboard");if(!ob)return;
+  var sec=document.createElement("section");
+  sec.id="adultOnboard";sec.className="card hidden";
+  sec.innerHTML='<h2>🌍 وضع الكبار — Adult Mode</h2>'+
+   '<p class="muted" style="line-height:1.7;font-weight:800">Sahbi | صاحبي — دراسة ولغات للكل / Study + languages for everyone<br>'+
+   'لغات فقط: قاموس + فيديوهات يوتيوب + مساعد ذكي على الجهاز. Languages only: Dictionary, YouTube videos &amp; on-device AI help.</p>'+
+   '<p id="adultStepDots" style="font-weight:900"></p>'+
+   '<div id="adultStep1"><h3>١) عايز تتعلم لغة إيه؟<br><small>Step 1 — What language do you want to learn?</small></h3>'+
+   '<div id="adultLangBtns" style="display:grid;gap:10px">'+
+   LANGS.map(function(x){return '<button class="ghost" data-alang="'+x[0]+
+     '" style="width:100%;padding:16px;font-size:18px;font-weight:900">'+x[1]+'</button>'}).join("")+
+   '</div></div>'+
+   '<div id="adultStep2" class="hidden"><h3>٢) نناديك بإيه؟<br><small>Step 2 — What should we call you?</small></h3>'+
+   '<label>اسمك / Your name</label><input id="adultName" autocomplete="name" maxlength="60">'+
+   '<label>اسم المستخدم / Username</label><input id="adultUser" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="adam_2012" maxlength="30">'+
+   '<p class="msg" id="adultNameMsg"></p>'+
+   '<button class="cta" id="adultToEmail" style="width:100%;padding:16px;font-size:18px">كمّل للإيميل / Continue to email ➡️</button>'+
+   '<button class="ghost" id="adultBack1" style="width:100%;margin-top:10px">رجوع / Back</button></div>';
+  ob.parentNode.insertBefore(sec,ob);
+  sec.querySelectorAll("[data-alang]").forEach(function(b){
+    b.onclick=function(){profile.lang=b.dataset.alang;saveProfile();
+      showStep(2);};});
+  document.getElementById("adultBack1").onclick=function(){showStep(1)};
+  document.getElementById("adultToEmail").onclick=function(){
+    var n=document.getElementById("adultName").value.trim();
+    var u=document.getElementById("adultUser").value.trim().toLowerCase()
+      .replace(/[^a-z0-9_.]/g,"");
+    var msg=document.getElementById("adultNameMsg");
+    if(!n){msg.textContent="اكتب اسمك الأول / Please enter your name";return}
+    if(u.length<3){msg.textContent="اسم المستخدم ٣ حروف على الأقل / Username: at least 3 characters";return}
+    profile.name=n;profile.username=u;saveProfile();showStep(3);};
+ }
+ function dots(){var d=document.getElementById("adultStepDots");if(!d)return;
+  d.textContent="الخطوة "+step+" من ٤ • Step "+step+" of 4 — "+
+   ["","اللغة Language","الاسم Name","الإيميل Email","تأكيد الإيميل Verify email"][step];}
+ function showStep(n){
+  build();step=n;adultFlow=true;
+  document.body.classList.add("adultMode");
+  document.body.classList.remove("kidsMode");
+  var sec=document.getElementById("adultOnboard");
+  var auth=document.getElementById("auth");
+  var ob=document.getElementById("onboard");
+  var gate=document.getElementById("gradeGate");
+  var mode=document.getElementById("modeSelect");
+  [gate,mode].forEach(function(e){if(e)e.classList.add("hidden")});
+  if(n===1||n===2){
+    if(auth)auth.classList.add("hidden");
+    if(ob)ob.classList.add("hidden");
+    if(sec)sec.classList.remove("hidden");
+    document.getElementById("adultStep1").classList.toggle("hidden",n!==1);
+    document.getElementById("adultStep2").classList.toggle("hidden",n!==2);
+    if(n===2){var an=document.getElementById("adultName"),
+      au=document.getElementById("adultUser");
+      if(an&&profile.name)an.value=profile.name;
+      if(au&&profile.username)au.value=profile.username;}
+  }else{ /* 3 email+password, 4 check email: existing auth flow */
+    if(sec)sec.classList.add("hidden");
+    if(ob)ob.classList.add("hidden");
+    if(auth)auth.classList.remove("hidden");
+    ["aName","oName"].forEach(function(id){var e=document.getElementById(id);
+      if(e)e.value=profile.name;});
+    ["aUser","oUser"].forEach(function(id){var e=document.getElementById(id);
+      if(e)e.value=profile.username;});
+    var banner=document.getElementById("adultAuthBanner");
+    if(!banner&&auth){banner=document.createElement("div");
+      banner.id="adultAuthBanner";banner.className="sbConfirmBox";
+      auth.insertBefore(banner,auth.children[2]||null);}
+    if(banner)banner.innerHTML="<p>"+(n===3?
+      "٣) الإيميل وكلمة السر 📧<br><small>Step 3 — Email + password. أهلاً "+esc(profile.name)+
+      " (@"+esc(profile.username)+") — هتتعلم "+esc(profile.lang.toUpperCase())+
+      ". اعمل حساب أو سجّل دخول، وبعدها شيّك على إيميلك لكود/رابط التأكيد.</small>":
+      "٤) شيّك على إيميلك 📬<br><small>Step 4 — Check your email for the verification code/link, then come back and log in. لو ما وصلش، ابعته تاني من الزرار تحت.</small>")+"</p>";
+    var em=document.getElementById("sbEmail2")||document.getElementById("oEmail");
+    if(em&&n===3)try{em.focus()}catch(e){}
+  }
+  dots();window.scrollTo(0,0);
+ }
+ window.sahbiAdultOnboard=showStep;
+ /* intercept Adult on mode grid (capture, before v3.4 onclick) */
+ function hookMode(){
+  build();
+  var mode=document.getElementById("modeSelect");
+  if(mode&&!mode.dataset.v35hook){mode.dataset.v35hook="1";
+    mode.addEventListener("click",function(ev){
+      var b=ev.target.closest?ev.target.closest('[data-mode="adult"]'):null;
+      if(!b)return;
+      ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+      showStep(1);
+    },true);}
+  /* hide Adult button inside student grade page: mode grid decides */
+  var ab=document.querySelector('#gradeGateBtns [data-grade="adult"]');
+  if(ab)ab.classList.add("hidden");
+  var an=document.getElementById("adultGateNote");
+  if(an)an.classList.add("hidden");
+ }
+ /* step 4: existing confirm box appears -> label it step 4 */
+ function watchConfirm(){
+  var box=document.getElementById("sbConfirmBox2")||
+    document.getElementById("oCheckEmail");
+  if(adultFlow&&box&&!box.classList.contains("hidden")&&step===3)
+    showStep(4);
+ }
+ /* after auth, onboard appears for adult -> adult setup, no grade */
+ function watchOnboard(){
+  var ob=document.getElementById("onboard");
+  if(!adultFlow||!ob||ob.classList.contains("hidden"))return;
+  if(step!==3&&step!==4)return;
+  step=0;
+  if(typeof window.sahbiAdultPick==="function")window.sahbiAdultPick();
+  var note=document.getElementById("gradeChosenNote");
+  if(note)note.textContent="🌍 أهلاً "+profile.name+" (@"+profile.username+
+    ") — هتتعلم "+profile.lang.toUpperCase()+
+    " • قاموس وفيديوهات ومساعد ذكي على الجهاز 📚▶️🤖";
+  applyProfileToS();
+ }
+ function applyProfileToS(){
+  try{if(typeof S!=="undefined"&&S){S.mode="adult";S.grade="adult";
+    S.adultLang=profile.lang;S.adultName=profile.name;
+    S.adultUsername=profile.username;
+    if(typeof persist==="function")persist();}}catch(e){}
+ }
+ /* persist profile on saveSetup */
+ if(typeof saveSetup==="function"&&!saveSetup._v35){
+  var _ss=saveSetup;
+  saveSetup=function(){var r=_ss.apply(this,arguments);
+    if(adultFlow){applyProfileToS();
+      if(typeof window.sahbiApplyAdult==="function")window.sahbiApplyAdult();
+      if(typeof show==="function")show("adultHome");}
+    return r};
+  saveSetup._v35=1;window.saveSetup=saveSetup;}
+ /* ---- Adult AI language help (on-device, entitlement-gated) ---- */
+ function aiEntitlement(){
+  var tier=(typeof curTier==="function")?curTier():null;
+  var trial=(typeof trialActive==="function")&&trialActive();
+  if(tier==="promax")return{ok:true,label:"Pro Max: AI بلا حدود ∞"};
+  if(tier==="pro"){
+    var left=(typeof aiLeft==="function")?aiLeft():0;
+    return left>0?{ok:true,label:"Pro: باقي "+left+"/٢٠ النهاردة"}
+      :{ok:false,label:"Pro: خلصت ٢٠ مرة النهاردة — برو ماكس = بلا حدود 👑"};}
+  if(trial){var used=(typeof S!=="undefined"&&S&&S.adultAiTastes)||0;
+    return used<3?{ok:true,trial:true,label:"تجربة: باقي "+(3-used)+" من ٣ مرات AI 🎁 + القاموس كامل"}
+      :{ok:false,label:"خلصت ٣ مرات التجربة — الأساسي قاموس وفيديوهات، وبرو بيفتح AI ٢٠/يوم 👑"};}
+  return{ok:false,label:"الأساسي: قاموس + فيديوهات 📚▶️ — AI مع برو (٢٠/يوم) وبرو ماكس (بلا حدود) 👑"};
+ }
+ window.sahbiAdultAiEntitlement=aiEntitlement;
+ function buildAi(){
+  var home=document.getElementById("adultHome");
+  if(!home||document.getElementById("adultAiCard"))return;
+  var card=document.createElement("div");
+  card.id="adultAiCard";card.className="card";
+  card.innerHTML='<h3>🤖 مساعد اللغة الذكي / AI language help</h3>'+
+   '<p class="muted" style="line-height:1.7">بيشتغل على جهازك (مش ذكاء سحابي) — يشرح الجملة ويديك نصيحة وفيديو. '+
+   'On-device smart helper (not cloud AI): explains your phrase with a tip + video.</p>'+
+   '<p id="adultAiStatus" style="font-weight:900"></p>'+
+   '<textarea id="adultAiIn" rows="2" maxlength="300" placeholder="اكتب جملة عايز تفهمها / Write a phrase you want to understand"></textarea>'+
+   '<button class="cta" id="adultAiGo" style="width:100%;margin-top:10px">اشرحها لي 🤖 Explain it</button>'+
+   '<div id="adultAiOut" class="aiOut" style="margin-top:14px"></div>';
+  home.appendChild(card);
+  document.getElementById("adultAiGo").onclick=explain;
+  renderAiStatus();
+ }
+ function renderAiStatus(){var el=document.getElementById("adultAiStatus");
+  if(el)el.textContent=aiEntitlement().label;}
+ function explain(){
+  var out=document.getElementById("adultAiOut");
+  var ent=aiEntitlement();
+  if(!ent.ok){out.innerHTML="<p>"+esc(ent.label)+"</p>"+
+    '<button class="cta" onclick="show(\'settings\')">رقّي اشتراكك 👑 Upgrade</button>';
+    renderAiStatus();return;}
+  var tier=(typeof curTier==="function")?curTier():null;
+  if(tier==="pro"||tier==="promax"){
+    if(typeof aiUse==="function"&&!aiUse()){renderAiStatus();return;}}
+  if(ent.trial&&typeof S!=="undefined"&&S){
+    S.adultAiTastes=((S.adultAiTastes)||0)+1;
+    try{persist()}catch(e){}}
+  var txt=(document.getElementById("adultAiIn").value||"").trim();
+  var lang=(typeof S!=="undefined"&&S&&S.adultLang)||profile.lang||"en";
+  if(!txt){var d=document.querySelector("#adultDaily div:nth-child(2)");
+    txt=d?d.textContent.trim():"";}
+  var words=txt.split(/\s+/).filter(Boolean);
+  var yt="https://www.youtube.com/results?search_query="+
+    encodeURIComponent(txt+" "+lang+" pronunciation learn");
+  out.innerHTML="<p><b>«"+esc(txt)+"»</b></p>"+
+   "<p>🧩 "+words.length+" كلمة/words: "+words.map(esc).join(" • ")+"</p>"+
+   "<p>💡 "+esc(TIPS[lang]||TIPS.en)+"</p>"+
+   "<p>📚 ترجمها كلمة كلمة في القاموس، واسمع نطقها، وبعدين كررها بصوت عالي ٣ مرات.</p>"+
+   '<a class="ghost" style="display:block;padding:13px;text-decoration:none;font-weight:800" target="_blank" rel="noopener" href="'+yt+'">▶️ فيديو يوتيوب للجملة دي / YouTube for this phrase</a>'+
+   '<button class="ghost" style="width:100%;margin-top:10px" onclick="show(\'dict\');if(typeof renderDict===\'function\')renderDict()">📚 افتح القاموس / Open Dictionary</button>';
+  renderAiStatus();
+ }
+ window.sahbiAdultAiExplain=explain;
+ function boot(){hookMode();buildAi();
+  var n=0,t=setInterval(function(){hookMode();buildAi();
+    watchConfirm();watchOnboard();renderAiStatus();
+    if(++n>60)clearInterval(t)},400);
+  ["auth","onboard"].forEach(function(id){
+    var e=document.getElementById(id);
+    if(e&&window.MutationObserver)
+      new MutationObserver(function(){watchConfirm();watchOnboard()})
+        .observe(e,{attributes:true,attributeFilter:["class"]});});
+  var cb=document.getElementById("sbConfirmBox2")||
+    document.getElementById("oCheckEmail");
+  if(cb&&window.MutationObserver)
+    new MutationObserver(watchConfirm)
+      .observe(cb,{attributes:true,attributeFilter:["class"]});
+ }
+ if(document.readyState==="loading")
+   document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+})();
+</script>
+
 </body></html>
