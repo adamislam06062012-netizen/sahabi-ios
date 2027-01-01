@@ -9,13 +9,25 @@ struct ContentView: View {
     }
 }
 
-/// WKWebView wrapper around the exact Sahbi v2.7 web bundle (Resources/index.html).
+/// WKWebView wrapper around the exact Sahbi v4.7 web bundle (Liquid Glass on iOS) (Resources/index.html).
 /// Online-only account/status logic lives in the bundle + Supabase, same as Android/Windows.
 struct SahbiWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        // iOS 26 Liquid Glass: the bundle is a WKWebView, so glass is CSS
+        // backdrop-filter scoped to html.ios-liquid-glass (see index.html).
+        // Native SwiftUI .glassEffect needs the iOS 26 SDK + a native surface;
+        // deployment target stays iOS 15, so inject the class natively here
+        // (JS UA detection in the bundle is the fallback) and let CSS render
+        // translucent blur, specular highlights, adaptive light/dark glass.
+        let glassScript = WKUserScript(
+            source: "document.documentElement.classList.add('ios-liquid-glass');",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        config.userContentController.addUserScript(glassScript)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         // Persistent storage so the online session survives relaunch.

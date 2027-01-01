@@ -85,7 +85,142 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .joke{overflow-wrap:anywhere}
 img{max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head>
+</style>
+<style id="sahbi-liquid-glass">
+/* Sahbi v4.7 — iOS 26 Liquid Glass (iOS only; Android/Windows unchanged).
+   Native shell also adds .ios-liquid-glass; JS UA check is the fallback.
+   Older iOS: -webkit- prefix; no backdrop-filter => opaque fallback below. */
+html.ios-liquid-glass{
+  --glass-bg:rgba(255,255,255,.52);
+  --glass-bg-strong:rgba(255,255,255,.72);
+  --glass-border:rgba(255,255,255,.68);
+  --glass-spec:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.22);
+  --glass-shadow:0 10px 34px rgba(154,52,18,.16),0 2px 8px rgba(28,25,23,.08);
+  --glass-blur:blur(22px) saturate(190%) brightness(1.04);
+}
+html.ios-liquid-glass body{
+  background:
+    radial-gradient(560px 380px at 12% -6%,rgba(249,115,22,.42),transparent 62%),
+    radial-gradient(520px 420px at 96% 12%,rgba(45,212,191,.30),transparent 60%),
+    radial-gradient(620px 520px at 50% 108%,rgba(244,114,182,.24),transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+}
+html.ios-liquid-glass header{
+  background:linear-gradient(135deg,rgba(234,88,12,.72),rgba(249,115,22,.58));
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-bottom:1px solid rgba(255,255,255,.45);
+  border-radius:0 0 30px 30px;
+  box-shadow:var(--glass-spec),0 12px 32px rgba(234,88,12,.30);
+}
+html.ios-liquid-glass nav{
+  background:var(--glass-bg-strong);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-border);border-radius:999px;
+  box-shadow:var(--glass-spec),var(--glass-shadow);
+}
+html.ios-liquid-glass nav button{border-radius:999px}
+html.ios-liquid-glass nav button.on{
+  background:linear-gradient(135deg,rgba(249,115,22,.34),rgba(249,115,22,.18));
+  box-shadow:var(--glass-spec),0 4px 14px rgba(234,88,12,.22);
+}
+html.ios-liquid-glass .card,
+html.ios-liquid-glass .camBox,
+html.ios-liquid-glass .sbGateBox{
+  background:linear-gradient(135deg,rgba(255,255,255,.50),rgba(255,255,255,.10) 42%,rgba(255,255,255,0) 70%),var(--glass-bg);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-border);border-radius:28px;
+  box-shadow:var(--glass-spec),var(--glass-shadow);
+}
+html.ios-liquid-glass .hero{
+  background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,237,213,.34) 55%,rgba(255,255,255,.18));
+}
+html.ios-liquid-glass button{
+  background:linear-gradient(135deg,rgba(249,115,22,.88),rgba(234,88,12,.78));
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  border:1px solid rgba(255,255,255,.38);border-radius:999px;
+  box-shadow:var(--glass-spec),0 8px 22px rgba(234,88,12,.34);
+}
+html.ios-liquid-glass button.ghost,
+html.ios-liquid-glass .quick .q2,
+html.ios-liquid-glass .sbToggle button{
+  background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.16)),var(--glass-bg);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-spec),var(--glass-shadow);
+}
+html.ios-liquid-glass .sbToggle button.on{
+  background:linear-gradient(135deg,rgba(249,115,22,.90),rgba(234,88,12,.80));color:#fff;
+}
+html.ios-liquid-glass nav button{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ios-liquid-glass nav button.on{
+  background:linear-gradient(135deg,rgba(249,115,22,.34),rgba(249,115,22,.18));
+  box-shadow:var(--glass-spec),0 4px 14px rgba(234,88,12,.22);
+}
+html.ios-liquid-glass .pill,
+html.ios-liquid-glass .jokeCat,
+html.ios-liquid-glass .iconbtn{
+  background:rgba(255,255,255,.34);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  border:1px solid var(--glass-border);box-shadow:var(--glass-spec);
+}
+html.ios-liquid-glass input,
+html.ios-liquid-glass textarea,
+html.ios-liquid-glass select{
+  background:rgba(255,255,255,.58);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid var(--glass-border);border-radius:18px;
+  box-shadow:var(--glass-spec);
+}
+/* Adaptive dark glass (app theme toggles body.dark; system pref feeds it) */
+html.ios-liquid-glass body.dark{
+  --glass-bg:rgba(41,37,36,.52);
+  --glass-bg-strong:rgba(41,37,36,.70);
+  --glass-border:rgba(255,255,255,.20);
+  --glass-spec:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.07);
+  --glass-shadow:0 12px 36px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.30);
+  background:
+    radial-gradient(560px 380px at 12% -6%,rgba(234,88,12,.34),transparent 62%),
+    radial-gradient(520px 420px at 96% 12%,rgba(13,148,136,.28),transparent 60%),
+    radial-gradient(620px 520px at 50% 108%,rgba(147,51,234,.22),transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+}
+html.ios-liquid-glass body.dark .card,
+html.ios-liquid-glass body.dark .camBox,
+html.ios-liquid-glass body.dark .sbGateBox{
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 45%,rgba(255,255,255,0) 72%),var(--glass-bg);
+}
+html.ios-liquid-glass body.dark input,
+html.ios-liquid-glass body.dark textarea,
+html.ios-liquid-glass body.dark select{background:rgba(28,25,23,.58);color:var(--ink)}
+html.ios-liquid-glass body.dark button.ghost,
+html.ios-liquid-glass body.dark .quick .q2,
+html.ios-liquid-glass body.dark .sbToggle button{
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),var(--glass-bg);
+}
+/* Fallbacks: no backdrop-filter (very old WebKit) or reduced transparency */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  html.ios-liquid-glass{--glass-bg:rgba(255,255,255,.94);--glass-bg-strong:rgba(255,255,255,.97)}
+  html.ios-liquid-glass body.dark{--glass-bg:rgba(41,37,36,.95);--glass-bg-strong:rgba(41,37,36,.97)}
+  html.ios-liquid-glass header{background:linear-gradient(135deg,var(--o),var(--o2))}
+}
+@media (prefers-reduced-transparency:reduce){
+  html.ios-liquid-glass{--glass-bg:rgba(255,255,255,.96);--glass-bg-strong:rgba(255,255,255,.98)}
+  html.ios-liquid-glass body.dark{--glass-bg:rgba(41,37,36,.96);--glass-bg-strong:rgba(41,37,36,.98)}
+  html.ios-liquid-glass *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+</style>
+<script id="sahbi-liquid-glass-detect">
+/* iOS-only Liquid Glass gate: iPhone/iPad/iPod UA, or iPad desktop UA + touch.
+   Android WebView and Windows never match, so they stay unchanged. */
+(function(){try{
+  var ua=navigator.userAgent||"";
+  var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(ios)document.documentElement.classList.add("ios-liquid-glass");
+}catch(e){}})();
+</script>
+</head>
 <body>
 <style>
 h2{margin:4px 2px 14px;font-size:24px}h3{margin:0 0 10px;font-size:18px}
