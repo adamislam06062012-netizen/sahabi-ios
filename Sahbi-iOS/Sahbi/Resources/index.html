@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ea580c">
-<title>Sahbi | صاحبي</title><style>
+<title>Sahbi | صاحبي — دراسة ولغات للكل / Study + languages for everyone</title><meta name="description" content="Sahbi | صاحبي — دراسة ولغات للكل / Study + languages for everyone (kids/parents, students, adults). More languages and learnings coming soon."><style>
 :root{--o:#ea580c;--o2:#f97316;--bg:#fff7ed;--ink:#1c1917;--mut:#78716c;--line:#fed7aa;--card:#fff}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -4778,6 +4778,545 @@ document.addEventListener("visibilitychange",function(){
   /* dictionary section is built by earlier script; retry briefly */
   var n=0,t=setInterval(function(){initVideos();
    if(document.getElementById("dictVideos")||++n>20)clearInterval(t)},300);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+})();
+</script>
+
+<script>
+/* ===== v3.4: Adult language mode (Adam 2027-01-01) =====
+   Onboarding grade-first page also offers Adult/كبار - لغات فقط.
+   Adult mode = languages only: Dictionary (translate/pronounce
+   accents/YouTube videos) + language home (target language, daily
+   words/phrases, flashcards, vocab quiz). School subjects, exam
+   countdown, grades and kids wording hidden. Pricing unchanged:
+   Basic 90 EGP/183d essential incl. Dictionary, Pro 150/30 +
+   Pro Max 250/30 optional extras, full dictionary in 3-day trial.
+   Settings can switch back to grade mode. Daily phrases original. */
+(function(){
+ var LANGS=[
+  {id:"ar",label:"🇪🇬 عربي مصري Egyptian Arabic",acc:"ar-EG"},
+  {id:"en",label:"🇬🇧 English",acc:"en-US"},
+  {id:"zh",label:"🇨🇳 中文 Chinese",acc:"zh-CN"},
+  {id:"es",label:"🇪🇸 Español Spanish",acc:"es-ES"},
+  {id:"de",label:"🇩🇪 Deutsch German",acc:"de-DE"},
+  {id:"fr",label:"🇫🇷 Français French",acc:"fr-FR"}];
+ /* [phrase, arabic meaning, pronunciation hint] original daily set */
+ var DAILY={
+  ar:[["إزيك؟ عامل إيه النهاردة؟","How are you? How is your day?","Ezzayak? 3amel eh el naharda?"],
+      ["من فضلك، ممكن تساعدني؟","Please, can you help me?","Men fadlak, momken tesa3edny?"],
+      ["أنا بتعلم كل يوم حاجة جديدة.","I learn something new every day.","Ana bat3allem kol youm haga gedida."],
+      ["الحساب كام لو سمحت؟","How much is the bill, please?","El hesab kam law samaht?"],
+      ["أشوفك بكرة إن شاء الله.","See you tomorrow, God willing.","Ashoofak bokra in shaa Allah."],
+      ["أنا مبسوط إني قابلتك.","I am happy I met you.","Ana mabsoot enny abeltak."],
+      ["ممكن تتكلم بالراحة شوية؟","Can you speak a bit slower?","Momken tetkallem bel raha shwaya?"]],
+  en:[["How is your day going?","يومك ماشي إزاي؟","haw iz yor day GO-ing"],
+      ["Could you help me, please?","ممكن تساعدني من فضلك؟","kud yoo help mee pleez"],
+      ["I am learning a little every day.","أنا بتعلم شوية كل يوم.","ay am LER-ning a LIT-l EV-ree day"],
+      ["How much does this cost?","ده بكام؟","haw much duz this kost"],
+      ["See you tomorrow.","أشوفك بكرة.","see yoo tu-MOR-oh"],
+      ["Nice to meet you.","سعيد إني قابلتك.","nys tu meet yoo"],
+      ["Please speak a little slower.","اتكلم بالراحة شوية من فضلك.","pleez speek a LIT-l SLOW-er"]],
+  zh:[["你今天怎么样？","يومك عامل إيه؟","Nǐ jīntiān zěnmeyàng?"],
+      ["请帮帮我，好吗？","ممكن تساعدني من فضلك؟","Qǐng bāng bāng wǒ, hǎo ma?"],
+      ["我每天学一点点。","أنا بتعلم شوية كل يوم.","Wǒ měitiān xué yì diǎndiǎn."],
+      ["这个多少钱？","ده بكام؟","Zhège duōshǎo qián?"],
+      ["明天见。","أشوفك بكرة.","Míngtiān jiàn."],
+      ["很高兴认识你。","سعيد إني قابلتك.","Hěn gāoxìng rènshi nǐ."],
+      ["请说慢一点。","اتكلم بالراحة شوية من فضلك.","Qǐng shuō màn yìdiǎn."]],
+  es:[["¿Cómo va tu día?","يومك ماشي إزاي؟","KOH-moh bah too DEE-ah"],
+      ["¿Puedes ayudarme, por favor?","ممكن تساعدني من فضلك؟","PWEH-des ah-yoo-DAR-meh por fah-VOR"],
+      ["Aprendo un poco cada día.","أنا بتعلم شوية كل يوم.","ah-PREN-doh oon POH-koh KAH-dah DEE-ah"],
+      ["¿Cuánto cuesta esto?","ده بكام؟","KWAN-toh KWES-tah ES-toh"],
+      ["Hasta mañana.","أشوفك بكرة.","AHS-tah mah-NYAH-nah"],
+      ["Encantado de conocerte.","سعيد إني قابلتك.","en-kahn-TAH-doh deh koh-noh-SER-teh"],
+      ["Habla más despacio, por favor.","اتكلم بالراحة شوية من فضلك.","AH-blah mahs des-PAH-syoh por fah-VOR"]],
+  de:[["Wie läuft dein Tag?","يومك ماشي إزاي؟","vee LOYFT dine tahk"],
+      ["Kannst du mir bitte helfen?","ممكن تساعدني من فضلك؟","kanst doo meer BIT-teh HEL-fen"],
+      ["Ich lerne jeden Tag ein bisschen.","أنا بتعلم شوية كل يوم.","ikh LER-neh YAY-den tahk ine BIS-khen"],
+      ["Wie viel kostet das?","ده بكام؟","vee feel KOS-tet das"],
+      ["Bis morgen.","أشوفك بكرة.","bis MOR-gen"],
+      ["Freut mich, dich kennenzulernen.","سعيد إني قابلتك.","froyt mikh dikh KEN-nen-tsoo-ler-nen"],
+      ["Sprich bitte etwas langsamer.","اتكلم بالراحة شوية من فضلك.","shprikh BIT-teh ET-vas LANG-zah-mer"]],
+  fr:[["Comment se passe ta journée ?","يومك ماشي إزاي؟","koh-MAHN suh pahs tah zhoor-NAY"],
+      ["Tu peux m'aider, s'il te plaît ?","ممكن تساعدني من فضلك؟","too puh meh-DAY seel tuh PLEH"],
+      ["J'apprends un peu chaque jour.","أنا بتعلم شوية كل يوم.","zhah-PRAHN un puh shak ZHOOR"],
+      ["Combien ça coûte ?","ده بكام؟","kom-BYAN sah KOOT"],
+      ["À demain.","أشوفك بكرة.","ah duh-MAN"],
+      ["Ravi de te rencontrer.","سعيد إني قابلتك.","rah-VEE duh tuh rahn-kon-TRAY"],
+      ["Parle plus lentement, s'il te plaît.","اتكلم بالراحة شوية من فضلك.","parl ploo lahn-tuh-MAHN seel tuh PLEH"]]};
+ var chosenAdult=false, flashIdx=0, flashFlip=false, quizIdx=0;
+ function isAdult(){try{
+   if(chosenAdult)return true;
+   if(typeof S!=="undefined"&&S&&(S.mode==="adult"||S.grade==="adult"))return true;
+ }catch(e){} return false}
+ window.sahbiAdultMode=isAdult;
+ function target(){var t=(typeof S!=="undefined"&&S&&S.adultLang)||"en";
+   return DAILY[t]?t:"en"}
+ function dayIdx(){var d=new Date();
+   return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
+ function ensureAdultOption(sel){if(!sel)return;
+   if(!sel.querySelector('option[value="adult"]')){
+     var o=document.createElement("option");o.value="adult";
+     o.textContent="🌍 وضع الكبار — Adult Mode (Languages Only)";
+     sel.appendChild(o);}}
+ /* ---- onboarding: Adult button on grade-first page ---- */
+ function injectGateBtn(){
+   var box=document.getElementById("gradeGateBtns");
+   if(!box||box.querySelector('[data-grade="adult"]'))return;
+   var b=document.createElement("button");
+   b.className="cta";b.dataset.grade="adult";
+   b.style.cssText="width:100%;padding:16px;font-size:18px;font-weight:900";
+   b.textContent="🌍 كبار — لغات فقط — Adult / Languages Only";
+   b.onclick=pickAdult;box.appendChild(b);
+   var gate=document.getElementById("gradeGate");
+   if(gate&&!document.getElementById("adultGateNote")){
+     var p=document.createElement("p");p.id="adultGateNote";
+     p.className="muted";p.style.cssText="line-height:1.7;font-weight:800";
+     p.textContent="🌍 كبار = لغات بس: قاموس + نطق + فيديوهات + كلمات كل يوم، من غير مواد مدرسة ولا امتحانات. Adult = languages only, no school subjects or exams.";
+     gate.appendChild(p);}}
+ function hideSchoolFields(root){
+   ["year","term","type","exam"].forEach(function(id){
+     var e=document.getElementById(id);if(!e)return;
+     e.classList.add("hidden");
+     var lab=e.previousElementSibling;
+     if(lab&&lab.tagName==="LABEL")lab.classList.add("hidden");});}
+ function pickAdult(){
+   chosenAdult=true;
+   ensureAdultOption(document.getElementById("grade"));
+   ensureAdultOption(document.getElementById("sGrade"));
+   var sel=document.getElementById("grade");if(sel)sel.value="adult";
+   var sg=document.getElementById("sGrade");if(sg)sg.value="adult";
+   document.body.classList.add("adultMode");
+   document.body.classList.remove("kidsMode");
+   var gate=document.getElementById("gradeGate"),ob=document.getElementById("onboard");
+   if(gate)gate.classList.add("hidden");
+   if(ob){ob.classList.remove("hidden");hideSchoolFields(ob);
+     if(sel){sel.classList.add("hidden");
+       var lab=sel.previousElementSibling;
+       if(lab&&lab.tagName==="LABEL")lab.classList.add("hidden");}
+     var note=document.getElementById("gradeChosenNote");
+     if(!note){note=document.createElement("p");note.id="gradeChosenNote";
+       note.className="muted";note.style.cssText="font-weight:900;line-height:1.7";
+       ob.insertBefore(note,ob.children[1]||null);}
+     note.textContent="🌍 وضع الكبار — Adult Mode / Languages Only • قاموس ونطق وفيديوهات وكلمات كل يوم 📚▶️";}
+   try{applyAdult()}catch(e){}
+   window.scrollTo(0,0);}
+ window.sahbiAdultPick=pickAdult;
+ /* ---- adult language home ---- */
+ function buildHome(){
+   if(document.getElementById("adultHome"))return;
+   var sec=document.createElement("section");
+   sec.id="adultHome";sec.className="page";
+   sec.innerHTML='<div class="card hero"><h2>🌍 كبار — لغات فقط</h2>'+
+    '<p class="muted" style="line-height:1.7;font-weight:800">Adult language mode: dictionary, pronunciation, YouTube videos, daily phrases, flashcards &amp; vocab quiz. No school subjects, no exam countdown.</p>'+
+    '<p class="muted" style="line-height:1.7">الأساسي 90 جنيه/ترم شامل القاموس (المطلوب للدخول)، برو وبرو ماكس إضافات اختيارية. التجربة ٣ أيام: القاموس كامل. Basic 90 EGP/term essential incl. Dictionary; Pro/Max optional; 3-day trial full dictionary.</p>'+
+    '<label>اللغة اللي عايز تتعلمها / Target language</label>'+
+    '<select id="adultLangSel">'+LANGS.map(function(x){
+      return '<option value="'+x.id+'">'+x.label+'</option>'}).join("")+'</select>'+
+    '<div id="adultDaily" style="margin:16px 0"></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+    '<button class="cta" id="adultSpeak">🔊 قولها / Say it</button>'+
+    '<button class="ghost" id="adultToDict">📚 القاموس / Dictionary</button></div></div>'+
+    '<div class="card"><h3>🃏 بطاقات كلمات / Flashcards</h3>'+
+    '<p id="adultFlash" style="font-size:22px;font-weight:900;line-height:1.6"></p>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+    '<button class="cta" id="adultFlip">اقلب / Flip 👀</button>'+
+    '<button class="ghost" id="adultNextFlash">بطاقة تانية / Next 🃏</button></div></div>'+
+    '<div class="card"><h3>🎯 كويز كلمات / Vocab quiz</h3>'+
+    '<p id="adultQuizQ" style="font-weight:900;line-height:1.7"></p>'+
+    '<div id="adultQuizOpts" style="display:grid;gap:10px"></div>'+
+    '<p id="adultQuizMsg" style="font-weight:900"></p>'+
+    '<button class="ghost" id="adultNextQuiz" style="width:100%">سؤال تاني / Next 🎯</button></div>'+
+    '<div class="card"><h3>▶️ فيديوهات تعليم اللغة / YouTube learning videos</h3>'+
+    '<div id="adultVideos"></div></div>';
+   var main=document.querySelector("main")||document.body;
+   main.appendChild(sec);
+   document.getElementById("adultLangSel").onchange=function(){
+     if(typeof S!=="undefined"&&S){S.adultLang=this.value;
+       try{persist()}catch(e){}}
+     flashIdx=0;flashFlip=false;quizIdx=0;
+     var to=document.getElementById("dictTo");
+     if(to){to.value=this.value;
+       to.dispatchEvent(new Event("change"));}
+     renderAdult();};
+   document.getElementById("adultSpeak").onclick=speakDaily;
+   document.getElementById("adultToDict").onclick=function(){
+     show("dict");if(typeof renderDict==="function")renderDict();};
+   document.getElementById("adultFlip").onclick=function(){
+     flashFlip=!flashFlip;renderAdult();};
+   document.getElementById("adultNextFlash").onclick=function(){
+     flashIdx++;flashFlip=false;renderAdult();};
+   document.getElementById("adultNextQuiz").onclick=function(){
+     quizIdx++;renderAdult();};
+ }
+ function daily(){var arr=DAILY[target()];
+   return arr[dayIdx()%arr.length]}
+ function speakDaily(){var t=target(),txt=daily()[0];
+   var acc=(LANGS.filter(function(x){return x.id===t})[0]||LANGS[1]).acc;
+   try{var u=new SpeechSynthesisUtterance(txt);u.lang=acc;
+     var vs=speechSynthesis.getVoices()||[];
+     var v=vs.filter(function(x){return x.lang===acc})[0]||
+           vs.filter(function(x){return x.lang&&x.lang.indexOf(acc.split("-")[0])===0})[0];
+     if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+ window.sahbiAdultSpeak=speakDaily;
+ function renderAdult(){
+   buildHome();var t=target(),arr=DAILY[t],d=daily();
+   var sel=document.getElementById("adultLangSel");
+   if(sel)sel.value=t;
+   var dd=document.getElementById("adultDaily");
+   if(dd)dd.innerHTML='<div class="muted" style="font-weight:900">☀️ جملة النهاردة / Phrase of the day</div>'+
+     '<div style="font-size:26px;font-weight:900;line-height:1.6">'+d[0]+'</div>'+
+     '<div class="muted" style="line-height:1.7">'+d[1]+'<br>🔤 '+d[2]+'</div>';
+   var f=arr[flashIdx%arr.length];
+   var fe=document.getElementById("adultFlash");
+   if(fe)fe.textContent=flashFlip?(f[1]+" • 🔤 "+f[2]):f[0];
+   /* vocab quiz: meaning -> phrase, deterministic options */
+   var qi=quizIdx%arr.length,q=arr[qi];
+   var opts=[q,arr[(qi+2)%arr.length],arr[(qi+4)%arr.length]];
+   var qe=document.getElementById("adultQuizQ");
+   if(qe)qe.textContent="كيف تقول: «"+q[1]+"» ؟ / How do you say it?";
+   var box=document.getElementById("adultQuizOpts");
+   if(box){box.innerHTML="";
+     opts.forEach(function(o,i){
+       var b=document.createElement("button");
+       b.className="ghost";b.style.cssText="width:100%;padding:14px;font-weight:900";
+       b.textContent=o[0];
+       b.onclick=function(){
+         var m=document.getElementById("adultQuizMsg");
+         if(m)m.textContent=(i===0)?"أحسنت ✅":"غير صحيح. الإجابة الصحيحة: "+q[0];};
+       box.appendChild(b);});}
+   var vb=document.getElementById("adultVideos");
+   if(vb&&typeof window.sahbiDictVideoLinks==="function"){
+     vb.innerHTML=window.sahbiDictVideoLinks(t).map(function(x){
+       return '<a class="ghost" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:8px 0;text-decoration:none;font-weight:800" target="_blank" rel="noopener" href="'+x.url+'">▶️ '+x.label+"</a>"}).join("");}
+ }
+ window.sahbiRenderAdult=renderAdult;
+ /* ---- settings switch ---- */
+ function buildSettings(){
+   ensureAdultOption(document.getElementById("sGrade"));
+   ensureAdultOption(document.getElementById("grade"));
+   var st=document.getElementById("settings");
+   if(!st||document.getElementById("adultSettingsCard"))return;
+   var card=document.createElement("div");
+   card.id="adultSettingsCard";card.className="card";
+   card.innerHTML='<h3>🌍 وضع الكبار / Adult language mode</h3>'+
+    '<p class="muted" style="line-height:1.7">كبار = لغات فقط من غير مواد مدرسة. تقدر ترجع لوضع الصفوف من هنا. Adult = languages only; switch back to grade mode here.</p>'+
+    '<label>الصف لو رجعت لوضع المدرسة / Grade if switching back</label>'+
+    '<select id="adultBackGrade">'+
+    '<option value="prim4">رابعة ابتدائي</option><option value="prim5">خامسة ابتدائي</option><option value="prim6">سادسة ابتدائي</option>'+
+    '<option value="الصف الأول الإعدادي">أولى إعدادي Prep 1</option>'+
+    '<option value="الصف الثاني الإعدادي" selected>تانية إعدادي Prep 2</option>'+
+    '<option value="الصف الثالث الإعدادي">تالتة إعدادي Prep 3</option>'+
+    '<option value="sec1">أولى ثانوي</option><option value="sec2">تانية ثانوي</option><option value="sec3">تالتة ثانوي</option></select>'+
+    '<button class="cta" id="adultOnBtn" style="width:100%;margin-top:10px">🌍 فعّل وضع الكبار — لغات فقط</button>'+
+    '<button class="ghost" id="adultOffBtn" style="width:100%;margin-top:10px">🎓 ارجع لوضع الصفوف / Back to grade mode</button>';
+   st.appendChild(card);
+   document.getElementById("adultOnBtn").onclick=function(){
+     if(typeof S!=="undefined"&&S){S.mode="adult";S.grade="adult";
+       S.adultLang=S.adultLang||"en";try{persist()}catch(e){}}
+     chosenAdult=true;applyAdult();show("adultHome");};
+   document.getElementById("adultOffBtn").onclick=function(){
+     var g=document.getElementById("adultBackGrade").value;
+     chosenAdult=false;
+     if(typeof S!=="undefined"&&S){S.mode="grade";S.grade=g;
+       try{persist()}catch(e){}}
+     var sg=document.getElementById("sGrade");if(sg)sg.value=g;
+     applyAdult();
+     if(typeof apply==="function")apply();
+     show("home");};
+ }
+ /* ---- apply / hide school UI in adult mode ---- */
+ function applyAdult(){
+   buildHome();buildSettings();injectGateBtn();
+   var adult=isAdult();
+   document.body.classList.toggle("adultMode",adult);
+   if(adult)document.body.classList.remove("kidsMode");
+   ["subjects","plan","board"].forEach(function(p){
+     var tab=document.querySelector('#tabs button[data-p="'+p+'"]');
+     if(tab)tab.classList.toggle("hidden",adult);});
+   var kb=document.getElementById("kidsBanner");
+   if(kb&&adult)kb.classList.add("hidden");
+   if(adult){
+     ["sYear","sTerm","sType","sExam"].forEach(function(id){
+       var e=document.getElementById(id);if(!e)return;
+       e.classList.add("hidden");
+       var lab=e.previousElementSibling;
+       if(lab&&lab.tagName==="LABEL")lab.classList.add("hidden");});
+     renderAdult();
+   }else{
+     ["sYear","sTerm","sType","sExam","year","term","type","exam"].forEach(function(id){
+       var e=document.getElementById(id);if(!e)return;
+       e.classList.remove("hidden");
+       var lab=e.previousElementSibling;
+       if(lab&&lab.tagName==="LABEL")lab.classList.remove("hidden");});
+   }
+ }
+ window.sahbiApplyAdult=applyAdult;
+ /* wrap show: adult home replaces school pages */
+ if(typeof show==="function"&&!show._v34){
+   var _show=show;
+   show=function(p){
+     if(isAdult()&&(p==="home"||p==="subjects"||p==="plan"||p==="board")){
+       applyAdult();p="adultHome";}
+     var r=_show(p);
+     if(p==="adultHome"){applyAdult();
+       document.querySelectorAll("#tabs button").forEach(function(b){
+         b.classList.toggle("on",b.dataset.p==="home")});}
+     return r;};
+   show._v34=1;window.show=show;}
+ /* wrap saveSetup: persist adult mode */
+ if(typeof saveSetup==="function"&&!saveSetup._v34){
+   var _ss=saveSetup;
+   saveSetup=function(){
+     var adult=chosenAdult||
+       (document.getElementById("grade")||{}).value==="adult";
+     var r=_ss.apply(this,arguments);
+     if(adult&&typeof S!=="undefined"&&S){
+       S.mode="adult";S.grade="adult";S.adultLang=S.adultLang||"en";
+       try{persist()}catch(e){}
+       applyAdult();show("adultHome");}
+     return r;};
+   saveSetup._v34=1;window.saveSetup=saveSetup;}
+ /* wrap saveSettings: sGrade=adult means adult mode */
+ if(typeof saveSettings==="function"&&!saveSettings._v34){
+   var _sv=saveSettings;
+   saveSettings=function(){
+     var sg=document.getElementById("sGrade");
+     if(sg&&sg.value==="adult"){
+       chosenAdult=true;
+       if(typeof S!=="undefined"&&S){S.mode="adult";S.grade="adult";
+         S.adultLang=S.adultLang||"en";try{persist()}catch(e){}}
+       applyAdult();show("adultHome");return;}
+     chosenAdult=false;
+     if(typeof S!=="undefined"&&S&&S.mode==="adult")S.mode="grade";
+     var r=_sv.apply(this,arguments);applyAdult();return r;};
+   saveSettings._v34=1;window.saveSettings=saveSettings;}
+ /* wrap apply: keep adult UI in sync */
+ if(typeof apply==="function"&&!apply._v34){
+   var _ap=apply;
+   apply=function(){var r=_ap.apply(this,arguments);
+     try{applyAdult()}catch(e){}return r;};
+   apply._v34=1;window.apply=apply;}
+ function boot(){applyAdult();
+   var n=0,t=setInterval(function(){injectGateBtn();applyAdult();
+     if((document.querySelector('[data-grade="adult"]')&&
+         document.getElementById("adultHome"))||++n>20)clearInterval(t)},300);}
+ if(document.readyState==="loading")
+   document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+})();
+</script>
+
+<script>
+/* ===== v3.4 bio/tagline + mature Adult theme (Adam 2027-01-01) =====
+   Sahbi is no longer only a student app:
+   Sahbi | صاحبي — دراسة ولغات للكل / Study + languages for
+   everyone (kids/parents, students, adults). More languages and
+   learnings coming soon. Adult section: mature clean theme
+   (dark navy / teal / gold), adult wording, language-focused.
+   Student/kids themes unchanged. */
+(function(){
+ var TAG="Sahbi | صاحبي — دراسة ولغات للكل / Study + languages for everyone";
+ var SUB="للأطفال والأهل 👨‍👩‍👧 والطلاب 🎓 والكبار 🌍 • Kids/parents, students & adults • لغات وتعلّمات أكتر جاية قريب — more languages & learnings coming soon ✨";
+ window.sahbiTagline=TAG;
+ function tagEl(id,cls){var e=document.getElementById(id);
+   if(e)return e;e=document.createElement("p");e.id=id;
+   e.className=cls||"muted";
+   e.style.cssText="line-height:1.7;font-weight:800";
+   e.innerHTML="<b>"+TAG+"</b><br>"+SUB;return e}
+ function injectBio(){
+   document.title=TAG;
+   var auth=document.getElementById("auth");
+   if(auth&&!document.getElementById("bioAuth")){
+     var a=tagEl("bioAuth");
+     var h=auth.querySelector("h2");
+     if(h&&h.nextSibling)auth.insertBefore(a,h.nextSibling);
+     else auth.appendChild(a);}
+   var ob=document.getElementById("onboard");
+   if(ob&&!document.getElementById("bioOnboard")){
+     ob.insertBefore(tagEl("bioOnboard"),ob.children[1]||null);}
+   var gate=document.getElementById("gradeGate");
+   if(gate&&!document.getElementById("bioGate")){
+     gate.insertBefore(tagEl("bioGate"),gate.children[1]||null);}
+   var tiers=document.getElementById("tierCards");
+   if(tiers&&!document.getElementById("bioPricing")){
+     tiers.parentNode.insertBefore(tagEl("bioPricing"),tiers);}
+   var st=document.getElementById("settings");
+   if(st&&!document.getElementById("bioAbout")){
+     var card=document.createElement("div");
+     card.id="bioAbout";card.className="card";
+     card.innerHTML="<h3>ℹ️ عن صاحبي / About Sahbi</h3>"+
+      "<p class='muted' style='line-height:1.8;font-weight:800'><b>"+TAG+"</b><br>"+SUB+"</p>"+
+      "<p class='muted' style='line-height:1.8'>صاحبي مش للطلاب بس: دراسة للطلاب والأطفال مع أهلهم، ولغات للكبار — وقريب لغات وتعلّمات أكتر. Sahbi is not students-only: study for students & kids with parents, languages for adults — more coming soon.</p>";
+     st.appendChild(card);}
+   var brand=document.querySelector("header .brand b");
+   if(brand&&!document.getElementById("bioHeader")){
+     var s=document.createElement("small");s.id="bioHeader";
+     s.style.cssText="display:block;font-size:11px;font-weight:700;opacity:.92";
+     s.textContent="دراسة ولغات للكل • Study + languages for everyone";
+     brand.appendChild(s);}
+ }
+ /* mature adult theme: navy/teal/gold, clean, no kid colors */
+ var css=document.createElement("style");css.id="adultThemeCss";
+ css.textContent=
+  "body.adultMode{--o:#0f766e;--o2:#115e59;--bg:#0b1220;--ink:#e5e7eb;--mut:#94a3b8;--line:#1e3a4c;--card:#111c2e;background:#0b1220;color:#e5e7eb}"+
+  "body.adultMode header{background:linear-gradient(135deg,#0a1628,#0f2e3d);box-shadow:0 8px 24px #0008;border-bottom:2px solid #c9a227}"+
+  "body.adultMode .card{background:#111c2e;border-color:#1e3a4c;box-shadow:0 6px 24px #0006;border-radius:16px}"+
+  "body.adultMode button{background:linear-gradient(135deg,#0f766e,#134e4a);box-shadow:none;border-radius:12px}"+
+  "body.adultMode button.ghost{background:#16283d;color:#5eead4;border:1px solid #1e3a4c}"+
+  "body.adultMode nav{background:#0a1628;border-top:2px solid #c9a227}"+
+  "body.adultMode nav button{background:transparent;color:#94a3b8}"+
+  "body.adultMode nav button.on{color:#facc15}"+
+  "body.adultMode input,body.adultMode select,body.adultMode textarea{background:#0d1a2b;color:#e5e7eb;border:1px solid #1e3a4c}"+
+  "body.adultMode .muted{color:#94a3b8}"+
+  "body.adultMode h2,body.adultMode h3{color:#f8fafc;letter-spacing:.2px}"+
+  "body.adultMode a.ghost{background:#16283d;color:#5eead4;border:1px solid #1e3a4c;border-radius:12px}"+
+  "body.adultMode .sahbiLogo{filter:grayscale(.25) contrast(1.05)}";
+ document.head.appendChild(css);
+ function boot(){injectBio();
+   var n=0,t=setInterval(function(){injectBio();
+     if((document.getElementById("bioGate")||n>10)&&
+        document.getElementById("bioAbout"))clearInterval(t);
+     if(++n>30)clearInterval(t)},300);}
+ if(document.readyState==="loading")
+   document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+ if(typeof apply==="function"&&!apply._bio34){
+   var _ap=apply;apply=function(){var r=_ap.apply(this,arguments);
+     try{injectBio()}catch(e){}return r};
+   apply._bio34=1;window.apply=apply;}
+})();
+</script>
+
+<script>
+/* ===== v3.4 correction: MODE SELECT FIRST (Adam 2027-01-01) =====
+   First screen is a mode grid, before grade:
+   Kids/Parents 👨‍👩‍👧 | Student 🎓 | Adult 🌍
+   Adult -> adult section/bio/theme/language mode, skip grade.
+   Kids/Student -> grade-first page as before (Primary 4-6 =
+   Parent Mode, else regular). */
+(function(){
+ var modeChosen="";
+ window.sahbiModeChosen=function(){return modeChosen};
+ function build(){
+   if(document.getElementById("modeSelect"))return;
+   var ob=document.getElementById("onboard");if(!ob)return;
+   var sec=document.createElement("section");
+   sec.id="modeSelect";sec.className="card hidden";
+   sec.innerHTML='<h2>👋 أهلاً بيك في صاحبي</h2>'+
+    '<p class="muted" style="line-height:1.7;font-weight:800"><b>Sahbi | صاحبي — دراسة ولغات للكل / Study + languages for everyone</b><br>'+
+    'للأطفال والأهل والطلاب والكبار • Kids/parents, students &amp; adults • لغات وتعلّمات أكتر جاية قريب — more languages &amp; learnings coming soon ✨</p>'+
+    '<p style="font-weight:900">إنت مين؟ اختار وضعك / Who are you? Choose your mode 👇</p>'+
+    '<div style="display:grid;gap:12px">'+
+    
+    '<button class="ghost" data-mode="student" style="width:100%;padding:20px;font-size:19px;font-weight:900">🎓 وضع الطالب — Student Mode<br><small>من رابعة ابتدائي لتالتة ثانوي — Primary 4 to Secondary 3: مواد وكويزات وخطة</small></button>'+
+    '<button class="ghost" data-mode="adult" style="width:100%;padding:20px;font-size:19px;font-weight:900;background:#0a1628;color:#5eead4;border:2px solid #c9a227">🌍 وضع الكبار — Adult Mode<br><small>لغات فقط: قاموس ونطق وفيديوهات، من غير مدرسة</small></button>'+
+    '</div>';
+   ob.parentNode.insertBefore(sec,ob);
+   sec.querySelectorAll("[data-mode]").forEach(function(b){
+     b.onclick=function(){pickMode(b.dataset.mode)};});
+ }
+ function pickMode(m){
+   modeChosen=m;
+   var sec=document.getElementById("modeSelect");
+   if(sec)sec.classList.add("hidden");
+   if(m==="adult"){
+     /* skip grade entirely -> adult onboarding */
+     if(typeof window.sahbiAdultPick==="function")window.sahbiAdultPick();
+     return;}
+   /* kids/student -> grade-first page as before */
+   var gate=document.getElementById("gradeGate");
+   var ob=document.getElementById("onboard");
+   if(ob)ob.classList.add("hidden");
+   if(gate){gate.classList.remove("hidden");
+     /* kids path: primary buttons first/highlighted (already cta) */
+     if(m==="kids"){
+       var note=document.getElementById("modeKidsNote");
+       if(!note){note=document.createElement("p");note.id="modeKidsNote";
+         note.className="muted";note.style.cssText="font-weight:900;line-height:1.7";
+         note.textContent="👨‍👩‍👧 اختاروا صف ابنكم/بنتكم (رابعة/خامسة/سادسة ابتدائي = وضع الأهل):";
+         gate.insertBefore(note,gate.children[1]||null);}}}
+   window.scrollTo(0,0);
+ }
+ window.sahbiPickMode=pickMode;
+ function maybeMode(){
+   build();
+   if(modeChosen)return;
+   var sec=document.getElementById("modeSelect");
+   var gate=document.getElementById("gradeGate");
+   var ob=document.getElementById("onboard");
+   if(!sec)return;
+   var onboardingActive=(gate&&!gate.classList.contains("hidden"))||
+                        (ob&&!ob.classList.contains("hidden"));
+   if(onboardingActive){
+     if(gate)gate.classList.add("hidden");
+     if(ob)ob.classList.add("hidden");
+     sec.classList.remove("hidden");}
+ }
+ function boot(){build();maybeMode();
+   var n=0,t=setInterval(function(){maybeMode();
+     if(++n>40)clearInterval(t)},300);
+   /* keep watching: new account onboarding -> mode grid first again */
+   var auth=document.getElementById("auth");
+   if(auth&&window.MutationObserver){
+     new MutationObserver(function(){
+       if(!auth.classList.contains("hidden"))modeChosen="";
+     }).observe(auth,{attributes:true,attributeFilter:["class"]});}
+   ["onboard","gradeGate"].forEach(function(id){
+     var e=document.getElementById(id);
+     if(e&&window.MutationObserver)
+       new MutationObserver(function(){maybeMode()})
+         .observe(e,{attributes:true,attributeFilter:["class"]});});
+ }
+ if(document.readyState==="loading")
+   document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+})();
+</script>
+
+<script>
+/* v3.4 structure: Primary 4-6 -> give-phone-to-adult screen,
+   then Parent/Kids Mode continues. Kids is inside Student Mode. */
+(function(){
+ var confirmed="";
+ function build(){
+   if(document.getElementById("givePhone"))return;
+   var ob=document.getElementById("onboard");if(!ob)return;
+   var sec=document.createElement("section");
+   sec.id="givePhone";sec.className="card hidden";
+   sec.style.cssText="text-align:center;padding:34px 22px";
+   sec.innerHTML='<div style="font-size:64px">📱👨‍👩‍👧</div>'+
+    '<h2>ادي الموبايل لحد كبير</h2>'+
+    '<p class="muted" style="line-height:1.8;font-weight:800">Give the phone to an adult please 🙏<br>'+
+    'وضع الأطفال بيكمل مع الأهل: متابعة وتشجيع من غير ضغط. Parent/Kids Mode continues with a parent.</p>'+
+    '<button class="cta" id="givePhoneContinue" style="width:100%;padding:18px;font-size:18px;font-weight:900">أنا حد كبير، كمّل ✅ I am an adult, continue</button>';
+   ob.parentNode.insertBefore(sec,ob);
+   document.getElementById("givePhoneContinue").onclick=function(){
+     sec.classList.add("hidden");
+     var g=confirmed;confirmed="";
+     if(g&&typeof window.sahbiGradeGatePick==="function")
+       window.sahbiGradeGatePick(g);};
+ }
+ function hook(){
+   build();
+   document.querySelectorAll('#gradeGateBtns [data-grade]').forEach(function(b){
+     if(b.dataset.givePhoneHook)return;b.dataset.givePhoneHook="1";
+     b.addEventListener("click",function(ev){
+       var v=b.dataset.grade;
+       if((v==="prim4"||v==="prim5"||v==="prim6")&&confirmed!==v){
+         ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();
+         confirmed=v;build();
+         var gate=document.getElementById("gradeGate");
+         if(gate)gate.classList.add("hidden");
+         var sec=document.getElementById("givePhone");
+         if(sec)sec.classList.remove("hidden");
+         window.scrollTo(0,0);}
+     },true);});
+ }
+ window.sahbiGivePhoneHook=hook;
+ function boot(){hook();var n=0,t=setInterval(function(){hook();
+   if(++n>40)clearInterval(t)},300);}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
  else boot();
 })();
