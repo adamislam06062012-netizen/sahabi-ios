@@ -4,24 +4,28 @@ import WebKit
 struct ContentView: View {
     var body: some View {
         SahbiWebView()
-            .ignoresSafeArea(.container, edges: .bottom)
-            .background(Color(red: 0.09, green: 0.07, blue: 0.05))
+            // v4.9: extend under notch + home indicator on ALL edges.
+            // v4.8 ignored only the bottom, so the web view started below
+            // the notch with a dark-brown band above the orange header
+            // (and CSS safe-area padding could double the top gap).
+            // CSS env(safe-area-inset-*) now owns the insets.
+            .ignoresSafeArea()
+            .background(Color(red: 1.0, green: 0.97, blue: 0.93)) // #fff7ed app bg
     }
 }
 
-/// WKWebView wrapper around the exact Sahbi v4.8 web bundle (Liquid Glass on iOS) (Resources/index.html).
-/// Online-only account/status logic lives in the bundle + Supabase, same as Android/Windows.
+/// WKWebView wrapper around the Sahbi v4.9 web bundle (Liquid Glass LITE
+/// on iOS: real blur only on header + nav) (Resources/index.html).
+/// Online-only account/status logic lives in the bundle + Supabase,
+/// same as Android/Windows.
 struct SahbiWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        // iOS 26 Liquid Glass: the bundle is a WKWebView, so glass is CSS
-        // backdrop-filter scoped to html.ios-liquid-glass (see index.html).
-        // Native SwiftUI .glassEffect needs the iOS 26 SDK + a native surface;
-        // deployment target stays iOS 15, so inject the class natively here
-        // (JS UA detection in the bundle is the fallback) and let CSS render
-        // translucent blur, specular highlights, adaptive light/dark glass.
+        // iOS Liquid Glass is CSS scoped to html.ios-liquid-glass (see
+        // index.html). Inject the class natively at document start so
+        // there is no un-glassed first paint; JS UA check is the fallback.
         let glassScript = WKUserScript(
             source: "document.documentElement.classList.add('ios-liquid-glass');",
             injectionTime: .atDocumentStart,
@@ -36,9 +40,23 @@ struct SahbiWebView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
+        // v4.9 perf/layout: opaque web view (v4.8 isOpaque=false forced
+        // alpha compositing of the whole page every frame), page bg
+        // matches the bundle so overscroll/launch never flashes dark.
+        let pageBg = UIColor(red: 1.0, green: 0.97, blue: 0.93, alpha: 1) // #fff7ed
+        webView.isOpaque = true
+        webView.backgroundColor = pageBg
+        webView.scrollView.backgroundColor = pageBg
+        if #available(iOS 15.0, *) {
+            webView.underPageBackgroundColor = pageBg
+        }
+        // CSS env(safe-area-inset-*) handles notch/home indicator;
+        // stop UIKit adding its own content inset on top of it.
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.bounces = false
-        webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0.09, green: 0.07, blue: 0.05, alpha: 1)
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.keyboardDismissMode = .interactive
+        webView.allowsLinkPreview = false
         context.coordinator.webView = webView
 
         if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
