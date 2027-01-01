@@ -4582,8 +4582,8 @@ document.addEventListener("visibilitychange",function(){
    if(typeof entitled==="function"&&entitled())return true;
  }catch(e){} return false}
  window.sahbiDictEntitled=dictEntitled;
- function opts(sel){return LANGS.map(function(x){return '<option value="'+x.id+'"'+(x.id===sel?" selected":"")+">"+x.label+"</option>"}).join("")}
- function accents(id){var x=LANGS.filter(function(y){return y.id===id})[0]||LANGS[1];
+ function opts(sel){return '<option value="">اختار لغتك / Choose your language</option>'+LANGS.map(function(x){return '<option value="'+x.id+'"'+(x.id===sel?" selected":"")+">"+x.label+"</option>"}).join("")}
+ function accents(id){var x=LANGS.filter(function(y){return y.id===id})[0];if(!x)return '<option value="">اختار اللغة الأول</option>';
    return x.accents.map(function(a){return '<option value="'+a[0]+'">'+a[1]+" ("+a[0]+")</option>"}).join("")}
  function build(){
    if(document.getElementById("dict"))return;
@@ -4593,11 +4593,11 @@ document.addEventListener("visibilitychange",function(){
    '<button class="cta" onclick="show(\'settings\')">⚙️</button></div>'+
    '<div id="dictBody"><label id="dictFromL"></label><select id="dictFrom">'+opts("ar")+'</select>'+
    '<button class="ghost" id="dictSwap" style="width:100%"></button>'+
-   '<label id="dictToL"></label><select id="dictTo">'+opts("en")+'</select>'+
+   '<label id="dictToL"></label><select id="dictTo">'+opts("")+'</select>'+
    '<textarea id="dictIn" rows="3"></textarea>'+
    '<button class="cta" id="dictGo" style="width:100%"></button>'+
    '<div id="dictOut" style="font-size:22px;font-weight:900;line-height:1.6;margin:14px 0;min-height:34px"></div>'+
-   '<label id="dictAccentL"></label><select id="dictAccent">'+accents("en")+'</select>'+
+   '<label id="dictAccentL"></label><select id="dictAccent">'+accents("")+'</select>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
    '<button class="cta" id="dictSpeak"></button><button class="ghost" id="dictYt"></button></div></div></div>';
    var main=document.querySelector("main")||document.body;main.appendChild(sec);
@@ -4608,7 +4608,9 @@ document.addEventListener("visibilitychange",function(){
      b.onclick=function(){show("dict");renderDict()};
      nav.appendChild(b);}
    document.getElementById("dictTo").onchange=function(){
-     document.getElementById("dictAccent").innerHTML=accents(this.value)};
+      this.dataset.userPicked="1";
+      if(this.value&&window.sahbiSetChosenLang)sahbiSetChosenLang(this.value);
+      document.getElementById("dictAccent").innerHTML=accents(this.value)};
    document.getElementById("dictSwap").onclick=function(){
      var f=document.getElementById("dictFrom"),t=document.getElementById("dictTo"),v=f.value;
      f.value=t.value;t.value=v;
@@ -4626,15 +4628,21 @@ document.addEventListener("visibilitychange",function(){
    set("dictGo",t.go);set("dictSpeak",t.speak);set("dictYt",t.yt);set("dictSwap",t.swap);
    set("dictAccentL",t.accent);set("dictNav",t.nav);set("dictLockedTxt",t.locked);
    var inp=document.getElementById("dictIn");if(inp)inp.placeholder=t.ph;
-   var lk=document.getElementById("dictLocked"),bd=document.getElementById("dictBody");
+   var toEl=document.getElementById("dictTo"),fromEl=document.getElementById("dictFrom");
+    var chosen=window.sahbiChosenLang?sahbiChosenLang():"";
+    if(toEl&&chosen&&toEl.dataset.userPicked!=="1"){toEl.value=chosen;
+      var accEl=document.getElementById("dictAccent");if(accEl)accEl.innerHTML=accents(chosen);
+      if(fromEl&&fromEl.value===chosen)fromEl.value=(chosen==="ar"?"en":"ar");}
+    var lk=document.getElementById("dictLocked"),bd=document.getElementById("dictBody");
    if(lk)lk.classList.toggle("hidden",ok);if(bd)bd.classList.toggle("hidden",!ok);}
  window.renderDict=renderDict;
- function langOf(id){return LANGS.filter(function(y){return y.id===id})[0]||LANGS[1]}
+ function langOf(id){return LANGS.filter(function(y){return y.id===id})[0]||null}
  function translate(){var t=tr(),out=document.getElementById("dictOut");
    if(!dictEntitled()){renderDict();return}
    var q=(document.getElementById("dictIn").value||"").trim();
    var f=langOf(document.getElementById("dictFrom").value),
-       to=langOf(document.getElementById("dictTo").value);
+        to=langOf(document.getElementById("dictTo").value);
+    if(!f||!to){out.textContent="اختار لغتك الأول من الإعدادات أو من هنا 👇 Choose your language first";return}
    if(!q){out.textContent=t.empty;return}
    if(f.id===to.id){out.textContent=t.same;return}
    out.textContent=t.loading;out.dataset.raw="";
@@ -4657,7 +4665,7 @@ document.addEventListener("visibilitychange",function(){
            vs.filter(function(x){return x.lang&&x.lang.indexOf(acc.split("-")[0])===0})[0];
      if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
  window.sahbiDictSpeak=speak;
- function youtube(){var to=langOf(document.getElementById("dictTo").value);
+ function youtube(){var to=langOf(document.getElementById("dictTo").value);if(!to)return;
    var q=((document.getElementById("dictOut").dataset.raw||"")||
           document.getElementById("dictIn").value||"").trim();
    var query=(q?q+" ":"")+to.yt+" pronunciation learn";
@@ -4901,14 +4909,15 @@ document.addEventListener("visibilitychange",function(){
   franco:"▶️ Videos moqtaraha le ta3leem el logha 3ala YouTube"};
  function ytUrl(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
  window.sahbiDictVideoLinks=function(id){
-  return (VIDS[id]||VIDS.en).map(function(q){return {label:q,url:ytUrl(q)}})};
+  return (VIDS[id]||[]).map(function(q){return {label:q,url:ytUrl(q)}})};
  function renderVideos(){
   var body=document.getElementById("dictBody");if(!body)return;
   var box=document.getElementById("dictVideos");
   if(!box){box=document.createElement("div");box.id="dictVideos";
    box.style.cssText="margin-top:18px;text-align:start";body.appendChild(box);}
   var to=document.getElementById("dictTo");
-  var id=to?to.value:"en";
+  var id=(to&&to.value)||(window.sahbiChosenLang?sahbiChosenLang():"");
+  if(!id){box.innerHTML="<h3>▶️ فيديوهات يوتيوب</h3><p class=\"muted\" style=\"line-height:1.7\">اختار لغتك الأول، ومش هنسألك عن لغة ما اخترتهاش ✅</p>";return}
   var lg=(typeof S!=="undefined"&&S&&S.lang)||"ar";
   var links=window.sahbiDictVideoLinks(id);
   box.innerHTML="<h3>"+(VLAB[lg]||VLAB.ar)+"</h3>"+
@@ -5005,8 +5014,8 @@ document.addEventListener("visibilitychange",function(){
    if(typeof S!=="undefined"&&S&&(S.mode==="adult"||S.grade==="adult"))return true;
  }catch(e){} return false}
  window.sahbiAdultMode=isAdult;
- function target(){var t=(typeof S!=="undefined"&&S&&S.adultLang)||"en";
-   return DAILY[t]?t:"en"}
+ function target(){var t=(window.sahbiChosenLang?sahbiChosenLang():"")||(typeof S!=="undefined"&&S&&S.adultLang)||"";
+   return DAILY[t]?t:""}
  function dayIdx(){var d=new Date();
    return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
  function ensureAdultOption(sel){if(!sel)return;
@@ -5066,7 +5075,7 @@ document.addEventListener("visibilitychange",function(){
     '<p class="muted" style="line-height:1.7;font-weight:800">Adult language mode: dictionary, pronunciation, YouTube videos, daily phrases, flashcards &amp; vocab quiz. No school subjects, no exam countdown.</p>'+
     '<p class="muted" style="line-height:1.7">الأساسي 90 جنيه/ترم شامل القاموس (المطلوب للدخول)، برو وبرو ماكس إضافات اختيارية. التجربة ٣ أيام: القاموس كامل. Basic 90 EGP/term essential incl. Dictionary; Pro/Max optional; 3-day trial full dictionary.</p>'+
     '<label>اللغة اللي عايز تتعلمها / Target language</label>'+
-    '<select id="adultLangSel">'+LANGS.map(function(x){
+    '<select id="adultLangSel"><option value="">اختار لغتك / Choose your language</option>'+LANGS.map(function(x){
       return '<option value="'+x.id+'">'+x.label+'</option>'}).join("")+'</select>'+
     '<div id="adultDaily" style="margin:16px 0"></div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
@@ -5087,6 +5096,7 @@ document.addEventListener("visibilitychange",function(){
    var main=document.querySelector("main")||document.body;
    main.appendChild(sec);
    document.getElementById("adultLangSel").onchange=function(){
+     if(this.value&&window.sahbiSetChosenLang)sahbiSetChosenLang(this.value);
      if(typeof S!=="undefined"&&S){S.adultLang=this.value;
        try{persist()}catch(e){}}
      flashIdx=0;flashFlip=false;quizIdx=0;
@@ -5104,9 +5114,9 @@ document.addEventListener("visibilitychange",function(){
    document.getElementById("adultNextQuiz").onclick=function(){
      quizIdx++;renderAdult();};
  }
- function daily(){var arr=DAILY[target()];
+ function daily(){var arr=DAILY[target()];if(!arr)return ["","",""];
    return arr[dayIdx()%arr.length]}
- function speakDaily(){var t=target(),txt=daily()[0];
+ function speakDaily(){var t=target(),txt=daily()[0];if(!t||!txt)return;
    var acc=(LANGS.filter(function(x){return x.id===t})[0]||LANGS[1]).acc;
    try{var u=new SpeechSynthesisUtterance(txt);u.lang=acc;
      var vs=speechSynthesis.getVoices()||[];
@@ -5118,6 +5128,10 @@ document.addEventListener("visibilitychange",function(){
    buildHome();var t=target(),arr=DAILY[t],d=daily();
    var sel=document.getElementById("adultLangSel");
    if(sel)sel.value=t;
+   if(!t||!arr){var dd0=document.getElementById("adultDaily");
+     if(dd0)dd0.innerHTML='<p style="font-weight:900;line-height:1.7">اختار لغتك من فوق الأول 👆 ومش هنسألك عن أي لغة ما اخترتهاش ✅</p>';
+     ["adultFlash","adultQuizQ","adultQuizOpts","adultQuizMsg","adultVideos"].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=""});
+     return}
    var dd=document.getElementById("adultDaily");
    if(dd)dd.innerHTML='<div class="muted" style="font-weight:900">☀️ جملة النهاردة / Phrase of the day</div>'+
      '<div style="font-size:26px;font-weight:900;line-height:1.6">'+d[0]+'</div>'+
@@ -5168,7 +5182,7 @@ document.addEventListener("visibilitychange",function(){
    st.appendChild(card);
    document.getElementById("adultOnBtn").onclick=function(){
      if(typeof S!=="undefined"&&S){S.mode="adult";S.grade="adult";
-       S.adultLang=S.adultLang||"en";try{persist()}catch(e){}}
+       S.adultLang=(window.sahbiChosenLang?sahbiChosenLang():"")||S.adultLang||"";try{persist()}catch(e){}}
      chosenAdult=true;applyAdult();show("adultHome");};
    document.getElementById("adultOffBtn").onclick=function(){
      var g=document.getElementById("adultBackGrade").value;
@@ -5227,7 +5241,7 @@ document.addEventListener("visibilitychange",function(){
        (document.getElementById("grade")||{}).value==="adult";
      var r=_ss.apply(this,arguments);
      if(adult&&typeof S!=="undefined"&&S){
-       S.mode="adult";S.grade="adult";S.adultLang=S.adultLang||"en";
+       S.mode="adult";S.grade="adult";S.adultLang=(window.sahbiChosenLang?sahbiChosenLang():"")||S.adultLang||"";
        try{persist()}catch(e){}
        applyAdult();show("adultHome");}
      return r;};
@@ -5240,7 +5254,7 @@ document.addEventListener("visibilitychange",function(){
      if(sg&&sg.value==="adult"){
        chosenAdult=true;
        if(typeof S!=="undefined"&&S){S.mode="adult";S.grade="adult";
-         S.adultLang=S.adultLang||"en";try{persist()}catch(e){}}
+         S.adultLang=(window.sahbiChosenLang?sahbiChosenLang():"")||S.adultLang||"";try{persist()}catch(e){}}
        applyAdult();show("adultHome");return;}
      chosenAdult=false;
      if(typeof S!=="undefined"&&S&&S.mode==="adult")S.mode="grade";
@@ -5500,7 +5514,7 @@ document.addEventListener("visibilitychange",function(){
   es:"Gender + verb endings matter: el/la, and match the verb to the person.",
   de:"Verb position is king: second position in main clauses, end after weil/dass.",
   fr:"Silent letters are normal — trust the audio, link words (liaison) when speaking."};
- var profile={lang:"en",name:"",username:""}, step=0, adultFlow=false;
+ var profile={lang:"",name:"",username:""}, step=0, adultFlow=false;
  try{var saved=JSON.parse(localStorage.getItem("sahbiAdultProfile")||"null");
    if(saved&&saved.lang)profile=saved;}catch(e){}
  function saveProfile(){try{localStorage.setItem("sahbiAdultProfile",
@@ -5531,7 +5545,7 @@ document.addEventListener("visibilitychange",function(){
    '<button class="ghost" id="adultBack1" style="width:100%;margin-top:10px">رجوع / Back</button></div>';
   ob.parentNode.insertBefore(sec,ob);
   sec.querySelectorAll("[data-alang]").forEach(function(b){
-    b.onclick=function(){profile.lang=b.dataset.alang;saveProfile();
+    b.onclick=function(){profile.lang=b.dataset.alang;saveProfile();if(window.sahbiSetChosenLang)sahbiSetChosenLang(profile.lang);
       showStep(2);};});
   document.getElementById("adultBack1").onclick=function(){showStep(1)};
   document.getElementById("adultToEmail").onclick=function(){
@@ -5628,7 +5642,7 @@ document.addEventListener("visibilitychange",function(){
  }
  function applyProfileToS(){
   try{if(typeof S!=="undefined"&&S){S.mode="adult";S.grade="adult";
-    S.adultLang=profile.lang;S.adultName=profile.name;
+    S.adultLang=profile.lang;S.chosenLang=profile.lang;S.adultName=profile.name;
     S.adultUsername=profile.username;
     if(typeof persist==="function")persist();}}catch(e){}
  }
@@ -5687,7 +5701,7 @@ document.addEventListener("visibilitychange",function(){
     S.adultAiTastes=((S.adultAiTastes)||0)+1;
     try{persist()}catch(e){}}
   var txt=(document.getElementById("adultAiIn").value||"").trim();
-  var lang=(typeof S!=="undefined"&&S&&S.adultLang)||profile.lang||"en";
+  var lang=(window.sahbiChosenLang?sahbiChosenLang():"")||(typeof S!=="undefined"&&S&&S.adultLang)||profile.lang||"";
   if(!txt){var d=document.querySelector("#adultDaily div:nth-child(2)");
     txt=d?d.textContent.trim():"";}
   var words=txt.split(/\s+/).filter(Boolean);
@@ -5748,7 +5762,7 @@ document.addEventListener("visibilitychange",function(){
   ["مربع محيطه 36، مساحته كام؟",["36","72","81","144"],2],
   ["ACE, BDF, CEG, ?",["DFH","DEH","CFG","DFG"],0],
   ["عربية مشيت 60 كم في ساعة، وبعدين 60 كم في ساعتين. متوسط السرعة؟",["45 كم/س","40 كم/س","50 كم/س","30 كم/س"],1]];
- var cur={lang:"en",level:"A1",topic:"travel phrases"};
+ var cur={lang:"",level:"A1",topic:"travel phrases"};
  var quiz=null, iq=null, iqTimer=null;
  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function langObj(id){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===id)return LANGS[i];return LANGS[1]}
@@ -5760,7 +5774,7 @@ document.addEventListener("visibilitychange",function(){
    if(typeof curTier==="function"&&curTier()==="promax")return true}catch(e){}return false}
  function iqAllowed(){return !isKids()&&typeof window.sahbiIsUltra==="function"&&window.sahbiIsUltra()}
  window.sahbiFreeRoamLangs=function(){return LANGS.map(function(x){return x[0]})};
- window.sahbiFreeRoamVocab=function(lang,level){return (VOCAB[lang]||VOCAB.en)[level]||[]};
+ window.sahbiFreeRoamVocab=function(lang,level){return VOCAB[lang]?(VOCAB[lang][level]||[]):[]};
  window.sahbiIqAllowed=iqAllowed;
  function savedLevel(lang){try{return S&&S.langLevels&&S.langLevels[lang]}catch(e){return null}}
  function speak(word,lang){var code=langObj(lang)[2];
@@ -5777,10 +5791,10 @@ document.addEventListener("visibilitychange",function(){
   var main=document.querySelector("main");if(!main)return;
   var sec=document.createElement("section");sec.id="freeroam";sec.className="page";
   sec.innerHTML='<div class="card hero"><h2>🌍 تجوّل حر في اللغات</h2>'+
-   '<p style="font-weight:900;line-height:1.7">Language Free Roam — اختار أي لغة وأي موضوع، من غير طريق مقفول 🔥 21 لغة!</p>'+
+   '<p style="font-weight:900;line-height:1.7">Language Free Roam — لغتك اللي اخترتها بس، ومواضيع حرة من غير طريق مقفول 🔥</p>'+
    '<p class="muted" style="line-height:1.7">للكبار دي الحاجة الأساسية، وللطلاب والأطفال مع أهلهم كمان. الأساسي 90 جنيه شامل القاموس والتجوّل الحر.</p>'+
    '<div id="frLocked" class="hidden"><p style="font-weight:900">🔒 التجوّل الحر مع الأساسي (90) أو أعلى — أو أيام التجربة.</p><button class="cta" onclick="show(\'settings\')">فعّل / Activate</button></div>'+
-   '<div id="frBody"><label>اللغة / Language</label><select id="frLang">'+
+   '<div id="frBody"><label>لغتك اللي اخترتها / Your chosen language</label><select id="frLang"><option value="">اختار لغتك / Choose your language</option>'+
    LANGS.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join("")+'</select>'+
    '<p id="frSaved" style="font-weight:900"></p>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
@@ -5802,6 +5816,7 @@ document.addEventListener("visibilitychange",function(){
    b.onclick=function(){show("freeroam");render()};
    nav.appendChild(b);}
   document.getElementById("frLang").onchange=function(){cur.lang=this.value;
+    if(cur.lang&&window.sahbiSetChosenLang)sahbiSetChosenLang(cur.lang);
    cur.level=savedLevel(cur.lang)||"A1";document.getElementById("frLevel").value=cur.level;quiz=null;render()};
   document.getElementById("frLevel").onchange=function(){cur.level=this.value;render()};
   document.getElementById("frQuizBtn").onclick=startQuiz;
@@ -5812,7 +5827,7 @@ document.addEventListener("visibilitychange",function(){
   [["home","frCardHome"],["adultHome","frCardAdult"]].forEach(function(pair){
    var host=document.getElementById(pair[0]);if(!host||document.getElementById(pair[1]))return;
    var d=document.createElement("div");d.id=pair[1];d.className="card";
-   d.innerHTML='<h3>🌍 تجوّل حر في اللغات / Language Free Roam</h3><p class="muted" style="line-height:1.7">21 لغة • مستوى A1–C2 • كلمات وخطة على قد مستواك 🔥</p><button class="cta" style="width:100%" onclick="show(\'freeroam\');window.sahbiRenderFreeRoam&&sahbiRenderFreeRoam()">ابدأ التجوّل 🚀</button>';
+   d.innerHTML='<h3>🌍 تجوّل حر في اللغات / Language Free Roam</h3><p class="muted" style="line-height:1.7">لغتك اللي اخترتها بس • مستوى A1–C2 • كلمات وخطة على قد مستواك 🔥</p><button class="cta" style="width:100%" onclick="show(\'freeroam\');window.sahbiRenderFreeRoam&&sahbiRenderFreeRoam()">ابدأ التجوّل 🚀</button>';
    host.insertBefore(d,host.firstChild);});
  }
  function render(){
@@ -5820,7 +5835,14 @@ document.addEventListener("visibilitychange",function(){
   var ok=entitled(),lk=document.getElementById("frLocked"),bd=document.getElementById("frBody");
   if(lk)lk.classList.toggle("hidden",ok);if(bd)bd.classList.toggle("hidden",!ok);
   if(!ok)return;
-  var sel=document.getElementById("frLang");if(sel)sel.value=cur.lang;
+  var chosen=window.sahbiChosenLang?sahbiChosenLang():"";
+   if(chosen&&cur.lang!==chosen){cur.lang=chosen;cur.level=savedLevel(cur.lang)||"A1";
+     var lvEl=document.getElementById("frLevel");if(lvEl)lvEl.value=cur.level;quiz=null}
+   var sel=document.getElementById("frLang");if(sel)sel.value=cur.lang;
+   if(!cur.lang){var sv0=document.getElementById("frSaved");
+     if(sv0)sv0.textContent="اختار لغتك الأول 👆 ومش هنسألك عن أي لغة ما اخترتهاش ✅";
+     ["frTopics","frTopicOut","frVocab","frPlan","frQuiz"].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=""});
+     renderIq();return}
   var sv=savedLevel(cur.lang),svEl=document.getElementById("frSaved");
   if(svEl)svEl.textContent=sv?("مستواك المحفوظ في اللغة دي: "+sv+" ✅ (تقدر تعيد الاختبار)"):"لسه معملتش اختبار مستوى للغة دي 🎯";
   var tb=document.getElementById("frTopics");
@@ -5847,7 +5869,8 @@ document.addEventListener("visibilitychange",function(){
   var days=[["السبت","كلمات الجدول + نطق 🔊"],["الحد","فيديو يوتيوب + كرر بصوت عالي"],["الاتنين","موضوع حر من اختيارك 🧭"],["التلات","قاموس: 5 كلمات جديدة 📚"],["الأربع","كلمات الجدول تاني + مثال من عندك"],["الخميس","محادثة/استماع على مستواك "+cur.level],["الجمعة","خفيف 😌 مراجعة بس"]];
   el.innerHTML=days.map(function(d){return '<div class="planRow"><div><b>'+d[0]+'</b> — '+mins+' دقيقة<br><span class="muted">'+d[1]+'</span></div></div>'}).join("")}
  function startQuiz(){
-  if(!entitled()){render();return}
+   if(!cur.lang){render();return}
+   if(!entitled()){render();return}
   var qs=[];
   LEVELS.forEach(function(lv){VOCAB[cur.lang][lv].slice(0,2).forEach(function(r){
    var others=VOCAB[cur.lang][lv].filter(function(x){return x[1]!==r[1]}).map(function(x){return x[1]});
@@ -5941,21 +5964,26 @@ document.addEventListener("visibilitychange",function(){
  function todayKey(){return new Date().toDateString()}
  function dayNum(){var d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
  function challenge(){
-  var langs=window.sahbiFreeRoamLangs?window.sahbiFreeRoamLangs():["en"];
-  var lang=langs[dayNum()%langs.length],lv=["A1","A2","B1","B2","C1","C2"][dayNum()%6];
-  var rows=window.sahbiFreeRoamVocab?window.sahbiFreeRoamVocab(lang,lv):[["hello","أهلاً"]];
-  var r=rows[dayNum()%rows.length];
-  return {lang:lang,level:lv,word:r[0],meaning:r[1],
-   opts:[r[1],rows[(dayNum()+1)%rows.length][1],rows[(dayNum()+2)%rows.length][1]]}}
+   var lang=window.sahbiChosenLang?sahbiChosenLang():"";
+   if(!lang)return {lang:"",level:"",word:"",meaning:"",opts:[]};
+   var lv=(typeof S!=="undefined"&&S&&S.langLevels&&S.langLevels[lang])||"A1";
+   var rows=window.sahbiFreeRoamVocab?window.sahbiFreeRoamVocab(lang,lv):[];
+   if(!rows.length)return {lang:"",level:"",word:"",meaning:"",opts:[]};
+   var r=rows[dayNum()%rows.length];
+   return {lang:lang,level:lv,word:r[0],meaning:r[1],
+    opts:[r[1],rows[(dayNum()+1)%rows.length][1],rows[(dayNum()+2)%rows.length][1]]}}
  window.sahbiDailyChallenge=challenge;
  function doneToday(){try{return S&&S.dailyChallengeDate===todayKey()}catch(e){return false}}
  function dailyCard(id){
-  var c=challenge();
+   var c=challenge();
+   if(!c.lang)return '<div class="card" id="'+id+'"><h3>⚡ تحدي النهاردة / Daily Challenge</h3>'+
+    '<p style="font-weight:900;line-height:1.7">اختار لغتك الأول، ومش هنسألك عن لغة ما اخترتهاش ✅</p>'+
+    '<button class="cta" style="width:100%" onclick="show(\'settings\')">اختار لغتي / Choose my language</button></div>';
   return '<div class="card" id="'+id+'"><h3>⚡ تحدي النهاردة / Daily Challenge</h3>'+
   '<p style="font-weight:900;line-height:1.7">لغة النهاردة: '+esc(c.lang.toUpperCase())+' • مستوى '+c.level+'<br>معنى «'+esc(c.word)+'» إيه؟</p>'+
   (doneToday()?'<p style="font-weight:900">✅ خلصت تحدي النهاردة +20 XP 🔥</p>':
    c.opts.map(function(o,i){return '<button class="ghost" style="display:block;width:100%;margin:8px 0;padding:14px;font-weight:900" onclick="sahbiDailyAnswer('+i+')">'+esc(o)+'</button>'}).join(""))+
-  '<p class="muted">تحدي جديد كل يوم — لغة ومستوى بيتغيروا 🔁</p></div>'}
+  '<p class="muted">تحدي جديد كل يوم — في لغتك اللي اخترتها بس 🔁</p></div>'}
  window.sahbiDailyAnswer=function(i){var c=challenge();
   if(doneToday())return;
   if(c.opts[i]===c.meaning){try{if(typeof S!=="undefined"&&S){S.dailyChallengeDate=todayKey();S.xp=(S.xp||0)+20;
@@ -6014,8 +6042,10 @@ document.addEventListener("visibilitychange",function(){
    '<input id="friendName" placeholder="اسم صاحبك"><button class="ghost" style="width:100%;margin-top:8px" onclick="sahbiAddFriend()">ضيف صاحب (محلي)</button>';
    board.appendChild(f)}
   var fr=document.getElementById("freeroam");
-  if(fr&&!document.getElementById("voiceCard")){
-   var c=challenge(),v=document.createElement("div");v.id="voiceCard";v.className="card";
+   var oldVoice=document.getElementById("voiceCard");
+   if(oldVoice&&!challenge().lang)oldVoice.remove();
+   if(fr&&challenge().lang&&!document.getElementById("voiceCard")){
+    var c=challenge(),v=document.createElement("div");v.id="voiceCard";v.className="card";
    v.innerHTML='<h3>🎤 تدرّب على النطق / Voice Speaking Practice</h3>'+
    '<p style="font-weight:900;line-height:1.7">قول الكلمة دي: «'+esc(c.word)+'» ('+esc(c.meaning)+')</p>'+
    '<button class="cta" style="width:100%" onclick="sahbiVoicePractice()">🎤 ابدأ الكلام</button>'+
@@ -7414,10 +7444,19 @@ var WORDS=[["apple","تفاحة"],["book","كتاب"],["water","مياه"],["sch
  ["sun","شمس"],["moon","قمر"],["cat","قطة"],["dog","كلب"],["house","بيت"],["car","عربية"],["tree","شجرة"],
  ["happy","سعيد"],["fast","سريع"],["big","كبير"],["small","صغير"],["read","يقرأ"],["write","يكتب"],
  ["learn","يتعلم"],["play","يلعب"]];
-function startWord(){var qs=sh(WORDS).slice(0,8);cur={game:"word",i:0,score:0,qs:qs};renderWord()}
+function startWord(){var chosen=window.sahbiChosenLang?sahbiChosenLang():"";
+ if(!chosen){var w=page();w.innerHTML=head("🔤 Word Match")+
+  '<p style="text-align:center;font-weight:900;line-height:1.7">اختار لغتك الأول، ومش هنسألك عن لغة ما اخترتهاش ✅</p>'+
+  '<button class="mgOpt" onclick="sahbiMgClose();show(\'settings\')">اختار لغتي / Choose my language</button>';return}
+ var pool=WORDS;
+ if(chosen!=="en"&&window.sahbiFreeRoamVocab){pool=[];
+  ["A1","A2","B1","B2","C1","C2"].forEach(function(lv){
+   sahbiFreeRoamVocab(chosen,lv).forEach(function(r){pool.push(r)})});
+  if(pool.length<8)pool=WORDS;}
+ var qs=sh(pool).slice(0,8);cur={game:"word",i:0,score:0,qs:qs,pool:pool};renderWord()}
 function renderWord(){var w=page(),q=cur.qs[cur.i];
  if(!q)return finish("word",cur.score);
- var opts=sh([q[1]].concat(sh(WORDS.filter(function(x){return x[1]!==q[1]})).slice(0,3).map(function(x){return x[1]})));
+ var opts=sh([q[1]].concat(sh((cur.pool||WORDS).filter(function(x){return x[1]!==q[1]})).slice(0,3).map(function(x){return x[1]})));
  cur.ans=q[1];
  w.innerHTML=head("🔤 Word Match")+'<div class="mgHud"><span>سؤال '+(cur.i+1)+'/8</span><span>⭐ '+cur.score+'</span></div>'+
  '<div class="mgBig" dir="ltr">'+esc(q[0])+'</div><p style="text-align:center;font-weight:800">يعني إيه؟</p>'+
@@ -7672,6 +7711,151 @@ function injectHub(){
 function boot(){injectHub();refresh();
   var n=0,t=setInterval(function(){injectHub();refresh();if(++n>14)clearInterval(t)},600)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+
+<script>
+/* ===== v5.3: chosen language only (Adam 2027-01-02) =====
+   One saved chosen learning language. Onboarding, Free Roam,
+   Dictionary, Daily Challenge, Voice, Adult home and the school
+   second-language subject only ask/quiz that language. Nothing
+   rotates through or defaults to a language the user did not
+   pick; changing it happens in Settings (or by explicitly picking
+   a language in Free Roam / Dictionary / Adult home). Core school
+   Arabic + English subjects stay as curriculum. */
+(function(){
+ var LANGS=[["ar","🇪🇬 عربي مصري Egyptian Arabic"],["en","🇬🇧 English"],["zh","🇨🇳 中文 Chinese"],["es","🇪🇸 Español Spanish"],["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français French"],["it","🇮🇹 Italiano Italian"],["pt","🇵🇹 Português Portuguese"],["ru","🇷🇺 Русский Russian"],["ja","🇯🇵 日本語 Japanese"],["ko","🇰🇷 한국어 Korean"],["tr","🇹🇷 Türkçe Turkish"],["hi","🇮🇳 हिन्दी Hindi"],["nl","🇳🇱 Nederlands Dutch"],["sv","🇸🇪 Svenska Swedish"],["el","🇬🇷 Ελληνικά Greek"],["pl","🇵🇱 Polski Polish"],["uk","🇺🇦 Українська Ukrainian"],["id","🇮🇩 Bahasa Indonesia"],["vi","🇻🇳 Tiếng Việt Vietnamese"],["fa","🇮🇷 فارسی Persian/Farsi"]];
+ var IDS=LANGS.map(function(x){return x[0]});
+ function valid(id){return IDS.indexOf(id)>=0?id:""}
+ function label(id){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===id)return LANGS[i][1];return ""}
+ function chosen(){
+  try{if(typeof S!=="undefined"&&S&&valid(S.chosenLang))return S.chosenLang}catch(e){}
+  try{var ls=valid(localStorage.getItem("sahbiChosenLang"));if(ls)return ls}catch(e){}
+  try{if(typeof S!=="undefined"&&S&&valid(S.adultLang))return S.adultLang}catch(e){}
+  try{var p=JSON.parse(localStorage.getItem("sahbiAdultProfile")||"null");
+      if(p&&valid(p.lang))return p.lang}catch(e){}
+  return ""}
+ function setChosen(id){
+  id=valid(id);if(!id)return "";
+  try{localStorage.setItem("sahbiChosenLang",id)}catch(e){}
+  try{if(typeof S!=="undefined"&&S){S.chosenLang=id;S.adultLang=id;
+      if(typeof persist==="function")persist()}}catch(e){}
+  try{var p=JSON.parse(localStorage.getItem("sahbiAdultProfile")||"null")||{};
+      p.lang=id;localStorage.setItem("sahbiAdultProfile",JSON.stringify(p))}catch(e){}
+  syncPickers();syncSubjects();
+  try{if(window.sahbiRenderFreeRoam)sahbiRenderFreeRoam()}catch(e){}
+  try{if(typeof renderDict==="function")renderDict()}catch(e){}
+  try{if(window.sahbiPolishInject)sahbiPolishInject()}catch(e){}
+  return id}
+ window.sahbiChosenLang=chosen;
+ window.sahbiSetChosenLang=setChosen;
+ window.sahbiChosenLangLabel=function(){return label(chosen())};
+ function options(sel){
+  return '<option value="">اختار لغتك / Choose your language</option>'+
+   LANGS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===sel?" selected":"")+">"+x[1]+"</option>"}).join("")}
+ function syncPickers(){
+  var c=chosen();
+  ["chosenLangOnboard","chosenLangSettings"].forEach(function(id){
+   var e=document.getElementById(id);if(e&&e.value!==c)e.value=c});
+  var note=document.getElementById("chosenLangNote");
+  if(note)note.textContent=c?("لغتك اللي اخترتها: "+label(c)+" — الأسئلة والكويزات فيها هي بس ✅")
+                             :"لسه ما اخترتش لغة — مش هنسألك عن أي لغة لحد ما تختار ✅";}
+ function injectPickers(){
+  var ob=document.getElementById("onboard");
+  if(ob&&!document.getElementById("chosenLangOnboard")){
+   var wrap=document.createElement("div");wrap.id="chosenLangOnboardWrap";
+   wrap.innerHTML='<label>اللغة اللي عايز تتعلمها / Language you want to learn</label>'+
+    '<select id="chosenLangOnboard">'+options(chosen())+'</select>'+
+    '<p class="muted" style="line-height:1.7">هنسألك ونعمل كويزات في اللغة دي بس، وتقدر تغيّرها من الإعدادات.</p>';
+   var btn=ob.querySelector("button.cta");
+   if(btn)ob.insertBefore(wrap,btn);else ob.appendChild(wrap);
+   var osel=document.getElementById("chosenLangOnboard");
+   if(osel)osel.onchange=function(){if(this.value)setChosen(this.value)};}
+  var st=document.getElementById("settings");
+  if(st&&!document.getElementById("chosenLangCard")){
+   var card=document.createElement("div");card.id="chosenLangCard";card.className="card";
+   card.innerHTML='<h3>🌍 لغتي / My language</h3>'+
+    '<label>اللغة اللي عايز تتعلمها / Language you want to learn</label>'+
+    '<select id="chosenLangSettings">'+options(chosen())+'</select>'+
+    '<p class="muted" id="chosenLangNote" style="line-height:1.7;font-weight:800"></p>';
+   st.insertBefore(card,st.children[1]||null);
+   var ssel=document.getElementById("chosenLangSettings");
+   if(ssel)ssel.onchange=function(){
+    if(this.value){setChosen(this.value);
+     if(typeof toast==="function")toast("لغتك: "+label(this.value)+" ✅")}};}
+  syncPickers();}
+ /* saveSetup: keep the onboarding pick in the new profile */
+ if(typeof saveSetup==="function"&&!saveSetup._v53){
+  var _ss53=saveSetup;
+  saveSetup=function(){
+   var sel=document.getElementById("chosenLangOnboard");
+   var pick=(sel&&valid(sel.value))||chosen();
+   var r=_ss53.apply(this,arguments);
+   if(pick)setChosen(pick);
+   return r};
+  saveSetup._v53=1;window.saveSetup=saveSetup;}
+ /* ---- school second-language subject = chosen language only ---- */
+ function isSecondLangSubject(i){
+  try{var s=(typeof SUBJ!=="undefined")&&SUBJ[i];if(!s)return false;
+   if(s._secondLang)return true;
+   var hit=i===5||/لغة تانية \(ثانوي\)/.test(s._origName||s.name||"");
+   if(hit)s._secondLang=true;return hit}catch(e){return false}}
+ function vocabQuestions(id){
+  var lv=(typeof S!=="undefined"&&S&&S.langLevels&&S.langLevels[id])||"A1";
+  var rows=(window.sahbiFreeRoamVocab?sahbiFreeRoamVocab(id,lv):[])||[];
+  return rows.map(function(r){
+   var others=rows.filter(function(x){return x[1]!==r[1]}).map(function(x){return x[1]});
+   var opts=[r[1],others[0]||"—",others[1]||"—"];
+   return ["معنى «"+r[0]+"» إيه؟ ("+label(id)+")",opts,0,"«"+r[0]+"» = "+r[1]]})}
+ function syncSubjects(){
+  try{
+   if(typeof SUBJ==="undefined")return;
+   var c=chosen();
+   SUBJ.forEach(function(s,i){
+    if(!isSecondLangSubject(i))return;
+    if(!s._origName)s._origName=s.name;
+    s.name=c?label(c).replace(/^\S+\s/,"")+" (لغتي)":"🌍 اختار لغتك";
+    s.em=c?label(c).split(" ")[0]:"🌍";});
+   if(typeof renderSubjects==="function")renderSubjects();
+  }catch(e){}}
+ window.sahbiSyncChosenSubjects=syncSubjects;
+ if(typeof qsFor==="function"&&!qsFor._v53){
+  var _qs53=qsFor;
+  qsFor=function(i){
+   if(isSecondLangSubject(i)){
+    var c=chosen();if(!c)return [];
+    if(c==="de"&&i===5)return _qs53(i);
+    var all=_qs53(i);
+    if(c==="de"||c==="fr"||c==="es"){
+     var tag={de:"Deutsch",fr:"Français",es:"Español"}[c];
+     var mine=all.filter(function(q){return String(q[0]).indexOf(tag)===0});
+     if(mine.length)return mine;}
+    return vocabQuestions(c);}
+   return _qs53(i)};
+  qsFor._v53=1;window.qsFor=qsFor;}
+ if(typeof quiz==="function"&&!quiz._v53){
+  var _quiz53=quiz;
+  quiz=function(i){
+   if(isSecondLangSubject(i)&&!chosen()){
+    if(typeof toast==="function")toast("اختار لغتك الأول من الإعدادات 🌍");
+    if(typeof show==="function")show("settings");
+    return}
+   return _quiz53(i)};
+  quiz._v53=1;window.quiz=quiz;}
+ /* flashcards: no Deutsch facts unless Deutsch is the chosen language */
+ if(typeof factsFor==="function"&&!factsFor._v53){
+  var _facts53=factsFor;
+  factsFor=function(){
+   var f=_facts53();
+   if(chosen()==="de")return f;
+   return f.filter(function(x){return !/🇩🇪|weil \+|mit ___ Bus|sich interessieren|des Lehrers/.test(x[0]+" "+x[1])})};
+  factsFor._v53=1;window.factsFor=factsFor;}
+ function boot(){injectPickers();syncSubjects();
+  var n=0,t=setInterval(function(){injectPickers();syncSubjects();
+   if(++n>14)clearInterval(t)},600)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+ else boot();
 })();
 </script>
 
