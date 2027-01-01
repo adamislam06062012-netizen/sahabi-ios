@@ -5603,7 +5603,7 @@ document.addEventListener("visibilitychange",function(){
    var g=(typeof S!=="undefined"&&S&&S.grade)||"";return g==="prim4"||g==="prim5"||g==="prim6"}catch(e){return false}}
  function isMax(){try{if(typeof featRank==="function"&&featRank()>=3)return true;
    if(typeof curTier==="function"&&curTier()==="promax")return true}catch(e){}return false}
- function iqAllowed(){return !isKids()&&isMax()}
+ function iqAllowed(){return !isKids()&&typeof window.sahbiIsUltra==="function"&&window.sahbiIsUltra()}
  window.sahbiFreeRoamLangs=function(){return LANGS.map(function(x){return x[0]})};
  window.sahbiFreeRoamVocab=function(lang,level){return (VOCAB[lang]||VOCAB.en)[level]||[]};
  window.sahbiIqAllowed=iqAllowed;
@@ -5720,8 +5720,8 @@ document.addEventListener("visibilitychange",function(){
  function renderIq(){
   var el=document.getElementById("frIq");if(!el)return;
   if(isKids()){el.innerHTML="";return}
-  if(!iqAllowed()){el.innerHTML='<h3>🧠 اختبار ذكاء IQ</h3><p style="font-weight:900;line-height:1.7">🔒 اختبار الـ IQ لبرو ماكس وألترا (طلاب وكبار). الأساسي 90 • برو 150 • برو ماكس 250 • ألترا 350.</p><button class="ghost" onclick="show(\'settings\')">شوف برو ماكس 👑</button>';return}
-  if(!iq)el.innerHTML='<h3>🧠 اختبار ذكاء IQ — برو ماكس 👑</h3><p class="muted" style="line-height:1.7">12 سؤال تفكير، 10 دقايق. للمتعة بس — مش اختبار رسمي ولا طبي 😄</p><button class="cta" onclick="sahbiIqStart()">ابدأ 🧠</button><div id="iqBox"></div>'}
+  if(!iqAllowed()){el.innerHTML='<h3>🧠 اختبار ذكاء IQ</h3><p style="font-weight:900;line-height:1.7">🔒 اختبار الـ IQ لألترا Ultra بس (طلاب وكبار). الأساسي 90 • برو 150 • برو ماكس 250 • ألترا 350.</p><button class="ghost" onclick="show(\'settings\')">شوف ألترا 👑</button>';return}
+  if(!iq)el.innerHTML='<h3>🧠 اختبار ذكاء IQ — ألترا Ultra 👑</h3><p class="muted" style="line-height:1.7">12 سؤال تفكير، 10 دقايق. للمتعة بس — مش اختبار رسمي ولا طبي 😄</p><button class="cta" onclick="sahbiIqStart()">ابدأ 🧠</button><div id="iqBox"></div>'}
  window.sahbiIqStart=function(){if(!iqAllowed()){renderIq();return}
   iq={idx:0,score:0,left:600};clearInterval(iqTimer);
   iqTimer=setInterval(function(){if(!iq){clearInterval(iqTimer);return}iq.left--;
@@ -6308,13 +6308,13 @@ document.addEventListener("visibilitychange",function(){
   var cards=[
    ["basic","الأساسي Basic — المطلوب للدخول Essential","90 جنيه / ترم (183 يوم)",["📚 مواد وكويزات وخطط","📖 قاموس 21 لغة + فيديوهات","🤖 ذكاء بـ10 عملات/مرة"]],
    ["pro","برو Pro — إضافة اختيارية","150 جنيه / شهر (30 يوم)",["كل الأساسي","🤖 ذكاء 20/يوم وبعدها عملات","🧠 أدوات مذاكرة أعمق"]],
-   ["promax","برو ماكس Pro Max — إضافة اختيارية","250 جنيه / شهر (30 يوم)",["كل برو","🤖 ذكاء بلا حدود + 🧠 IQ","😂 700 نكتة مجانًا + ثيمات"]],
-   ["ultra","ألترا Ultra 👑 — إضافة اختيارية، الأقوى","350 جنيه / شهر (30 يوم)",["كل برو ماكس بالكامل","💻 برمجة Python/C++/JS — ٥ دروس/يوم","🛡️ أمن سيبراني دفاعي — ٥/يوم","📈 تحليلات + 🏅 شهادة تقدم","🎨 ثيمات حصرية + 🖼️ إطار مخصص","🪙 عملات ٥× + 🚀 أولوية/مبكر"]]];
+   ["promax","برو ماكس Pro Max — إضافة اختيارية","250 جنيه / شهر (30 يوم)",["كل برو","🤖 ذكاء بلا حدود","😂 700 نكتة مجانًا + ثيمات"]],
+   ["ultra","ألترا Ultra 👑 — إضافة اختيارية، الأقوى","350 جنيه / شهر (30 يوم)",["كل برو ماكس بالكامل","💻 برمجة Python/C++/JS — ٥ دروس/يوم","🛡️ أمن سيبراني دفاعي — ٥/يوم","📈 تحليلات + 🏅 شهادة تقدم","🎨 ثيمات حصرية + 🖼️ إطار مخصص","🧠 اختبار IQ ألترا بس + 🎯 Focus","🪙 عملات ٥× + 🚀 أولوية/مبكر"]]];
   var rows=[
    ["السعر","90/ترم","150/شهر","250/شهر","350/شهر"],
    ["قاموس + لغات + يوتيوب","✅","✅","✅","✅"],
    ["ذكاء صاحبي (على الجهاز)","10 عملات/مرة","20/يوم","بلا حدود","بلا حدود"],
-   ["اختبار IQ","—","—","✅","✅"],
+   ["اختبار IQ","—","—","—","✅ ألترا بس"],
    ["برمجة Python/C++/JS","—","—","—","✅ ٥/يوم"],
    ["أمن سيبراني دفاعي","—","—","—","✅ ٥/يوم"],
    ["تحليلات متقدمة + شهادة","—","—","تقرير","✅ كاملة"],
@@ -6351,6 +6351,535 @@ document.addEventListener("visibilitychange",function(){
   show._v37=1;window.show=show}
  function boot(){build();pricing();var n=0,t=setInterval(function(){build();pricing();injectSubjectYt();if(++n>12)clearInterval(t)},500)}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+<script>
+/* ===== v3.8 ULTRA CHESS + DUO (Adam 2027-01-01) =====
+ Ultra 350/30d only, all modes (kids big buttons). Bot/friend/global/
+ duo 2v2 relay. Legal moves, check/mate/stalemate, timers, puzzles,
+ lessons unlimited/day, Elo. Coach personas are original styles only,
+ NOT real Magnus Carlsen/GothamChess/Alien Gambit, not affiliated. */
+(function(){
+"use strict";
+var GLYPH={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+var VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+function isUltra(){return typeof window.sahbiIsUltra==="function"&&window.sahbiIsUltra()}
+function isProPlus(){try{if(isUltra())return true;
+ if(typeof curTier==="function"&&["pro","promax","ultra"].indexOf(curTier())>=0)return true;
+ if(typeof featRank==="function"&&featRank()>=2)return true;
+ return typeof S!=="undefined"&&S&&["pro","promax","ultra"].indexOf(S.tier)>=0&&(S.plusUntil||0)>Date.now()}catch(e){return false}}
+window.sahbiIsProPlus=isProPlus;
+function kids(){return document.body.classList.contains("kidsMode")}
+function save(){try{if(typeof saveState==="function")saveState();else localStorage.setItem("sahbiState",JSON.stringify(S))}catch(e){}}
+var _fallback={elo:800,games:0,wins:0,puzzles:0,lessons:0,duoWins:0};function st(){try{if(typeof S!=="undefined"&&S){if(!S.chess)S.chess={elo:800,games:0,wins:0,puzzles:0,lessons:0,duoWins:0};return S.chess}}catch(e){}return _fallback}
+/* ---- engine: board[64], a8=0 .. h1=63, white uppercase ---- */
+function startBoard(){var b=new Array(64).fill("");var back="rnbqkbnr";
+ for(var i=0;i<8;i++){b[i]=back[i];b[8+i]="p";b[48+i]="P";b[56+i]=back[i].toUpperCase()}return b}
+function color(p){return !p?"":(p===p.toUpperCase()?"w":"b")}
+function xy(i){return[i%8,(i/8)|0]} function idx(x,y){return y*8+x}
+function inB(x,y){return x>=0&&x<8&&y>=0&&y<8}
+function attacked(b,sq,by){var x=sq%8,y=(sq/8)|0,i,dx,dy,nx,ny,p;
+ var kn=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+ for(i=0;i<8;i++){nx=x+kn[i][0];ny=y+kn[i][1];if(inB(nx,ny)&&b[idx(nx,ny)]===(by==="w"?"N":"n"))return true}
+ for(dx=-1;dx<=1;dx++)for(dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;nx=x+dx;ny=y+dy;
+  if(inB(nx,ny)&&b[idx(nx,ny)]===(by==="w"?"K":"k"))return true}
+ var py=by==="w"?y+1:y-1; /* white pawns move up (y-1), so attacker sits below */
+ [-1,1].forEach(function(d){});
+ for(i=-1;i<=1;i+=2){nx=x+i;if(inB(nx,py)&&b[idx(nx,py)]===(by==="w"?"P":"p"))return true}
+ var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ for(i=0;i<8;i++){dx=dirs[i][0];dy=dirs[i][1];nx=x+dx;ny=y+dy;
+  while(inB(nx,ny)){p=b[idx(nx,ny)];if(p){if(color(p)===by){var t=p.toLowerCase();
+    if(i<4&&(t==="r"||t==="q"))return true;if(i>=4&&(t==="b"||t==="q"))return true}break}
+   nx+=dx;ny+=dy}}
+ return false}
+function kingSq(b,c){return b.indexOf(c==="w"?"K":"k")}
+function pseudo(b,turn,ep,castle){var moves=[],i,p,c,x,y;
+ for(i=0;i<64;i++){p=b[i];if(!p||color(p)!==turn)continue;c=xy(i);x=c[0];y=c[1];var t=p.toLowerCase();
+  function add(to,extra){var m={from:i,to:to,piece:p,capture:b[to]||""};if(extra)for(var k in extra)m[k]=extra[k];moves.push(m)}
+  if(t==="p"){var dir=turn==="w"?-1:1,startY=turn==="w"?6:1,promoY=turn==="w"?0:7;
+   if(inB(x,y+dir)&&!b[idx(x,y+dir)]){add(idx(x,y+dir),y+dir===promoY?{promo:turn==="w"?"Q":"q"}:null);
+    if(y===startY&&!b[idx(x,y+2*dir)])add(idx(x,y+2*dir),{dbl:true})}
+   [-1,1].forEach(function(dx){var nx=x+dx,ny=y+dir;if(!inB(nx,ny))return;var to=idx(nx,ny);
+    if(b[to]&&color(b[to])!==turn)add(to,ny===promoY?{promo:turn==="w"?"Q":"q"}:null);
+    else if(to===ep)add(to,{epCap:true})})}
+  else if(t==="n"||t==="k"){var ds=t==="n"?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]
+    :[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+   ds.forEach(function(d){var nx=x+d[0],ny=y+d[1];if(!inB(nx,ny))return;var to=idx(nx,ny);
+    if(!b[to]||color(b[to])!==turn)add(to)});
+   if(t==="k"&&castle){var home=turn==="w"?60:4,opp=turn==="w"?"b":"w";
+    if(i===home&&!attacked(b,home,opp)){
+     if(castle[turn+"K"]&&!b[home+1]&&!b[home+2]&&b[home+3]===(turn==="w"?"R":"r")
+       &&!attacked(b,home+1,opp)&&!attacked(b,home+2,opp))add(home+2,{castle:"K"});
+     if(castle[turn+"Q"]&&!b[home-1]&&!b[home-2]&&!b[home-3]&&b[home-4]===(turn==="w"?"R":"r")
+       &&!attacked(b,home-1,opp)&&!attacked(b,home-2,opp))add(home-2,{castle:"Q"})}}}
+  else{var dirs=t==="b"?[[1,1],[1,-1],[-1,1],[-1,-1]]:t==="r"?[[1,0],[-1,0],[0,1],[0,-1]]
+     :[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+   dirs.forEach(function(d){var nx=x+d[0],ny=y+d[1];
+    while(inB(nx,ny)){var to=idx(nx,ny);if(!b[to])add(to);
+     else{if(color(b[to])!==turn)add(to);break}nx+=d[0];ny+=d[1]}})}}
+ return moves}
+function apply(b,m){var nb=b.slice();nb[m.to]=m.promo||m.piece;nb[m.from]="";
+ if(m.epCap)nb[m.to+(color(m.piece)==="w"?8:-8)]="";
+ if(m.castle==="K"){nb[m.to-1]=nb[m.to+1];nb[m.to+1]=""}
+ if(m.castle==="Q"){nb[m.to+1]=nb[m.to-2];nb[m.to-2]=""}
+ return nb}
+function legal(b,turn,ep,castle){return pseudo(b,turn,ep,castle).filter(function(m){
+ var nb=apply(b,m);return !attacked(nb,kingSq(nb,turn),turn==="w"?"b":"w")})}
+function status(b,turn,ep,castle){var ms=legal(b,turn,ep,castle);
+ var chk=attacked(b,kingSq(b,turn),turn==="w"?"b":"w");
+ if(!ms.length)return chk?"checkmate":"stalemate";return chk?"check":"play"}
+function evaluate(b){var s=0;for(var i=0;i<64;i++){var p=b[i];if(!p)continue;
+ var v=VAL[p.toLowerCase()];var x=i%8,y=(i/8)|0;
+ if(p.toLowerCase()==="p")v+=(color(p)==="w"?(6-y):(y-1))*6;
+ if(x>=2&&x<=5&&y>=2&&y<=5)v+=12;
+ s+=color(p)==="w"?v:-v}return s}
+function search(b,turn,ep,castle,depth,alpha,beta){var ms=legal(b,turn,ep,castle);
+ if(!ms.length)return attacked(b,kingSq(b,turn),turn==="w"?"b":"w")?(turn==="w"?-99999:99999):0;
+ if(depth===0)return evaluate(b);
+ ms.sort(function(a,c){return (c.capture?VAL[c.capture.toLowerCase()]:0)-(a.capture?VAL[a.capture.toLowerCase()]:0)});
+ var i,m,nb,nep,nc;
+ if(turn==="w"){var best=-1e9;for(i=0;i<ms.length;i++){m=ms[i];nb=apply(b,m);
+   nep=m.dbl?(m.from+m.to)/2:-1;nc=nextCastle(castle,m);
+   best=Math.max(best,search(nb,"b",nep,nc,depth-1,alpha,beta));alpha=Math.max(alpha,best);
+   if(beta<=alpha)break}return best}
+ var best2=1e9;for(i=0;i<ms.length;i++){m=ms[i];nb=apply(b,m);
+  nep=m.dbl?(m.from+m.to)/2:-1;nc=nextCastle(castle,m);
+  best2=Math.min(best2,search(nb,"w",nep,nc,depth-1,alpha,beta));beta=Math.min(beta,best2);
+  if(beta<=alpha)break}return best2}
+function nextCastle(castle,m){var c={wK:castle.wK,wQ:castle.wQ,bK:castle.bK,bQ:castle.bQ};
+ if(m.piece==="K"){c.wK=c.wQ=false}if(m.piece==="k"){c.bK=c.bQ=false}
+ if(m.from===63||m.to===63)c.wK=false;if(m.from===56||m.to===56)c.wQ=false;
+ if(m.from===7||m.to===7)c.bK=false;if(m.from===0||m.to===0)c.bQ=false;return c}
+function botMove(b,turn,ep,castle,level){var ms=legal(b,turn,ep,castle);if(!ms.length)return null;
+ if(level===1&&Math.random()<0.55)return ms[(Math.random()*ms.length)|0];
+ var depth=level===1?1:level===2?2:3,scored=ms.map(function(m){
+  var nb=apply(b,m);var s=search(nb,turn==="w"?"b":"w",m.dbl?(m.from+m.to)/2:-1,nextCastle(castle,m),depth-1,-1e9,1e9);
+  return{m:m,s:turn==="w"?s:-s}});
+ scored.sort(function(a,c){return c.s-a.s});
+ var pool=level===1?scored.slice(0,Math.min(6,scored.length)):level===2?scored.slice(0,Math.min(3,scored.length)):scored.slice(0,1);
+ return pool[(Math.random()*pool.length)|0].m}
+function eloDelta(my,opp,score){var exp=1/(1+Math.pow(10,(opp-my)/400));
+ var K=st().games<10?40:24;return Math.round(K*(score-exp))}
+function sqName(i){return "abcdefgh"[i%8]+(8-((i/8)|0))}
+/* ---- game state ---- */
+var G=null,timerT=null;
+function newGame(mode,level,oppElo){G={b:startBoard(),turn:"w",ep:-1,castle:{wK:1,wQ:1,bK:1,bQ:1},
+ sel:-1,mode:mode||"bot",level:level||2,oppElo:oppElo||(level===1?600:level===3?1400:1000),
+ over:false,msg:"",times:{w:600,b:600},rated:isUltra(),moves:[]};startTimer();render()}
+function startTimer(){clearInterval(timerT);timerT=setInterval(function(){
+ if(!G||G.over)return;G.times[G.turn]--;if(G.times[G.turn]<=0){G.times[G.turn]=0;
+  finish(G.turn==="w"?"b":"w","⏰ الوقت خلص!")}paintClock()},1000)}
+function paintClock(){var e=document.getElementById("chessClock");if(e&&G)
+ e.textContent="⏱️ أبيض "+fmt(G.times.w)+" • أسود "+fmt(G.times.b)}
+function fmt(s){return ((s/60)|0)+":"+("0"+(s%60)).slice(-2)}
+function finish(winner,why){if(!G||G.over)return;G.over=true;clearInterval(timerT);
+ var score=winner==="w"?1:winner==="draw"?0.5:0,c=st(),d=0;
+ if(G.rated){d=eloDelta(c.elo,G.oppElo,score);c.elo=Math.max(100,c.elo+d);c.games++;
+  if(score===1)c.wins++}
+ G.msg=(winner==="draw"?"🤝 تعادل!":winner==="w"?"🏆 كسبت!":"💀 خسرت")+" "+(why||"")+
+  (G.rated?" • Elo "+c.elo+" ("+(d>=0?"+":"")+d+")":"");save();render()}
+function doMove(m){G.b=apply(G.b,m);G.castle=nextCastle(G.castle,m);
+ G.ep=m.dbl?(m.from+m.to)/2:-1;G.moves.push(sqName(m.from)+sqName(m.to));
+ G.turn=G.turn==="w"?"b":"w";G.sel=-1;
+ var s=status(G.b,G.turn,G.ep,G.castle);
+ if(s==="checkmate")return finish(G.turn==="w"?"b":"w","كش مات ♟️");
+ if(s==="stalemate")return finish("draw","جمود");
+ G.msg=s==="check"?"⚠️ كش!":"";render();
+ if(!G.over&&G.mode==="bot"&&G.turn==="b")setTimeout(function(){
+  var bm=botMove(G.b,"b",G.ep,G.castle,G.level);if(bm)doMove(bm)},350)}
+function tap(i){if(!G||G.over)return;if(!isUltra()&&!((isProPlus()||guestDuo)&&G.mode==="friend"))return;
+ if(G.mode==="bot"&&G.turn!=="w")return;
+ if(G.sel>=0){var ms=legal(G.b,G.turn,G.ep,G.castle).filter(function(m){return m.from===G.sel&&m.to===i});
+  if(ms.length)return doMove(ms[0])}
+ if(G.b[i]&&color(G.b[i])===G.turn){G.sel=i;render()}else{G.sel=-1;render()}}
+window.sahbiChessTap=tap;
+/* ---- puzzles & lessons (original) ---- */
+var PUZZLES=[
+ {name:"مات في ١ — الملكة",setup:{"6":"k","13":"p","14":"p","15":"p","41":"Q","60":"K"},turn:"w",hint:"الملكة للصف الأخير Qb8#",yt:"chess mate in 1 puzzles beginner"},
+ {name:"مات في ١ — الرخ",setup:{"6":"k","13":"p","14":"p","15":"p","56":"R","60":"K"},turn:"w",hint:"الرخ للصف الأخير Ra8#",yt:"rook mate in 1 chess puzzle"},
+ {name:"كش بالحصان",setup:{"4":"k","28":"N","60":"K","59":"Q"},turn:"w",hint:"الحصان يقفز — دور على مربع يهاجم الملك",yt:"knight check chess tactics beginner"}];
+var COACHES=[
+ {name:"🧠 مدرب الأسلوب الهادي (Magnus-style)",note:"أسلوب مستوحى بس — مش ماجنوس كارلسن الحقيقي ومش تابع ليه.",
+  lessons:[["النهايات تكسب","بدّل القطع وانت كسبان، وادفع البيادق في النهاية.","chess endgame basics"],
+   ["الصبر","متستعجلش الهجوم، حسّن أضعف قطعة الأول.","chess positional play beginner"]]},
+ {name:"🔥 مدرب الأسلوب الحماسي (Gotham-style)",note:"أسلوب مستوحى بس — مش GothamChess الحقيقي ومش تابع ليه.",
+  lessons:[["التضحية الصح","ضحّي لما الكش مات أو كسب مادة واضح بعدها.","chess sacrifice tactics"],
+   ["افتتاحيات سريعة","طوّر الحصان والفيل وبيّت بدري.","chess openings beginner"]]},
+ {name:"👽 درس Alien Gambit",note:"درس افتتاحية بأسلوب مستوحى — مش صاحب القناة الحقيقي ومش تابع ليه.",
+  lessons:[["فكرة الجامبت","ادفع بيدق بدري عشان تفتح خطوط وتطوّر بسرعة — واحسب قبل ما تضحي.","alien gambit chess opening"],
+   ["الهجوم على الملك","افتح ملف على الملك اللي لسه في النص.","chess attack king center"]]}];
+var puzzle=null;
+function startPuzzle(n){var p=PUZZLES[n];var b=new Array(64).fill("");
+ Object.keys(p.setup).forEach(function(k){b[+k]=p.setup[k]});
+ G={b:b,turn:p.turn,ep:-1,castle:{},sel:-1,mode:"puzzle",level:2,oppElo:1000,
+  over:false,msg:"🧩 "+p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],puzzle:n};
+ render()}
+window.sahbiChessPuzzle=startPuzzle;
+var _doMove=doMove;
+doMove=function(m){var wasPuzzle=G&&G.mode==="puzzle";
+ _doMove(m);
+ if(wasPuzzle&&G.over&&G.msg.indexOf("كسبت")>=0){st().puzzles++;save();render()}};
+/* ---- duo relay ---- */
+var DUO_Q=[["2+2×3 = ؟",["8","12","6"],0],["عاصمة مصر؟",["القاهرة","الجيزة","إسكندرية"],0],
+ ["Water formula?",["CO2","H2O","O2"],1],["أكبر كوكب؟",["زحل","المشتري","المريخ"],1],
+ ["15% of 200?",["20","30","45"],1],["ماضي go؟",["goed","went","gone to"],1]];
+var duo=null,guestDuo=false;
+window.sahbiDuoGuestJoin=function(){var c=(document.getElementById('duoGuestCode')||{}).value||'';guestDuo=true;duoStart();onlineMsg='🎟️ دخلت كضيف ديو مجانًا'+(c?' بكود '+c:'')+' — المضيف بس هو اللي محتاج Pro+';render()};
+function duoStart(){duo={round:0,score:0,opp:0,turn:"you"};render()}
+window.sahbiDuoStart=duoStart;
+window.sahbiDuoAnswer=function(i){if(!duo)return;var q=DUO_Q[duo.round%DUO_Q.length];
+ if(i===q[2])duo.score+=10;duo.opp+=Math.random()<0.5?10:0;duo.round++;
+ if(duo.round>=6){if(duo.score>duo.opp)st().duoWins++;
+  duo.msg=duo.score>duo.opp?"🏆 الديو بتاعك كسب!":duo.score===duo.opp?"🤝 تعادل الديو":"💀 الديو التاني كسب";
+  save()}render()};
+/* ---- online (Supabase RPC, honest fallback) ---- */
+async function rpc(name,params){if(window.__sahbiChessMock)return window.__sahbiChessMock(name,params);
+ if(typeof sbRpc==="function")return sbRpc(name,params);return{ok:false,error:"server_not_ready"}}
+var onlineMsg="";
+window.sahbiChessGlobal=async function(){onlineMsg="🌍 بدوّر على خصم…";render();
+ try{var r=await rpc("sahbi_chess_queue_join",{p_elo:st().elo});
+  onlineMsg=r&&r.ok?(r.matched?"✅ لقينا خصم! ابدأ الماتش":"⏳ في الطابور — لسه مفيش خصم أونلاين دلوقتي، العب ضد البوت على ما حد يدخل")
+   :"⚠️ الأونلاين محتاج SQL 11 في Supabase — العب بوت/صاحبك دلوقتي"}catch(e){onlineMsg="⚠️ الأونلاين مش جاهز دلوقتي"}
+ render()};
+window.sahbiChessChallenge=async function(){try{var r=await rpc("sahbi_chess_challenge_create",{p_elo:st().elo});
+  onlineMsg=r&&r.ok?"🔑 كود التحدي: "+r.code+" — ابعته لصاحبك":"⚠️ التحدي الأونلاين محتاج SQL 11 — العبوا على نفس الجهاز بالتناوب (وضع صاحبك)"}
+ catch(e){onlineMsg="⚠️ مش جاهز"}render()};
+window.sahbiChessNew=function(mode,level){newGame(mode,level)};
+window.sahbiChessResign=function(){if(G)finish("b","استسلمت 🏳️")};
+window.sahbiChessDraw=function(){if(G)finish("draw","اتفقتوا")};
+window.sahbiChessLesson=function(){st().lessons++;save();render()};
+/* ---- UI ---- */
+function boardHTML(){if(!G)return"";var legalFrom=G.sel>=0?
+ legal(G.b,G.turn,G.ep,G.castle).filter(function(m){return m.from===G.sel}):[];
+ var targets={};legalFrom.forEach(function(m){targets[m.to]=1});
+ var size=kids()?52:44,h='<div style="display:grid;grid-template-columns:repeat(8,'+size+'px);gap:0;justify-content:center;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0006">';
+ for(var i=0;i<64;i++){var x=i%8,y=(i/8)|0,light=(x+y)%2===0,p=G.b[i];
+  h+='<button onclick="sahbiChessTap('+i+')" aria-label="'+sqName(i)+'" style="width:'+size+'px;height:'+size+'px;border:0;font-size:'+(kids()?34:28)+'px;cursor:pointer;'+
+   'background:'+(G.sel===i?"#f59e0b":targets[i]?"#22c55e":light?"#f0d9b5":"#b58863")+';color:'+(p&&color(p)==="w"?"#fff":"#111")+
+   ';text-shadow:0 1px 2px #0008">'+(p?GLYPH[p]:"")+'</button>'}
+ return h+"</div>"}
+function render(){var el=document.getElementById("chessBody");if(!el)return;
+ if(!isProPlus()&&!guestDuo){el.innerHTML='<div class="card"><h3>🔒 ماتش صاحبك/الديو برو Pro وطالع — 150 جنيه/شهر</h3>'+
+  '<p class="muted">العب مع صاحبك والديو من برو. الشطرنج الكامل (بوت/عالمي/مدربين/Elo) ألترا Ultra 350/شهر.</p>'+
+  '<button class="cta" onclick="buyTier(\'pro\');show(\'settings\')">اشترك برو 🔥</button>'+
+  '<h3>🎟️ أو ادخل ضيف ديو مجانًا</h3><p class="muted">واحد بس من الاتنين محتاج Pro+ (المضيف)، والتاني يدخل ضيف Basic/مجاني.</p>'+
+  '<input id="duoGuestCode" placeholder="كود الديو من صاحبك"><button class="ghost" style="width:100%" onclick="sahbiDuoGuestJoin()">ادخل ضيف ديو 🎟️</button></div>';return}
+ var c=st(),big=kids()?'style="font-size:20px;padding:18px"':"",ultra=isUltra();
+ var h='<div class="card" style="text-align:center"><h3>♟️ شطرنج ألترا</h3>'+
+  (ultra?'<p><b>Elo: '+c.elo+'</b> • ماتشات '+c.games+' • كسب '+c.wins+' • ألغاز '+c.puzzles+' • ديو 🏆 '+c.duoWins+'</p>':'<p><b>👥 ماتش صاحبك + ديو</b> • ديو 🏆 '+c.duoWins+'</p>')+
+  '<p id="chessClock" style="font-weight:900"></p>'+boardHTML()+
+  '<p style="font-weight:900;line-height:1.7">'+esc(G?G.msg:"اختار وضع والعب")+'</p>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+  (ultra?'<button class="cta" '+big+' onclick="sahbiChessNew(\'bot\',1)">🤖 بوت سهل</button>':'')+
+  (ultra?'<button class="cta" '+big+' onclick="sahbiChessNew(\'bot\',2)">🤖 بوت متوسط</button>':'')+
+  (ultra?'<button class="cta" '+big+' onclick="sahbiChessNew(\'bot\',3)">🤖 بوت صعب</button>':'')+
+  '<button class="ghost" '+big+' onclick="sahbiChessNew(\'friend\',2)">👥 صاحبك (نفس الجهاز)</button>'+
+  '<button class="ghost" '+big+' onclick="sahbiChessChallenge()">🔑 تحدي صاحبك بكود</button>'+
+  (ultra?'<button class="ghost" '+big+' onclick="sahbiChessGlobal()">🌍 العب عالمي</button>':'<button class="ghost" '+big+' onclick="buyTier(\'ultra\');show(\'settings\')">🔒 عالمي/بوت/Elo ألترا</button>')+
+  '<button class="ghost" '+big+' onclick="sahbiChessDraw()">🤝 تعادل</button>'+
+  '<button class="ghost" '+big+' onclick="sahbiChessResign()">🏳️ استسلام</button></div>'+
+  (onlineMsg?'<p style="font-weight:900;line-height:1.7">'+esc(onlineMsg)+'</p>':"")+'</div>';
+ if(ultra)h+='<div class="card"><h3>🧩 ألغاز ودروس — من غير حد يومي ∞</h3>'+
+  PUZZLES.map(function(p,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiChessPuzzle('+i+')">'+esc(p.name)+'</button>'+
+   ' <a target="_blank" rel="noopener" href="'+yt(p.yt)+'">▶️ YouTube</a>'}).join("<br>")+'</div>';
+ if(ultra)h+=COACHES.map(function(co){return '<div class="card"><h3>'+esc(co.name)+'</h3><p class="muted">'+esc(co.note)+'</p>'+
+  co.lessons.map(function(l){return '<p><b>'+esc(l[0])+'</b> — '+esc(l[1])+
+   ' <button class="ghost" onclick="sahbiChessLesson()">خلصت ✅</button>'+
+   ' <a target="_blank" rel="noopener" href="'+yt(l[2])+'">▶️ YouTube</a></p>'}).join("")+'</div>'}).join("");
+ h+='<div class="card"><h3>👥 ديو ضد ديو — تحدي ٢ ضد ٢</h3>'+
+  '<p class="muted">إنت وصاحبك فريق، جاوبوا بالتناوب ضد ديو تاني. ٦ جولات. المضيف بس محتاج Pro+، شريك الديو يدخل ضيف مجانًا.</p>';
+ if(!duo||duo.round>=6)h+='<button class="cta" '+big+' onclick="sahbiDuoStart()">ابدأ تحدي الديو 🔥</button>'+
+   (duo&&duo.msg?'<p style="font-weight:900">'+esc(duo.msg)+' ('+duo.score+' - '+duo.opp+')</p>':"");
+ else{var q=DUO_Q[duo.round%DUO_Q.length];
+  h+='<p><b>جولة '+(duo.round+1)+'/6</b> • إنتوا '+duo.score+' • هما '+duo.opp+'</p><p style="font-size:20px;font-weight:900">'+esc(q[0])+'</p>'+
+   q[1].map(function(a,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiDuoAnswer('+i+')">'+esc(a)+'</button>'}).join("")}
+ h+='</div>';el.innerHTML=h;paintClock()}
+function build(){if(document.getElementById("chessHub"))return;
+ var main=document.querySelector("main");if(!main)return;
+ var sec=document.createElement("section");sec.id="chessHub";sec.className="page";
+ sec.innerHTML='<h2>♟️ شطرنج + ديو Ultra</h2><div id="chessBody"></div>';main.appendChild(sec);
+ var nav=document.getElementById("tabs");
+ if(nav&&!document.getElementById("chessTab")){var b=document.createElement("button");
+  b.id="chessTab";b.dataset.p="chessHub";b.innerHTML='<span class="em">♟️</span><span>Chess</span>';
+  b.onclick=function(){show("chessHub")};nav.appendChild(b)}
+ [["home","chessHomeCard"],["adultHome","chessAdultCard"]].forEach(function(pair){
+  var host=document.getElementById(pair[0]);
+  if(host&&!document.getElementById(pair[1])){var d=document.createElement("div");
+   d.className="card";d.id=pair[1];
+   d.innerHTML='<h3>♟️ شطرنج ألترا + ديو</h3><p class="muted">بوت، صاحبك، عالمي، ألغاز، Elo.</p>'+
+    '<button class="cta" onclick="show(\'chessHub\')">العب ♟️</button>';host.appendChild(d)}});
+ if(!G)newGame(isUltra()?"bot":"friend",2);else render()}
+if(typeof show==="function"&&!show._v38){var _s=show;
+ show=function(p){var r=_s(p);if(p==="chessHub")render();return r};show._v38=1;window.show=show}
+function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+/* test hooks */
+window.sahbiChess={startBoard:startBoard,legal:legal,apply:apply,status:status,
+ botMove:botMove,eloDelta:eloDelta,newGame:newGame,tap:tap,
+ get G(){return G},setBoard:function(b,turn){G.b=b;G.turn=turn||"w";G.over=false;G.sel=-1;render()},
+ finish:finish,coaches:COACHES,puzzles:PUZZLES};
+})();
+</script>
+<script>
+/* v3.8 trial-end friendly ad: no scary countdown lock. Owner tools are Dev-only. */
+(function(){"use strict";
+function acct(){try{return typeof curAcct==="function"?curAcct():null}catch(e){return null}}
+function trialEnded(){var a=acct();if(!a)return false;
+ return !(a.plusUntil&&a.plusUntil>Date.now())&&a.trialUntil&&a.trialUntil<=Date.now()}
+window.sahbiTrialEnded=trialEnded;
+function build(){if(!trialEnded())return;
+ ["home","adultHome","settings"].forEach(function(id){var host=document.getElementById(id);
+  if(!host||host.querySelector("#trialEndAd"))return;
+  var d=document.createElement("div");d.className="card";d.id="trialEndAd";d.style.textAlign="center";
+  d.innerHTML='<h3>💙 عجبك صاحبي؟ Like the app?</h3><p style="line-height:1.8">التجربة خلصت، بس إحنا لسه أصحاب 😊<br>الأساسي <b>90 جنيه / ترم (183 يوم)</b> — دراسة + قاموس 21 لغة.<br>Basic is essential, Pro/Max/Ultra optional extras.</p><button class="cta" onclick="buyTier(\'basic\');show(\'settings\')">هات الأساسي 💙 Get Basic</button> <button class="ghost" onclick="show(\'settings\')">شوف كل الخطط</button>';
+  host.insertBefore(d,host.firstChild)})}
+function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+<script>
+/* Owner mode: PIN verified ONLINE server-side (SQL 12), unlock 5 min,
+ auto-exit, activate tier on THIS device only, exit button.
+ No offline owner (app online-only). Customers are not told the code. */
+(function(){"use strict";
+var until=0,tick=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+async function rpc(name,params){if(window.__sahbiOwnerMock)return window.__sahbiOwnerMock(name,params);
+ if(typeof sbRpc==="function")return sbRpc(name,params);return{ok:false,error:"server_not_ready"}}
+window.sahbiOwnerVerify=async function(pin){
+ pin=String(pin||(document.getElementById("ownerModePin")||{}).value||"");
+ if(!/^\d{4,8}$/.test(pin)){msg("PIN 4-8 أرقام");return{ok:false,error:"bad_pin"}}
+ var r;try{r=await rpc("sahbi_owner_pin_verify",{p_pin:pin})}
+ catch(e){r={ok:false,error:"offline"}}
+ if(r&&r.ok){until=Date.now()+((r.owner_mode_seconds||300)*1000);
+  clearInterval(tick);tick=setInterval(function(){if(Date.now()>=until)exit();else render()},1000);
+  render();return{ok:true,until:until}}
+ msg(r&&r.error==="locked_out"?"⏳ محاولات كتير — استنى شوية":
+     r&&r.error==="pin_not_set"?"الـ PIN لسه متعملش في Dev":
+     "❌ PIN غلط / أوفلاين — صاحب الجهاز بس");
+ return r||{ok:false}};
+function exit(){until=0;clearInterval(tick);render()}
+window.sahbiOwnerExit=exit;
+window.sahbiOwnerActive=function(){return Date.now()<until};
+window.sahbiOwnerActivate=function(tier){if(!window.sahbiOwnerActive())
+  return{ok:false,error:"owner_mode_off"};
+ try{var a=typeof curAcct==="function"?curAcct():null;
+  if(a){a.tier=tier;a.plusUntil=Date.now()+30*86400000}
+  if(typeof S!=="undefined"&&S){S.tier=tier;S.plusUntil=Date.now()+30*86400000}
+  if(typeof saveDB==="function")saveDB();
+  if(typeof persist==="function")persist()}catch(e){}
+ msg("✅ اتفعّل "+tier+" على الجهاز ده");return{ok:true,tier:tier}};
+function msg(t){var e=document.getElementById("ownerModeMsg");if(e)e.textContent=t}
+function render(){var el=document.getElementById("ownerMode");if(!el)return;
+ if(window.sahbiOwnerActive()){var left=Math.max(0,Math.round((until-Date.now())/1000));
+  el.innerHTML='<div class="card"><h3>👑 وضع المالك شغال</h3>'+
+  '<p>⏱️ بيقفل لوحده بعد '+((left/60)|0)+':'+("0"+(left%60)).slice(-2)+'</p>'+
+  '<p>فعّل على الجهاز ده: '+["basic","pro","promax","ultra"].map(function(t){
+   return '<button class="ghost" onclick="sahbiOwnerActivate(\''+t+'\')">'+t+'</button>'}).join(" ")+'</p>'+
+  '<button class="cta" onclick="sahbiOwnerExit()">خروج من وضع المالك 🚪</button>'+
+  '<p id="ownerModeMsg" style="font-weight:900"></p></div>';return}
+ el.innerHTML='<div class="card"><h3>🔑</h3>'+
+ '<input id="ownerModePin" type="password" inputmode="numeric" placeholder="PIN">'+
+ '<button class="ghost" style="width:100%" onclick="sahbiOwnerVerify()">دخول</button>'+
+ '<p id="ownerModeMsg" style="font-weight:900"></p></div>'}
+window.sahbiRenderOwnerMode=render;
+function build(){var host=document.getElementById("settings");
+ if(host&&!document.getElementById("ownerMode")){
+  var d=document.createElement("div");d.id="ownerMode";host.appendChild(d);render()}}
+function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+<script>
+/* Ultra Focus Mode: up to 24h, someone else sets PIN (hashed local),
+ terms required, locks Sahbi in-app only (cannot lock whole phone OS),
+ early unlock = PIN, safe emergency exit after warning, timer persists. */
+(function(){"use strict";
+function isUltra(){return typeof window.sahbiIsUltra==="function"&&window.sahbiIsUltra()}
+async function hashPin(pin,salt){var d=new TextEncoder().encode(salt+":"+pin);
+ if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest("SHA-256",d);
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+ var h=0;for(var i=0;i<d.length;i++)h=(Math.imul(h^d[i],2654435761))>>>0;return "fb"+h}
+function state(){try{return JSON.parse(localStorage.getItem("sahbi_focus")||"null")}catch(e){return null}}
+window.sahbiFocusState=state;
+window.sahbiFocusStart=async function(hours,pin,terms){
+ if(!isUltra())return{ok:false,error:"ultra_only"};
+ hours=Number(hours!=null?hours:(document.getElementById("focusHours")||{}).value);
+ pin=String(pin!=null?pin:(document.getElementById("focusPin")||{}).value||"");
+ terms=terms!=null?!!terms:!!(document.getElementById("focusTerms")||{}).checked;
+ if(!terms){msg("لازم توافق على الشروط الأول ☑️");return{ok:false,error:"terms_required"}}
+ if(!(hours>0)||hours>24){msg("الوقت من دقيقة لحد 24 ساعة بس ⏰");return{ok:false,error:"max_24h"}}
+ if(!/^\d{4,8}$/.test(pin)){msg("PIN 4-8 أرقام — خلي حد تاني يختاره 🔐");return{ok:false,error:"bad_pin"}}
+ var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ localStorage.setItem("sahbi_focus",JSON.stringify({
+  until:Date.now()+hours*3600000,salt:salt,hash:await hashPin(pin,salt)}));
+ render();return{ok:true,until:state().until}};
+window.sahbiFocusUnlock=async function(pin){
+ var s=state();if(!s)return{ok:true};
+ pin=String(pin!=null?pin:(document.getElementById("focusUnlockPin")||{}).value||"");
+ if(await hashPin(pin,s.salt)===s.hash){localStorage.removeItem("sahbi_focus");
+  render();return{ok:true}}
+ msg("❌ PIN غلط");return{ok:false,error:"wrong_pin"}};
+window.sahbiFocusEmergency=function(confirmed){
+ if(!confirmed){if(typeof confirm==="function"&&
+   !confirm("⚠️ خروج طوارئ: هتخرج من التركيز دلوقتي. متأكد؟"))return{ok:false,error:"cancelled"}}
+ localStorage.removeItem("sahbi_focus");render();return{ok:true,emergency:true}};
+function msg(t){var e=document.getElementById("focusMsg");if(e)e.textContent=t}
+function fmt(ms){var s=Math.max(0,Math.round(ms/1000));
+ return ((s/3600)|0)+":"+("0"+(((s%3600)/60)|0)).slice(-2)+":"+("0"+(s%60)).slice(-2)}
+function render(){var el=document.getElementById("focusMode");if(!el)return;
+ var s=state();
+ if(s&&Date.now()>=s.until){localStorage.removeItem("sahbi_focus");s=null}
+ var lock=document.getElementById("focusLock");
+ if(s){if(!lock){lock=document.createElement("div");lock.id="focusLock";
+   lock.style.cssText="position:fixed;inset:0;background:#0b1220f5;z-index:9998;display:flex;align-items:center;justify-content:center;color:#fff";
+   document.body.appendChild(lock)}
+  lock.innerHTML='<div style="max-width:360px;width:92%;text-align:center;background:#111827;padding:28px;border-radius:20px">'+
+  '<h2>🎯 وضع التركيز Ultra</h2><p style="font-size:34px;font-weight:900">'+fmt(s.until-Date.now())+'</p>'+
+  '<p style="line-height:1.8">صاحبي مقفول لحد ما الوقت يخلص أو الـ PIN يتدخل.<br>'+
+  'ملحوظة صادقة: ده بيقفل صاحبي بس، مش الموبايل كله.</p>'+
+  '<input id="focusUnlockPin" type="password" inputmode="numeric" placeholder="PIN" style="width:100%;padding:14px;font-size:20px;border-radius:12px;text-align:center">'+
+  '<button class="cta" style="width:100%;margin-top:10px" onclick="sahbiFocusUnlock()">فتح بالـ PIN 🔓</button>'+
+  '<button class="ghost" style="width:100%;margin-top:8px" onclick="sahbiFocusEmergency()">🚨 خروج طوارئ</button>'+
+  '<p id="focusMsg" style="font-weight:900"></p></div>';
+  el.innerHTML="";return}
+ if(lock)lock.remove();
+ if(!isUltra()){el.innerHTML='<div class="card"><h3>🔒 وضع التركيز ألترا Ultra بس</h3>'+
+  '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 👑</button></div>';return}
+ el.innerHTML='<div class="card"><h3>🎯 وضع التركيز Ultra Focus</h3>'+
+ '<p style="line-height:1.8">اختار وقت مذاكرة لحد <b>24 ساعة</b>، وخلي <b>حد تاني يختار الـ PIN</b> وميقولكش عليه. '+
+ 'صاحبي هيتقفل جوّه التطبيق بس — مش هنقدر نقفل الموبايل كله.</p>'+
+ '<label>الوقت بالساعات (0.5 - 24)</label><input id="focusHours" type="number" min="0.1" max="24" step="0.5" value="1">'+
+ '<label>PIN من شخص تاني (4-8 أرقام)</label><input id="focusPin" type="password" inputmode="numeric">'+
+ '<label style="display:block;line-height:1.8;margin:12px 0"><input id="focusTerms" type="checkbox"> '+
+ 'أوافق: صاحبي مش مسؤول لو الـ PIN اتنسى أو الوقت كان طويل عليّا، والخروج بدري بالـ PIN أو خروج الطوارئ بعد التحذير.</label>'+
+ '<button class="cta" style="width:100%" onclick="sahbiFocusStart()">ابدأ التركيز 🎯</button>'+
+ '<p id="focusMsg" style="font-weight:900"></p></div>'}
+window.sahbiRenderFocus=render;
+function build(){var host=document.getElementById("home")||document.querySelector("main");
+ if(host&&!document.getElementById("focusMode")){
+  var d=document.createElement("div");d.id="focusMode";host.appendChild(d)}
+ render()}
+setInterval(render,1000);
+function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+<style id="sahbiResponsive">
+/* Tablet/iPad a little wider, not too wide; touch targets; perf */
+button,.cta,.ghost,input,select{min-height:48px}
+@media (min-width:768px){
+ main{max-width:860px!important;margin:0 auto;padding:20px}
+ .card{padding:22px}
+ #chessBody .card>div[style*="grid-template-columns:repeat(8"]{transform:scale(1.15);margin:18px auto}
+}
+@media (min-width:1024px){
+ main{max-width:960px!important}
+}
+@media (max-width:480px){main{padding:12px}button{min-height:48px}}
+*{ -webkit-tap-highlight-color:transparent }
+img{max-width:100%;height:auto}
+</style>
+<script>
+/* Regional pricing: 30 regions, rounded local prices from EGP base
+ Basic90 Pro150 Max250 Ultra350. Egypt default EGP exact.
+ Display regional; payment proof server validation via SQL 13 v2 RPC
+ (regional amount/currency), fallback EGP validation honest. */
+(function(){"use strict";
+var REGIONS=[
+["EG","🇪🇬 مصر Egypt","EGP",[90,150,250,350]],["US","🇺🇸 USA","USD",[2,3,5,7]],
+["SA","🇸🇦 السعودية","SAR",[8,12,20,28]],["AE","🇦🇪 الإمارات","AED",[8,12,20,28]],
+["KW","🇰🇼 الكويت","KWD",[1,2,3,4]],["QA","🇶🇦 قطر","QAR",[8,12,20,28]],
+["GB","🇬🇧 UK","GBP",[2,3,4,6]],["EU","🇪🇺 Europe","EUR",[2,3,5,7]],
+["TR","🇹🇷 Türkiye","TRY",[80,130,220,300]],["IN","🇮🇳 India","INR",[150,250,450,600]],
+["PK","🇵🇰 Pakistan","PKR",[500,850,1400,2000]],["BD","🇧🇩 Bangladesh","BDT",[200,350,600,850]],
+["ID","🇮🇩 Indonesia","IDR",[30000,50000,85000,120000]],["MY","🇲🇾 Malaysia","MYR",[10,15,25,35]],
+["PH","🇵🇭 Philippines","PHP",[100,180,300,420]],["VN","🇻🇳 Vietnam","VND",[50000,80000,140000,190000]],
+["TH","🇹🇭 Thailand","THB",[70,120,200,280]],["JP","🇯🇵 Japan","JPY",[300,500,800,1100]],
+["KR","🇰🇷 Korea","KRW",[3000,4500,7500,10000]],["CN","🇨🇳 China","CNY",[15,25,40,55]],
+["BR","🇧🇷 Brasil","BRL",[10,18,30,40]],["MX","🇲🇽 México","MXN",[40,65,110,150]],
+["AR","🇦🇷 Argentina","ARS",[2000,3500,6000,8000]],["NG","🇳🇬 Nigeria","NGN",[3000,5000,8500,12000]],
+["ZA","🇿🇦 South Africa","ZAR",[35,60,100,140]],["KE","🇰🇪 Kenya","KES",[250,450,750,1000]],
+["MA","🇲🇦 المغرب","MAD",[20,35,55,75]],["DZ","🇩🇿 الجزائر","DZD",[250,450,750,1000]],
+["IQ","🇮🇶 العراق","IQD",[3000,5000,8500,12000]],["JO","🇯🇴 الأردن","JOD",[1.5,2.5,4,6]]];
+window.sahbiRegions=REGIONS;
+function cur(){var c=localStorage.getItem("sahbi_region")||"EG";
+ return REGIONS.find(function(r){return r[0]===c})||REGIONS[0]}
+window.sahbiRegion=cur;
+window.sahbiRegionPrice=function(tier){var i={basic:0,pro:1,promax:2,max:2,ultra:3}[tier];
+ var r=cur();return{region:r[0],currency:r[2],amount:r[3][i]}};
+window.sahbiSetRegion=function(code){localStorage.setItem("sahbi_region",code);render()};
+function fmt(n){return n.toLocaleString("en-US")}
+function render(){var el=document.getElementById("regionPricing");if(!el)return;
+ var r=cur();
+ el.innerHTML='<div class="card"><h3>🌍 أسعار منطقتك / Regional pricing</h3>'+
+ '<select id="regionSel" onchange="sahbiSetRegion(this.value)" style="width:100%">'+
+ REGIONS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r[0]?" selected":"")+'>'+x[1]+" ("+x[2]+")</option>"}).join("")+'</select>'+
+ '<table class="cmp" style="width:100%;margin-top:12px"><tr><th>Basic</th><th>Pro</th><th>Pro Max</th><th>Ultra 👑</th></tr>'+
+ '<tr>'+r[3].map(function(p){return '<td><b>'+fmt(p)+" "+r[2]+"</b></td>"}).join("")+'</tr></table>'+
+ '<p class="muted" style="line-height:1.8">'+(r[0]==="EG"?"مصر: الأسعار بالجنيه بالظبط 90/150/250/350.":
+  "أسعار محلية مقربة من الأساس المصري. الدفع بيتراجع بالمبلغ والعملة دي على السيرفر (SQL 13)، ولو لسه متعملش بيتراجع بالجنيه المصري.")+'</p></div>'}
+window.sahbiRenderRegion=render;
+function build(){["settings","home"].forEach(function(id){var host=document.getElementById(id);
+ if(host&&!document.getElementById("regionPricing")){
+  var d=document.createElement("div");d.id="regionPricing";host.appendChild(d);render()}})}
+function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+<script>
+/* Terms & Conditions + Privacy: plain Arabic/English, not legal advice.
+ Accept at signup/checkout/focus (focus terms already in Focus Mode). */
+(function(){"use strict";
+var TERMS=[
+["الاشتراكات / Subscriptions","الأساسي 90 جنيه/ترم (183 يوم) وهو المطلوب للدخول. برو 150، برو ماكس 250، ألترا 350 جنيه/شهر (30 يوم) إضافات اختيارية. التفعيل بكود أو بعد تأكيد الدفع من المالك — زر الشراء لوحده مش بيفعّل. Basic 90 EGP/term essential; Pro/Max/Ultra optional monthly extras. Activation by code or owner-confirmed payment only."],
+["لا استرداد / No refunds","كل المدفوعات نهائية ومفيش استرداد بعد التفعيل، إلا لو القانون في بلدك بيفرض غير كده. جرّب الفترة التجريبية الأول. All payments are final, no refunds after activation except where your local law requires otherwise. Use the trial first."],
+["IQ والشهادات / IQ & certificates","اختبار IQ والتقارير/الشهادات للمتعة والتحفيز بس — مش رسمية ولا طبية ولا معتمدة. IQ tests and progress certificates are for fun/motivation only, not official, medical, or accredited."],
+["مدربين الشطرنج / Chess coaches","أسماء الأساليب (Magnus-style/Gotham-style/Alien Gambit) مستوحاة بس — مش الأشخاص الحقيقيين ومش تابعين ليهم ولا معتمدين منهم. Coach styles are inspired only, not the real people, not affiliated or endorsed."],
+["المحتوى والشات / Content & chat","إنت مسؤول عن اللي بتكتبه في الشات والدايرة. ممنوع الإساءة أو مشاركة بيانات شخصية. المالك يقدر يعطّل حساب مخالف. You are responsible for your chat/content. No abuse or sharing personal data. Accounts may be deactivated for violations."],
+["الأطفال / Kids & parents","وضع الأطفال لأولياء الأمور: ولي الأمر يوافق ويراقب استخدام الطفل. Kids mode is for parents/guardians, who consent to and supervise the child's use."],
+["وضع التركيز / Focus PIN","الـ PIN بيختاره شخص تاني وبيتحفظ مشفر على الجهاز. صاحبي مش مسؤول لو الـ PIN اتنسى أو الوقت كان طويل. القفل جوّه صاحبي بس، مش الموبايل كله، وفي خروج طوارئ بعد تحذير. Focus PIN is set by someone else, hashed on device. Sahbi is not liable for a forgotten PIN or chosen duration. Lock is in-app only, with emergency exit after warning."],
+["الأسعار الإقليمية / Regional prices","الأسعار بره مصر مقربة وممكن تتغير مع سعر الصرف. الدفع بيتراجع بالمبلغ والعملة المعروضة. Regional prices are rounded approximations and may change with exchange rates."],
+["توفر الخدمة / Availability","صاحبي أونلاين بس وممكن يقف للصيانة أو مشاكل سيرفر/إنترنت. الذكاء على جهازك مش سحابي. Sahbi is online-only and may pause for maintenance/server issues. AI helper is on-device, not cloud."],
+["الخصوصية / Privacy","بنحفظ بيانات حسابك وتقدمك عشان التطبيق يشتغل (Supabase). مش بنبيع بياناتك. متشاركش كلمة السر أو الـ PIN مع حد، ولا تبعتهم في شات. We store account/progress data to run the app (Supabase). We don't sell your data. Never share passwords/PINs."]];
+window.sahbiTerms=TERMS;
+function accepted(){return localStorage.getItem("sahbi_terms_v1")==="1"}
+window.sahbiTermsAccepted=accepted;
+window.sahbiTermsAccept=function(){var c=document.getElementById("termsAccept");
+ if(c&&!c.checked){var m=document.getElementById("termsMsg");if(m)m.textContent="لازم توافق الأول ☑️";return{ok:false}}
+ localStorage.setItem("sahbi_terms_v1","1");render();
+ var g=document.getElementById("termsGate");if(g)g.remove();return{ok:true}};
+function termsHTML(){return '<div class="card" id="termsCard"><h3>📜 الشروط والأحكام والخصوصية / Terms & Privacy</h3>'+
+ '<p class="muted">كلام بسيط وواضح — دي مش استشارة قانونية. Plain language, not legal advice.</p>'+
+ TERMS.map(function(t){return '<p style="line-height:1.8"><b>'+t[0]+'</b><br>'+t[1]+'</p>'}).join("")+
+ (accepted()?'<p style="font-weight:900">✅ وافقت على الشروط</p>':
+ '<label style="display:block;line-height:1.8"><input id="termsAccept" type="checkbox"> أوافق على الشروط والأحكام والخصوصية / I accept</label>'+
+ '<button class="cta" style="width:100%" onclick="sahbiTermsAccept()">أوافق ✅</button>'+
+ '<p id="termsMsg" style="font-weight:900"></p>')+'</div>'}
+function render(){var el=document.getElementById("termsBox");if(el)el.innerHTML=termsHTML()}
+window.sahbiRenderTerms=render;
+/* gate: block checkout/signup buttons until accepted (capture click) */
+document.addEventListener("click",function(e){
+ var t=e.target.closest&&e.target.closest("button");if(!t||accepted())return;
+ var oc=t.getAttribute("onclick")||"";
+ if(/buyTier|sahbiFocusStart|createAccount|signUp|register/i.test(oc)){
+  e.preventDefault();e.stopPropagation();
+  if(typeof show==="function")show("settings");
+  setTimeout(function(){var c=document.getElementById("termsCard");
+   if(c)c.scrollIntoView();var m=document.getElementById("termsMsg");
+   if(m)m.textContent="وافق على الشروط الأول ☑️"},100)}},true);
+function build(){var host=document.getElementById("settings");
+ if(host&&!document.getElementById("termsBox")){
+  var d=document.createElement("div");d.id="termsBox";host.appendChild(d);render()}}
+function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
 
