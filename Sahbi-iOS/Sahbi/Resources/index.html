@@ -6883,4 +6883,267 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<script>
+/* Terms gate before entering app: Accept All / Accept Essential Only.
+ Essential = terms+privacy required. Optional = analytics/marketing notifications. */
+(function(){"use strict";
+function choice(){try{return JSON.parse(localStorage.getItem("sahbi_terms_choice")||"null")}catch(e){return null}}
+window.sahbiTermsChoice=choice;
+window.sahbiTermsChoose=function(kind){
+ var c={essential:true,analytics:kind==="all",marketing:kind==="all",at:Date.now()};
+ localStorage.setItem("sahbi_terms_choice",JSON.stringify(c));
+ localStorage.setItem("sahbi_terms_v1","1");
+ var g=document.getElementById("termsGate");if(g)g.remove();
+ return{ok:true,choice:c}};
+function gate(){if(choice()&&choice().essential)return;
+ if(document.getElementById("termsGate"))return;
+ var d=document.createElement("div");d.id="termsGate";
+ d.style.cssText="position:fixed;inset:0;background:#0b1220f7;z-index:10000;display:flex;align-items:center;justify-content:center;color:#fff;overflow:auto";
+ d.innerHTML='<div style="max-width:460px;width:94%;background:#111827;padding:26px;border-radius:20px;line-height:1.8">'+
+ '<h2>📜 قبل ما تدخل صاحبي</h2>'+
+ '<p><b>الأساسي (لازم):</b> الشروط والأحكام والخصوصية — اشتراكات، لا استرداد بعد التفعيل، مسؤولية المحتوى، موافقة ولي الأمر للأطفال.</p>'+
+ '<p><b>الاختياري:</b> تحليلات الاستخدام وإشعارات تسويقية. تقدر ترفضها وتدخل عادي.</p>'+
+ '<p class="muted">Terms & Privacy are essential to enter. Analytics/marketing are optional.</p>'+
+ '<button class="cta" style="width:100%;padding:16px" onclick="sahbiTermsChoose(\'all\')">أوافق على الكل ✅ Accept All</button>'+
+ '<button class="ghost" style="width:100%;padding:16px;margin-top:10px" onclick="sahbiTermsChoose(\'essential\')">الأساسي بس / Accept Essential Only</button>'+
+ '<p style="font-size:13px;opacity:.8">التفاصيل الكاملة في الإعدادات بعد الدخول.</p></div>';
+ document.body.appendChild(d)}
+function boot(){gate();var n=0,t=setInterval(function(){gate();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+
+<script>
+/* ===== v4.6 Minigames hub: fun learning games, all modes =====
+ Word Match, Math Sprint, Memory Cards, Reaction Tap, Quiz Race,
+ Snake + 2048-lite (original). XP/coins capped daily anti-farm,
+ best scores saved in S.minigames. Duo challenge links to existing duo. */
+(function(){"use strict";
+var XP_CAP=50,COIN_CAP=20;
+function kids(){try{return !!(window.sahbiKidsMode&&window.sahbiKidsMode())}catch(e){return false}}
+function today(){return new Date().toDateString()}
+function st(){try{if(typeof S!=="undefined"&&S){if(!S.minigames)S.minigames={best:{},plays:{},day:today(),xpToday:0,coinsToday:0};
+ var m=S.minigames;if(m.day!==today()){m.day=today();m.xpToday=0;m.coinsToday=0}
+ m.best=m.best||{};m.plays=m.plays||{};return m}}catch(e){}
+ if(!window._mgFallback)window._mgFallback={best:{},plays:{},day:today(),xpToday:0,coinsToday:0};return window._mgFallback}
+function save(){try{if(typeof persist==="function")persist();
+ else if(typeof S!=="undefined"&&S)localStorage.setItem("sahbi",JSON.stringify(S))}catch(e){}}
+function award(game,score){var m=st();score=Math.max(0,Math.round(score||0));
+ m.plays[game]=(m.plays[game]||0)+1;
+ if(score>(m.best[game]||0))m.best[game]=score;
+ var xp=Math.min(15,Math.ceil(score/10),Math.max(0,XP_CAP-m.xpToday));
+ var coins=Math.min(5,Math.ceil(score/25),Math.max(0,COIN_CAP-m.coinsToday));
+ m.xpToday+=xp;m.coinsToday+=coins;
+ try{if(typeof S!=="undefined"&&S){S.xp=(S.xp||0)+xp;S.coins=(S.coins||0)+coins}}catch(e){}
+ save();return{xp:xp,coins:coins,best:m.best[game],xpToday:m.xpToday,coinsToday:m.coinsToday}}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var GAMES=[
+ ["word","🔤","Word Match","طابق الكلمة بمعناها"],
+ ["math","➗","Math Sprint","حساب سريع ضد الوقت"],
+ ["memory","🃏","Memory Cards","افتكر مكان الكروت"],
+ ["reaction","⚡","Reaction Tap","دوس بسرعة لما يخضر"],
+ ["race","🏁","Quiz Race","سباق أسئلة ضد البوت"],
+ ["snake","🐍","Snake","كل التفاح ومتخبطش"],
+ ["merge","🔢","2048 Lite","ادمج الأرقام وكبّرها"]];
+var cur=null,timers=[];
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
+function every(fn,ms){var t=setInterval(fn,ms);timers.push(t);return t}
+function clearTimers(){timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[]}
+function css(){if(document.getElementById("mgCss"))return;var s=document.createElement("style");s.id="mgCss";
+ s.textContent="#mgPage{position:fixed;inset:0;z-index:9000;background:var(--bg,#fff7ed);color:var(--ink,#1c1917);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}"+
+ "#mgWrap{max-width:760px;margin:0 auto}"+ /* tablet a little wider, not too wide */
+ ".mgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}"+
+ ".mgBtn{border:0;border-radius:20px;padding:18px 12px;background:var(--card,#fff);color:inherit;box-shadow:0 4px 16px #0002;font-weight:900;font-size:17px;cursor:pointer;min-height:104px}"+
+ ".mgBtn small{display:block;font-weight:700;opacity:.75;margin-top:6px;line-height:1.5}"+
+ ".mgOpt{display:block;width:100%;margin:10px 0;padding:16px;border:2px solid var(--line,#fed7aa);border-radius:16px;background:var(--card,#fff);color:inherit;font-size:18px;font-weight:900;cursor:pointer}"+
+ ".mgBig{font-size:34px;font-weight:1000;text-align:center;margin:18px 0}"+
+ ".mgHud{display:flex;gap:10px;flex-wrap:wrap;font-weight:900;margin:10px 0}"+
+ ".mgMem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:0 auto}"+
+ ".mgCard{aspect-ratio:1;border:0;border-radius:16px;font-size:34px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;cursor:pointer}"+
+ ".mgCard.open{background:var(--card,#fff);box-shadow:0 4px 14px #0002}"+
+ ".mgSnake{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;max-width:420px;margin:0 auto;background:#14532d;padding:6px;border-radius:16px}"+
+ ".mgCell{aspect-ratio:1;border-radius:4px;background:#166534}.mgCell.sn{background:#facc15}.mgCell.ap{background:#ef4444;border-radius:50%}"+
+ ".mg2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:0 auto}"+
+ ".mgTile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#fed7aa;font-size:26px;font-weight:1000;color:#431407}"+
+ ".mgPad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin:14px auto}"+
+ ".mgPad button{height:60px;border:0;border-radius:16px;font-size:24px;font-weight:1000;background:var(--card,#fff);color:inherit;box-shadow:0 4px 14px #0002;cursor:pointer}"+
+ ".mgReact{width:100%;min-height:240px;border:0;border-radius:24px;font-size:28px;font-weight:1000;color:#fff;background:#dc2626;cursor:pointer}"+
+ ".mgReact.go{background:#16a34a}"+
+ ".mgBar{height:18px;border-radius:99px;background:#0002;overflow:hidden;margin:6px 0}.mgBar i{display:block;height:100%;background:#f97316;transition:width .3s}"+
+ "body.kidsMode .mgBtn{min-height:128px;font-size:21px;padding:24px 14px}"+
+ "body.kidsMode .mgOpt{padding:22px;font-size:22px;min-height:72px}"+
+ "body.kidsMode .mgPad button{height:76px;font-size:30px}"+
+ "@media(min-width:700px){.mgGrid{grid-template-columns:repeat(3,1fr)}}";
+ document.head.appendChild(s)}
+function page(){css();var p=document.getElementById("mgPage");
+ if(!p){p=document.createElement("div");p.id="mgPage";p.innerHTML='<div id="mgWrap"></div>';document.body.appendChild(p)}
+ p.style.display="block";return document.getElementById("mgWrap")}
+function head(title){return '<button class="ghost" onclick="sahbiMgHub()">⬅️ الألعاب / Games</button>'+
+ '<button class="ghost" onclick="sahbiMgClose()" style="float:left">✖️ اقفل</button><h2>'+esc(title)+'</h2>'}
+function finish(game,score,extra){clearTimers();var r=award(game,score);var w=page();
+ w.innerHTML=head("🎉 خلصت!")+'<div class="mgBig">النتيجة: '+score+'</div>'+
+ (extra?'<p style="text-align:center;font-weight:800">'+esc(extra)+'</p>':"")+
+ '<p style="text-align:center;font-weight:900">+'+r.xp+' XP • +'+r.coins+' 🪙<br>'+
+ 'أحسن نتيجة: '+r.best+' • XP النهاردة من الألعاب: '+r.xpToday+'/'+XP_CAP+
+ ' • عملات: '+r.coinsToday+'/'+COIN_CAP+'</p>'+
+ '<button class="mgOpt" onclick="sahbiMgStart(\''+game+'\')">🔁 العب تاني</button>'+
+ '<button class="mgOpt" onclick="sahbiMgDuo()">🤝 تحدي ديو مع صاحبك</button>';return r}
+window.sahbiMgClose=function(){clearTimers();cur=null;var p=document.getElementById("mgPage");if(p)p.style.display="none"};
+window.sahbiMgDuo=function(){window.sahbiMgClose();
+ try{if(typeof window.sahbiChess==="function")window.sahbiChess()}catch(e){}
+ try{if(typeof window.sahbiDuoStart==="function")window.sahbiDuoStart()}catch(e){}};
+window.sahbiMgHub=function(){clearTimers();cur=null;var m=st(),w=page();
+ w.innerHTML='<button class="ghost" onclick="sahbiMgClose()" style="float:left">✖️ اقفل</button>'+
+ '<h2>🎮 ألعاب صاحبي / Minigames</h2><p class="muted" style="font-weight:800;line-height:1.7">'+
+ 'ألعاب تعليمية سريعة لكل الأوضاع. XP لحد '+XP_CAP+' وعملات لحد '+COIN_CAP+' في اليوم من الألعاب (ضد الفارم 😂).<br>'+
+ 'النهاردة: '+m.xpToday+' XP • '+m.coinsToday+' 🪙</p><div class="mgGrid">'+
+ GAMES.map(function(g){return '<button class="mgBtn" onclick="sahbiMgStart(\''+g[0]+'\')">'+g[1]+' '+g[2]+
+  '<small>'+g[3]+'<br>🏆 '+(m.best[g[0]]||0)+' • ▶️ '+(m.plays[g[0]]||0)+'</small></button>'}).join("")+
+ '</div><button class="mgOpt" onclick="sahbiMgDuo()">🤝 تحدي ديو مع صاحبك (Duo Challenge)</button>'};
+/* ---- Word Match ---- */
+var WORDS=[["apple","تفاحة"],["book","كتاب"],["water","مياه"],["school","مدرسة"],["friend","صاحب"],
+ ["sun","شمس"],["moon","قمر"],["cat","قطة"],["dog","كلب"],["house","بيت"],["car","عربية"],["tree","شجرة"],
+ ["happy","سعيد"],["fast","سريع"],["big","كبير"],["small","صغير"],["read","يقرأ"],["write","يكتب"],
+ ["learn","يتعلم"],["play","يلعب"]];
+function startWord(){var qs=sh(WORDS).slice(0,8);cur={game:"word",i:0,score:0,qs:qs};renderWord()}
+function renderWord(){var w=page(),q=cur.qs[cur.i];
+ if(!q)return finish("word",cur.score);
+ var opts=sh([q[1]].concat(sh(WORDS.filter(function(x){return x[1]!==q[1]})).slice(0,3).map(function(x){return x[1]})));
+ cur.ans=q[1];
+ w.innerHTML=head("🔤 Word Match")+'<div class="mgHud"><span>سؤال '+(cur.i+1)+'/8</span><span>⭐ '+cur.score+'</span></div>'+
+ '<div class="mgBig" dir="ltr">'+esc(q[0])+'</div><p style="text-align:center;font-weight:800">يعني إيه؟</p>'+
+ opts.map(function(o){return '<button class="mgOpt" onclick="sahbiMgWord(this)" data-v="'+esc(o)+'">'+esc(o)+'</button>'}).join("")}
+window.sahbiMgWord=function(b){if(!cur||cur.game!=="word")return;
+ if(b.dataset.v===cur.ans)cur.score+=15;cur.i++;renderWord()};
+/* ---- Math Sprint ---- */
+function mathQ(){var a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12),
+ op=["+","-","×"][Math.floor(Math.random()*3)],ans=op==="+"?a+b:op==="-"?a-b:a*b;
+ return{q:a+" "+op+" "+b+" = ?",ans:ans}}
+function startMath(){cur={game:"math",i:0,score:0,left:60};renderMath();
+ every(function(){if(!cur||cur.game!=="math")return;cur.left--;
+  var el=document.getElementById("mgTime");if(el)el.textContent=cur.left;
+  if(cur.left<=0)finish("math",cur.score)},1000)}
+function renderMath(){var w=page(),q=mathQ();cur.ans=q.ans;
+ var opts=sh([q.ans,q.ans+2,q.ans-3,q.ans+10].filter(function(v,i,a){return a.indexOf(v)===i}));
+ while(opts.length<4)opts.push(q.ans+opts.length+5);
+ w.innerHTML=head("➗ Math Sprint")+'<div class="mgHud"><span>⏱️ <b id="mgTime">'+cur.left+'</b></span>'+
+ '<span>✅ '+cur.i+'</span><span>⭐ '+cur.score+'</span></div><div class="mgBig" dir="ltr">'+esc(q.q)+'</div>'+
+ opts.map(function(o){return '<button class="mgOpt" dir="ltr" onclick="sahbiMgMath('+o+')">'+o+'</button>'}).join("")}
+window.sahbiMgMath=function(v){if(!cur||cur.game!=="math")return;
+ if(v===cur.ans){cur.score+=10;cur.i++}else cur.score=Math.max(0,cur.score-5);renderMath()};
+/* ---- Memory Cards ---- */
+function startMemory(){var em=["🍎","🐱","⚽","🚗","🌙","🎸"];
+ cur={game:"memory",cards:sh(em.concat(em)),open:[],done:{},moves:0,lock:false};renderMemory()}
+function renderMemory(){var w=page();
+ w.innerHTML=head("🃏 Memory Cards")+'<div class="mgHud"><span>محاولات: '+cur.moves+'</span>'+
+ '<span>أزواج: '+Object.keys(cur.done).length/2+'/6</span></div><div class="mgMem">'+
+ cur.cards.map(function(c,i){var open=cur.done[i]||cur.open.indexOf(i)>=0;
+  return '<button class="mgCard'+(open?" open":"")+'" onclick="sahbiMgMem('+i+')">'+(open?c:"❓")+'</button>'}).join("")+'</div>'}
+window.sahbiMgMem=function(i){if(!cur||cur.game!=="memory"||cur.lock||cur.done[i]||cur.open.indexOf(i)>=0)return;
+ cur.open.push(i);renderMemory();
+ if(cur.open.length===2){cur.moves++;var a=cur.open[0],b=cur.open[1];
+  if(cur.cards[a]===cur.cards[b]){cur.done[a]=cur.done[b]=1;cur.open=[];
+   if(Object.keys(cur.done).length===12)
+    return finish("memory",Math.max(20,160-cur.moves*10),"خلصتها في "+cur.moves+" محاولة 🧠");
+   renderMemory()}
+  else{cur.lock=true;later(function(){cur.open=[];cur.lock=false;renderMemory()},750)}}};
+/* ---- Reaction Tap ---- */
+function startReaction(){cur={game:"reaction",phase:"wait",t0:0};var w=page();
+ w.innerHTML=head("⚡ Reaction Tap")+
+ '<button class="mgReact" id="mgReactBtn" onclick="sahbiMgReact()">استنى الأخضر… 🔴</button>'+
+ '<p style="text-align:center;font-weight:800">دوس أول ما يبقى أخضر، متدوسش بدري!</p>';
+ later(function(){if(!cur||cur.game!=="reaction")return;cur.phase="go";cur.t0=Date.now();
+  var b=document.getElementById("mgReactBtn");if(b){b.className="mgReact go";b.textContent="دوس! 🟢"}},1200+Math.random()*2500)}
+window.sahbiMgReact=function(){if(!cur||cur.game!=="reaction")return;
+ if(cur.phase!=="go"){clearTimers();return finish("reaction",0,"دوست بدري 😂 استنى الأخضر")}
+ var ms=Date.now()-cur.t0;finish("reaction",Math.max(0,1000-ms),"رد فعلك: "+ms+"ms ⚡")};
+/* ---- Quiz Race ---- */
+var RACE=[["عاصمة مصر؟",["القاهرة","الجيزة","إسكندرية"],0],["2+2×3 = ؟",["8","12","6"],0],
+ ["Water = ?",["CO2","H2O","O2"],1],["أكبر كوكب؟",["زحل","المشتري","المريخ"],1],
+ ["ماضي go؟",["goed","went","gone to"],1],["15% of 200?",["20","30","45"],1],
+ ["أسرع حيوان بري؟",["الأسد","الفهد","الحصان"],1],["عدد أيام السنة الكبيسة؟",["365","366","364"],1]];
+function startRace(){cur={game:"race",i:0,score:0,you:0,bot:0,qs:sh(RACE)};renderRace()}
+function renderRace(){var w=page(),q=cur.qs[cur.i%cur.qs.length];cur.ans=q[2];
+ w.innerHTML=head("🏁 Quiz Race")+'<div class="mgHud"><span>⭐ '+cur.score+'</span><span>جولة '+(cur.i+1)+'/8</span></div>'+
+ '<b>إنت 🏃</b><div class="mgBar"><i style="width:'+cur.you+'%"></i></div>'+
+ '<b>البوت 🤖</b><div class="mgBar"><i style="width:'+cur.bot+'%;background:#38bdf8"></i></div>'+
+ '<div class="mgBig" style="font-size:26px">'+esc(q[0])+'</div>'+
+ q[1].map(function(o,i){return '<button class="mgOpt" onclick="sahbiMgRace('+i+')">'+esc(o)+'</button>'}).join("")}
+window.sahbiMgRace=function(i){if(!cur||cur.game!=="race")return;
+ if(i===cur.ans){cur.score+=15;cur.you=Math.min(100,cur.you+15)}
+ if(Math.random()<0.55)cur.bot=Math.min(100,cur.bot+15);
+ cur.i++;
+ if(cur.i>=8||cur.you>=100||cur.bot>=100)
+  return finish("race",cur.score,cur.you>cur.bot?"كسبت السباق 🏆":cur.you===cur.bot?"تعادل 🤝":"البوت كسب 🤖");
+ renderRace()};
+/* ---- Snake (original) ---- */
+function startSnake(){cur={game:"snake",snake:[65,64,63],dir:1,apple:70,score:0,over:false};
+ renderSnake();every(snakeStep,240)}
+function renderSnake(){var w=page(),cells="";
+ for(var i=0;i<144;i++){var c=cur.snake.indexOf(i)>=0?"sn":i===cur.apple?"ap":"";
+  cells+='<div class="mgCell '+c+'"></div>'}
+ w.innerHTML=head("🐍 Snake")+'<div class="mgHud"><span>🍎 '+cur.score+'</span></div>'+
+ '<div class="mgSnake">'+cells+'</div><div class="mgPad"><span></span>'+
+ '<button onclick="sahbiMgSnakeDir(-12)">⬆️</button><span></span>'+
+ '<button onclick="sahbiMgSnakeDir(-1)">⬅️</button><button onclick="sahbiMgSnakeDir(12)">⬇️</button>'+
+ '<button onclick="sahbiMgSnakeDir(1)">➡️</button></div>'+
+ '<button class="mgOpt" onclick="sahbiMgSnakeEnd()">خلاص كده 🏁</button>'}
+window.sahbiMgSnakeDir=function(d){if(!cur||cur.game!=="snake")return;
+ if(cur.dir===-d)return;cur.dir=d};
+window.sahbiMgSnakeEnd=function(){if(cur&&cur.game==="snake")finish("snake",cur.score*10)};
+function snakeStep(){if(!cur||cur.game!=="snake"||cur.over)return;
+ var h=cur.snake[0]+cur.dir,row=Math.floor(cur.snake[0]/12);
+ if(h<0||h>=144||Math.floor(h/12)!==row&&Math.abs(cur.dir)===1||cur.snake.indexOf(h)>=0){
+  cur.over=true;return finish("snake",cur.score*10,"خبطت 💀")}
+ cur.snake.unshift(h);
+ if(h===cur.apple){cur.score++;do{cur.apple=Math.floor(Math.random()*144)}while(cur.snake.indexOf(cur.apple)>=0)}
+ else cur.snake.pop();
+ renderSnake()}
+/* ---- 2048 Lite (original merge) ---- */
+function mergeLine(a){a=a.filter(function(v){return v});var out=[],gained=0;
+ for(var i=0;i<a.length;i++){if(a[i]===a[i+1]){out.push(a[i]*2);gained+=a[i]*2;i++}else out.push(a[i])}
+ while(out.length<4)out.push(0);return{line:out,gained:gained}}
+function startMerge(){cur={game:"merge",b:new Array(16).fill(0),score:0};
+ addTile();addTile();renderMerge()}
+function addTile(){var empty=[];cur.b.forEach(function(v,i){if(!v)empty.push(i)});
+ if(empty.length)cur.b[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<0.9?2:4}
+function renderMerge(){var w=page();
+ w.innerHTML=head("🔢 2048 Lite")+'<div class="mgHud"><span>⭐ '+cur.score+'</span></div>'+
+ '<div class="mg2048">'+cur.b.map(function(v){
+  return '<div class="mgTile" '+(v?'style="background:hsl('+(40-Math.min(40,Math.log2(v)*4))+' 90% 70%)"':"")+'>'+(v||"")+'</div>'}).join("")+'</div>'+
+ '<div class="mgPad"><span></span><button onclick="sahbiMgMerge(\'up\')">⬆️</button><span></span>'+
+ '<button onclick="sahbiMgMerge(\'left\')">⬅️</button><button onclick="sahbiMgMerge(\'down\')">⬇️</button>'+
+ '<button onclick="sahbiMgMerge(\'right\')">➡️</button></div>'+
+ '<button class="mgOpt" onclick="sahbiMgMergeEnd()">خلاص كده 🏁</button>'}
+window.sahbiMgMergeEnd=function(){if(cur&&cur.game==="merge")finish("merge",cur.score)};
+window.sahbiMgMerge=function(dir){if(!cur||cur.game!=="merge")return;
+ var b=cur.b,before=b.join(","),gained=0;
+ for(var k=0;k<4;k++){var idx=[];
+  for(var j=0;j<4;j++){var i=dir==="left"?k*4+j:dir==="right"?k*4+(3-j):dir==="up"?j*4+k:(3-j)*4+k;idx.push(i)}
+  var r=mergeLine(idx.map(function(i){return b[i]}));gained+=r.gained;
+  idx.forEach(function(i,j){b[i]=r.line[j]})}
+ if(b.join(",")!==before){cur.score+=gained;addTile()}
+ if(!b.some(function(v){return !v})&&b.join(",")===before)
+  return finish("merge",cur.score,"اللوحة اتملت 🔢");
+ renderMerge()};
+window.sahbiMgStart=function(game){clearTimers();
+ ({word:startWord,math:startMath,memory:startMemory,reaction:startReaction,
+   race:startRace,snake:startSnake,merge:startMerge}[game]||window.sahbiMgHub)()};
+window.sahbiMinigames={open:window.sahbiMgHub,start:window.sahbiMgStart,state:st,
+ award:award,games:GAMES.map(function(g){return g[0]}),caps:{xp:XP_CAP,coins:COIN_CAP},
+ mergeLine:mergeLine,snakeStep:snakeStep,current:function(){return cur}};
+function inject(){css();var home=document.getElementById("home");
+ if(!home||document.getElementById("mgCard"))return;
+ var d=document.createElement("div");d.id="mgCard";d.className="card";
+ d.innerHTML='<h3>🎮 ألعاب صاحبي / Minigames</h3>'+
+ '<p class="muted" style="font-weight:800;line-height:1.7">Word Match • Math Sprint • Memory • Reaction • Quiz Race • Snake • 2048 Lite<br>العب واكسب XP وعملات (بحد يومي ضد الفارم 😂)</p>'+
+ '<button class="cta" style="width:100%;padding:16px" onclick="sahbiMgHub()">العب دلوقتي 🎮</button>';
+ home.appendChild(d)}
+function boot(){inject();var n=0,t=setInterval(function(){inject();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
 </body></html>
