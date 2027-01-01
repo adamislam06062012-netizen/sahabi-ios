@@ -6643,7 +6643,7 @@ function newGame(mode,level,oppElo){G={b:startBoard(),turn:"w",ep:-1,castle:{wK:
  over:false,msg:"",times:{w:600,b:600},rated:isUltra(),moves:[],san:[],last:-1,lastFrom:-1};startTimer();render()}
 function startTimer(){clearInterval(timerT);timerT=setInterval(function(){
  if(!G||G.over)return;G.times[G.turn]--;if(G.times[G.turn]<=0){G.times[G.turn]=0;
-  finish(G.turn==="w"?"b":"w","⏰ الوقت خلص!")}paintClock()},1000)}
+  finish(G.turn==="w"?"b":"w","الوقت خلص")}paintClock()},1000)}
 function paintClock(){if(!G)return;var e=document.getElementById("chessClock");
  if(e)e.textContent="⏱️ أبيض "+fmt(G.times.w)+" • أسود "+fmt(G.times.b);
  [["clockW","w"],["clockB","b"]].forEach(function(pr){var c=document.getElementById(pr[0]);if(!c)return;
@@ -6654,7 +6654,7 @@ function finish(winner,why){if(!G||G.over)return;G.over=true;clearInterval(timer
  var score=winner==="w"?1:winner==="draw"?0.5:0,c=st(),d=0;
  if(G.rated){d=eloDelta(c.elo,G.oppElo,score);c.elo=Math.max(100,c.elo+d);c.games++;
   if(score===1)c.wins++}
- G.msg=(winner==="draw"?"🤝 تعادل!":winner==="w"?"🏆 كسبت!":"💀 خسرت")+" "+(why||"")+
+ G.msg=(winner==="draw"?"تعادل":winner==="w"?"كسبت":"خسرت")+" "+(why||"")+
   (G.rated?" • Elo "+c.elo+" ("+(d>=0?"+":"")+d+")":"");save();render()}
 function sanOf(m){if(m.castle==="K")return "O-O";if(m.castle==="Q")return "O-O-O";
  var t=m.piece.toLowerCase(),cap=!!(m.capture||m.epCap);
@@ -6668,9 +6668,9 @@ function doMove(m){var san=sanOf(m);G.b=apply(G.b,m);G.castle=nextCastle(G.castl
  (G.san=G.san||[]).push(san);
  G.turn=G.turn==="w"?"b":"w";G.sel=-1;
  var s=status(G.b,G.turn,G.ep,G.castle);
- if(s==="checkmate")return finish(G.turn==="w"?"b":"w","كش مات ♟️");
+ if(s==="checkmate")return finish(G.turn==="w"?"b":"w","كش مات");
  if(s==="stalemate")return finish("draw","جمود");
- G.msg=s==="check"?"⚠️ كش!":"";render();
+ G.msg=s==="check"?"كش":"";render();
  if(!G.over&&G.mode==="bot"&&G.turn==="b")setTimeout(function(){
   var bm=botMove(G.b,"b",G.ep,G.castle,G.level);if(bm)doMove(bm)},350)}
 function tap(i){if(!G||G.over)return;if(!isUltra()&&!((isProPlus()||guestDuo)&&G.mode==="friend"))return;
@@ -6683,22 +6683,30 @@ window.sahbiChessTap=tap;
 var PUZZLES=[
  {name:"مات في ١ — الملكة",setup:{"6":"k","13":"p","14":"p","15":"p","41":"Q","60":"K"},turn:"w",hint:"الملكة للصف الأخير Qb8#",yt:"chess mate in 1 puzzles beginner"},
  {name:"مات في ١ — الرخ",setup:{"6":"k","13":"p","14":"p","15":"p","56":"R","60":"K"},turn:"w",hint:"الرخ للصف الأخير Ra8#",yt:"rook mate in 1 chess puzzle"},
- {name:"كش بالحصان",setup:{"4":"k","28":"N","60":"K","59":"Q"},turn:"w",hint:"الحصان يقفز — دور على مربع يهاجم الملك",yt:"knight check chess tactics beginner"}];
+ {name:"كش بالحصان",setup:{"4":"k","28":"N","60":"K","59":"Q"},turn:"w",hint:"الحصان يقفز — دور على مربع يهاجم الملك",yt:"knight check chess tactics beginner"},
+ {name:"مات في ١ — الملكة على g7",setup:{"6":"k","14":"p","46":"Q","49":"B","60":"K"},turn:"w",hint:"الملكة تاكل على g7 والفيل حاميها Qxg7#",yt:"queen mate g7 chess puzzle"},
+ {name:"شوكة الحصان",setup:{"4":"k","0":"q","33":"N","60":"K","59":"Q"},turn:"w",hint:"الحصان على c7 بيهاجم الملك والملكة مع بعض",yt:"knight fork chess tactics"}];
 var COACHES=[
- {name:"🧠 مدرب الأسلوب الهادي (Magnus-style)",note:"أسلوب مستوحى بس — مش ماجنوس كارلسن الحقيقي ومش تابع ليه.",
+ {name:"The Strategist",ar:"الاستراتيجي",tag:"Positional · Endgames",rating:"All levels",
+  note:"Original Sahbi coach persona, inspired by positional grandmaster style. Not affiliated with any real player.",
   lessons:[["النهايات تكسب","بدّل القطع وانت كسبان، وادفع البيادق في النهاية.","chess endgame basics"],
-   ["الصبر","متستعجلش الهجوم، حسّن أضعف قطعة الأول.","chess positional play beginner"]]},
- {name:"🔥 مدرب الأسلوب الحماسي (Gotham-style)",note:"أسلوب مستوحى بس — مش GothamChess الحقيقي ومش تابع ليه.",
+   ["الصبر","متستعجلش الهجوم، حسّن أضعف قطعة الأول.","chess positional play beginner"],
+   ["البيادق الضعيفة","هاجم البيدق المعزول وسيطر على الملف المفتوح.","chess weak pawns strategy"]]},
+ {name:"The Attacker",ar:"المهاجم",tag:"Tactics · Sacrifices",rating:"All levels",
+  note:"Original Sahbi coach persona, inspired by energetic attacking style. Not affiliated with any real creator.",
   lessons:[["التضحية الصح","ضحّي لما الكش مات أو كسب مادة واضح بعدها.","chess sacrifice tactics"],
-   ["افتتاحيات سريعة","طوّر الحصان والفيل وبيّت بدري.","chess openings beginner"]]},
- {name:"👽 درس Alien Gambit",note:"درس افتتاحية بأسلوب مستوحى — مش صاحب القناة الحقيقي ومش تابع ليه.",
+   ["افتتاحيات سريعة","طوّر الحصان والفيل وبيّت بدري.","chess openings beginner"],
+   ["حساب التكتيك","دور على الكش والكابشر والتهديد قبل أي نقلة.","chess tactics calculation beginner"]]},
+ {name:"The Gambiteer",ar:"صاحب الجامبت",tag:"Openings · Initiative",rating:"Intermediate",
+  note:"Original Sahbi coach persona teaching gambit ideas. Not affiliated with any real channel.",
   lessons:[["فكرة الجامبت","ادفع بيدق بدري عشان تفتح خطوط وتطوّر بسرعة — واحسب قبل ما تضحي.","alien gambit chess opening"],
-   ["الهجوم على الملك","افتح ملف على الملك اللي لسه في النص.","chess attack king center"]]}];
+   ["الهجوم على الملك","افتح ملف على الملك اللي لسه في النص.","chess attack king center"],
+   ["امتى ترفض الجامبت","لو التطوير هيتأخر، ارجع بالمادة وبيّت.","chess gambit declined strategy"]]}];
 var puzzle=null;
 function startPuzzle(n){var p=PUZZLES[n];var b=new Array(64).fill("");
  Object.keys(p.setup).forEach(function(k){b[+k]=p.setup[k]});
  G={b:b,turn:p.turn,ep:-1,castle:{},sel:-1,mode:"puzzle",level:2,oppElo:1000,
-  over:false,msg:"🧩 "+p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n};
+  over:false,msg:p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n};
  render()}
 window.sahbiChessPuzzle=startPuzzle;
 var _doMove=doMove;
@@ -6710,28 +6718,28 @@ var DUO_Q=[["2+2×3 = ؟",["8","12","6"],0],["عاصمة مصر؟",["القاه�
  ["Water formula?",["CO2","H2O","O2"],1],["أكبر كوكب؟",["زحل","المشتري","المريخ"],1],
  ["15% of 200?",["20","30","45"],1],["ماضي go؟",["goed","went","gone to"],1]];
 var duo=null,guestDuo=false;
-window.sahbiDuoGuestJoin=function(){var c=(document.getElementById('duoGuestCode')||{}).value||'';guestDuo=true;duoStart();onlineMsg='🎟️ دخلت كضيف ديو مجانًا'+(c?' بكود '+c:'')+' — المضيف بس هو اللي محتاج Pro+';render()};
+window.sahbiDuoGuestJoin=function(){var c=(document.getElementById('duoGuestCode')||{}).value||'';guestDuo=true;duoStart();onlineMsg='دخلت كضيف ديو مجانًا'+(c?' بكود '+c:'')+' — المضيف بس هو اللي محتاج Pro+';render()};
 function duoStart(){duo={round:0,score:0,opp:0,turn:"you"};render()}
 window.sahbiDuoStart=duoStart;
 window.sahbiDuoAnswer=function(i){if(!duo)return;var q=DUO_Q[duo.round%DUO_Q.length];
  if(i===q[2])duo.score+=10;duo.opp+=Math.random()<0.5?10:0;duo.round++;
  if(duo.round>=6){if(duo.score>duo.opp)st().duoWins++;
-  duo.msg=duo.score>duo.opp?"🏆 الديو بتاعك كسب!":duo.score===duo.opp?"🤝 تعادل الديو":"💀 الديو التاني كسب";
+  duo.msg=duo.score>duo.opp?"الديو بتاعك كسب":duo.score===duo.opp?"تعادل الديو":"الديو التاني كسب";
   save()}render()};
 /* ---- online (Supabase RPC, honest fallback) ---- */
 async function rpc(name,params){if(window.__sahbiChessMock)return window.__sahbiChessMock(name,params);
  if(typeof sbRpc==="function")return sbRpc(name,params);return{ok:false,error:"server_not_ready"}}
 var onlineMsg="";
-window.sahbiChessGlobal=async function(){onlineMsg="🌍 بدوّر على خصم…";render();
+window.sahbiChessGlobal=async function(){onlineMsg="بدوّر على خصم…";render();
  try{var r=await rpc("sahbi_chess_queue_join",{p_elo:st().elo});
-  onlineMsg=r&&r.ok?(r.matched?"✅ لقينا خصم! ابدأ الماتش":"⏳ في الطابور — لسه مفيش خصم أونلاين دلوقتي، العب ضد البوت على ما حد يدخل")
-   :"⚠️ الأونلاين محتاج SQL 11 في Supabase — العب بوت/صاحبك دلوقتي"}catch(e){onlineMsg="⚠️ الأونلاين مش جاهز دلوقتي"}
+  onlineMsg=r&&r.ok?(r.matched?"لقينا خصم، ابدأ الماتش":"في الطابور — لسه مفيش خصم أونلاين دلوقتي، العب ضد البوت على ما حد يدخل")
+   :"الأونلاين محتاج SQL 11 في Supabase — العب بوت/صاحبك دلوقتي"}catch(e){onlineMsg="الأونلاين مش جاهز دلوقتي"}
  render()};
 window.sahbiChessChallenge=async function(){try{var r=await rpc("sahbi_chess_challenge_create",{p_elo:st().elo});
-  onlineMsg=r&&r.ok?"🔑 كود التحدي: "+r.code+" — ابعته لصاحبك":"⚠️ التحدي الأونلاين محتاج SQL 11 — العبوا على نفس الجهاز بالتناوب (وضع صاحبك)"}
- catch(e){onlineMsg="⚠️ مش جاهز"}render()};
+  onlineMsg=r&&r.ok?"كود التحدي: "+r.code+" — ابعته لصاحبك":"التحدي الأونلاين محتاج SQL 11 — العبوا على نفس الجهاز بالتناوب (وضع صاحبك)"}
+ catch(e){onlineMsg="مش جاهز"}render()};
 window.sahbiChessNew=function(mode,level){newGame(mode,level)};
-window.sahbiChessResign=function(){if(G)finish("b","استسلمت 🏳️")};
+window.sahbiChessResign=function(){if(G)finish("b","استسلمت")};
 window.sahbiChessDraw=function(){if(G)finish("draw","اتفقتوا")};
 window.sahbiChessLesson=function(){st().lessons++;save();render()};
 /* ---- UI ---- */
@@ -6761,7 +6769,7 @@ function boardHTML(){if(!G)return"";var legalFrom=G.sel>=0?
    (x===0?'<span class="coord rank">'+(8-y)+'</span>':"")+
    (y===7?'<span class="coord file">'+"abcdefgh"[x]+'</span>':"")+
    (targets[i]?(targets[i].capture||targets[i].epCap?'<span class="ring"></span>':'<span class="dot"></span>'):"")+
-   (p?'<span class="'+(color(p)==="w"?"pieceW":"pieceB")+'">'+GLYPH[p.toLowerCase()]+'</span>':"")+
+   (p?'<span class="'+(color(p)==="w"?"pieceW":"pieceB")+(pieceStyle==="letters"?" pieceL":"")+'">'+pieceGlyph(p)+'</span>':"")+
    '</button>'}
  return h+"</div></div>"}
 function playerBar(top){var c=st();var capW=capturedBy("w"),capB=capturedBy("b");
@@ -6781,51 +6789,107 @@ function moveListHTML(){var san=(G&&G.san)||[];
   '<span'+(i===san.length-1?' class="cur"':"")+'>'+esc(san[i])+'</span>'+
   '<span'+(i+1===san.length-1?' class="cur"':"")+'>'+esc(san[i+1]||"")+'</span>'}
  return h+"</div>"}
+
+/* ---- board themes & piece styles (v5.1) ---- */
+var THEMES=[
+ {id:"green",name:"Tournament Green",ar:"أخضر البطولات",l:"#eeeed2",d:"#769656"},
+ {id:"walnut",name:"Walnut",ar:"خشب الجوز",l:"#f0d9b5",d:"#b58863"},
+ {id:"slate",name:"Slate Blue",ar:"أزرق أردوازي",l:"#dfe6ec",d:"#71879a"},
+ {id:"graphite",name:"Graphite",ar:"جرافيت",l:"#e8e8e8",d:"#6f6f6f"},
+ {id:"sandstone",name:"Sandstone",ar:"حجر رملي",l:"#f3e5c3",d:"#c19a5b"},
+ {id:"burgundy",name:"Burgundy",ar:"عنابي",l:"#f0e0d6",d:"#9e5a5a"}];
+var PIECE_STYLES=[
+ {id:"classic",name:"Classic",ar:"كلاسيك"},
+ {id:"outline",name:"Outline",ar:"مفرّغ"},
+ {id:"letters",name:"Letters",ar:"حروف"}];
+function lsGet(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var boardTheme=lsGet("sahbi_chess_theme","green");
+var pieceStyle=lsGet("sahbi_chess_pieces","classic");
+var chessView="play";
+function curTheme(){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===boardTheme)return THEMES[i];return THEMES[0]}
+window.sahbiChessSetTheme=function(id){boardTheme=id;lsSet("sahbi_chess_theme",id);render()};
+window.sahbiChessSetPieces=function(id){pieceStyle=id;lsSet("sahbi_chess_pieces",id);render()};
+window.sahbiChessView=function(v){chessView=v;render()};
+function pieceGlyph(p){var t=p.toLowerCase();
+ if(pieceStyle==="letters")return t.toUpperCase();
+ if(pieceStyle==="outline")return GLYPH[t.toUpperCase()];
+ return GLYPH[t]}
+function themePickerHTML(){var th=curTheme();
+ return '<h3 style="margin-top:18px">Board لوحة الشطرنج</h3><div class="themeGrid">'+
+ THEMES.map(function(t){return '<button class="themeSw'+(t.id===boardTheme?" on":"")+'" title="'+t.name+'" onclick="sahbiChessSetTheme(\''+t.id+'\')">'+
+  '<span class="mini"><i style="background:'+t.l+'"></i><i style="background:'+t.d+'"></i><i style="background:'+t.d+'"></i><i style="background:'+t.l+'"></i></span>'+
+  '<span>'+t.ar+'<br><small>'+t.name+'</small></span></button>'}).join("")+'</div>'+
+ '<h3 style="margin-top:14px">Pieces القطع</h3><div class="seg">'+
+ PIECE_STYLES.map(function(p){return '<button class="'+(p.id===pieceStyle?"on":"")+'" onclick="sahbiChessSetPieces(\''+p.id+'\')">'+
+  (p.id==="classic"?"♞":p.id==="outline"?"♘":"N")+' '+p.ar+'</button>'}).join("")+'</div>'}
+function coachesHTML(){return '<div class="coachGrid">'+COACHES.map(function(co){
+ return '<div class="coachCard"><div class="coachHead"><span class="coachAvatar">'+esc(co.name.replace("The ","")[0])+'</span>'+
+ '<span><span class="pName">'+esc(co.name)+' · '+esc(co.ar)+'</span><div class="pSub">'+esc(co.tag)+' · '+esc(co.rating)+'</div></span></div>'+
+ co.lessons.map(function(l){return '<div class="lessonRow"><span><b>'+esc(l[0])+'</b><div class="pSub">'+esc(l[1])+'</div></span>'+
+  '<span class="lessonBtns"><a target="_blank" rel="noopener" href="'+yt(l[2])+'">YouTube</a>'+
+  '<button class="ghost" onclick="sahbiChessLesson()">خلصت</button></span></div>'}).join("")+
+ '<p class="pSub" style="margin:10px 0 0">'+esc(co.note)+'</p></div>'}).join("")+'</div>'}
+function puzzlesHTML(big){return '<div class="coachGrid">'+PUZZLES.map(function(p,i){
+ return '<div class="coachCard"><div class="pName">'+esc(p.name)+'</div>'+
+ '<p class="pSub">الأبيض يلعب · من غير حد يومي</p>'+
+ '<div class="seg"><button class="on" '+big+' onclick="sahbiChessPuzzle('+i+');sahbiChessView(\'play\')">ابدأ اللغز</button></div>'+
+ '<p style="margin:10px 0 0"><a target="_blank" rel="noopener" href="'+yt(p.yt)+'">YouTube شرح</a></p></div>'}).join("")+'</div>'}
 function render(){var el=document.getElementById("chessBody");if(!el)return;
- if(!isProPlus()&&!guestDuo){el.innerHTML='<div class="card"><h3>🔒 ماتش صاحبك/الديو برو Pro وطالع — 150 جنيه/شهر</h3>'+
+ if(!isProPlus()&&!guestDuo){el.innerHTML='<div class="card"><h3>ماتش صاحبك/الديو برو Pro وطالع — 150 جنيه/شهر</h3>'+
   '<p class="muted">العب مع صاحبك والديو من برو. الشطرنج الكامل (بوت/عالمي/مدربين/Elo) ألترا Ultra 350/شهر.</p>'+
-  '<button class="cta" onclick="buyTier(\'pro\');show(\'settings\')">اشترك برو 🔥</button>'+
-  '<h3>🎟️ أو ادخل ضيف ديو مجانًا</h3><p class="muted">واحد بس من الاتنين محتاج Pro+ (المضيف)، والتاني يدخل ضيف Basic/مجاني.</p>'+
-  '<input id="duoGuestCode" placeholder="كود الديو من صاحبك"><button class="ghost" style="width:100%" onclick="sahbiDuoGuestJoin()">ادخل ضيف ديو 🎟️</button></div>';return}
+  '<button class="cta" onclick="buyTier(\'pro\');show(\'settings\')">اشترك برو</button>'+
+  '<h3>أو ادخل ضيف ديو مجانًا</h3><p class="muted">واحد بس من الاتنين محتاج Pro+ (المضيف)، والتاني يدخل ضيف Basic/مجاني.</p>'+
+  '<input id="duoGuestCode" placeholder="كود الديو من صاحبك"><button class="ghost" style="width:100%" onclick="sahbiDuoGuestJoin()">ادخل ضيف ديو</button></div>';return}
  var c=st(),big=kids()?'style="font-size:20px;padding:18px"':"",ultra=isUltra();
- var ev=evalInfo();
- var h='<div class="chessShell"><div class="chessLayout"><div>'+
-  playerBar(true)+boardHTML()+playerBar(false)+
-  '<p class="statusLine">'+esc(G?G.msg:"اختار وضع والعب")+
-  (G&&!G.over?' · '+(G.turn==="w"?"دور الأبيض":"دور الأسود"):"")+
-  ' · Eval '+ev.label+'</p></div>'+
-  '<div class="sidePanel"><h3>♟️ شطرنج Sahbi</h3>'+
-  (ultra?'<p class="pSub"><b>Elo '+c.elo+'</b> · ماتشات '+c.games+' · كسب '+c.wins+' · ألغاز '+c.puzzles+' · ديو 🏆 '+c.duoWins+'</p>'
-        :'<p class="pSub">ماتش صاحبك + ديو · ديو 🏆 '+c.duoWins+'</p>')+
-  (ultra?'<p class="pSub">ضد البوت</p><div class="seg">'+
-   [1,2,3].map(function(l){return '<button class="'+(G&&G.mode==="bot"&&G.level===l?"on":"")+
-    '" onclick="sahbiChessNew(\'bot\','+l+')">'+(l===1?"سهل<br>600":l===2?"متوسط<br>1000":"صعب<br>1400")+'</button>'}).join("")+'</div>':"")+
-  '<div class="seg" style="margin-top:10px">'+
-  '<button onclick="sahbiChessNew(\'friend\',2)">👥 صاحبك</button>'+
-  '<button onclick="sahbiChessChallenge()">🔑 تحدي بكود</button>'+
-  (ultra?'<button onclick="sahbiChessGlobal()">🌍 عالمي</button>'
-        :'<button onclick="buyTier(\'ultra\');show(\'settings\')">🔒 Ultra</button>')+'</div>'+
-  '<div class="seg" style="margin-top:10px">'+
-  '<button onclick="sahbiChessDraw()">🤝 تعادل</button>'+
-  '<button onclick="sahbiChessResign()">🏳️ استسلام</button>'+
-  '<button onclick="sahbiChessNew(G?G.mode:\'bot\',G?G.level:2)">↻ جديد</button></div>'+
-  '<h3 style="margin-top:18px">النقلات Moves</h3>'+moveListHTML()+
-  (onlineMsg?'<p style="font-weight:800;line-height:1.7">'+esc(onlineMsg)+'</p>':"")+
-  '</div></div></div>';
- if(ultra)h+='<div class="card"><h3>🧩 ألغاز ودروس — من غير حد يومي ∞</h3>'+
-  PUZZLES.map(function(p,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiChessPuzzle('+i+')">'+esc(p.name)+'</button>'+
-   ' <a target="_blank" rel="noopener" href="'+yt(p.yt)+'">▶️ YouTube</a>'}).join("<br>")+'</div>';
- if(ultra)h+=COACHES.map(function(co){return '<div class="card"><h3>'+esc(co.name)+'</h3><p class="muted">'+esc(co.note)+'</p>'+
-  co.lessons.map(function(l){return '<p><b>'+esc(l[0])+'</b> — '+esc(l[1])+
-   ' <button class="ghost" onclick="sahbiChessLesson()">خلصت ✅</button>'+
-   ' <a target="_blank" rel="noopener" href="'+yt(l[2])+'">▶️ YouTube</a></p>'}).join("")+'</div>'}).join("");
- h+='<div class="card"><h3>👥 ديو ضد ديو — تحدي ٢ ضد ٢</h3>'+
-  '<p class="muted">إنت وصاحبك فريق، جاوبوا بالتناوب ضد ديو تاني. ٦ جولات. المضيف بس محتاج Pro+، شريك الديو يدخل ضيف مجانًا.</p>';
- if(!duo||duo.round>=6)h+='<button class="cta" '+big+' onclick="sahbiDuoStart()">ابدأ تحدي الديو 🔥</button>'+
-   (duo&&duo.msg?'<p style="font-weight:900">'+esc(duo.msg)+' ('+duo.score+' - '+duo.opp+')</p>':"");
- else{var q=DUO_Q[duo.round%DUO_Q.length];
-  h+='<p><b>جولة '+(duo.round+1)+'/6</b> • إنتوا '+duo.score+' • هما '+duo.opp+'</p><p style="font-size:20px;font-weight:900">'+esc(q[0])+'</p>'+
-   q[1].map(function(a,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiDuoAnswer('+i+')">'+esc(a)+'</button>'}).join("")}
+ var ev=evalInfo(),th=curTheme();
+ var tabs=[["play","Play العب"],["puzzles","Puzzles ألغاز"],["coaches","Coaches المدربين"],["duo","Duo ديو"]];
+ var h='<div class="chessShell" style="--sqL:'+th.l+';--sqD:'+th.d+'">'+
+  '<div class="chessTabs">'+tabs.map(function(t){
+   return '<button class="'+(chessView===t[0]?"on":"")+'" onclick="sahbiChessView(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")+'</div>';
+ if(chessView==="coaches"){
+  h+=ultra?coachesHTML():'<div class="coachCard"><div class="pName">المدربين ألترا Ultra بس</div>'+
+   '<p class="pSub">The Strategist · The Attacker · The Gambiteer — دروس وألغاز من غير حد يومي.</p>'+
+   '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 350/شهر</button></div>';
+ }else if(chessView==="puzzles"){
+  h+=ultra?puzzlesHTML(big):'<div class="coachCard"><div class="pName">الألغاز ألترا Ultra بس</div>'+
+   '<p class="pSub">ألغاز ودروس من غير حد يومي.</p>'+
+   '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 350/شهر</button></div>';
+ }else if(chessView==="duo"){
+  h+='<div class="coachCard"><div class="pName">ديو ضد ديو — تحدي ٢ ضد ٢</div>'+
+   '<p class="pSub">إنت وصاحبك فريق، جاوبوا بالتناوب ضد ديو تاني. ٦ جولات. المضيف بس محتاج Pro+، شريك الديو يدخل ضيف مجانًا.</p>';
+  if(!duo||duo.round>=6)h+='<button class="cta" '+big+' onclick="sahbiDuoStart()">ابدأ تحدي الديو</button>'+
+    (duo&&duo.msg?'<p style="font-weight:900">'+esc(duo.msg)+' ('+duo.score+' - '+duo.opp+')</p>':"");
+  else{var q=DUO_Q[duo.round%DUO_Q.length];
+   h+='<p><b>جولة '+(duo.round+1)+'/6</b> · إنتوا '+duo.score+' · هما '+duo.opp+'</p><p style="font-size:20px;font-weight:900">'+esc(q[0])+'</p>'+
+    q[1].map(function(a,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiDuoAnswer('+i+')">'+esc(a)+'</button>'}).join("")}
+  h+='</div>';
+ }else{
+  h+='<div class="chessLayout"><div>'+
+   playerBar(true)+boardHTML()+playerBar(false)+
+   '<p class="statusLine">'+esc(G?G.msg:"اختار وضع والعب")+
+   (G&&!G.over?' · '+(G.turn==="w"?"دور الأبيض":"دور الأسود"):"")+
+   ' · Eval '+ev.label+'</p></div>'+
+   '<div class="sidePanel"><h3>شطرنج Sahbi Chess</h3>'+
+   (ultra?'<p class="pSub"><b>Elo '+c.elo+'</b> · ماتشات '+c.games+' · كسب '+c.wins+' · ألغاز '+c.puzzles+' · ديو '+c.duoWins+'</p>'
+         :'<p class="pSub">ماتش صاحبك + ديو · ديو '+c.duoWins+'</p>')+
+   (ultra?'<p class="pSub">ضد البوت Play vs Bot</p><div class="seg">'+
+    [1,2,3].map(function(l){return '<button class="'+(G&&G.mode==="bot"&&G.level===l?"on":"")+
+     '" onclick="sahbiChessNew(\'bot\','+l+')">سهل 600</button>'.replace("سهل 600",l===1?"سهل<br>600":l===2?"متوسط<br>1000":"صعب<br>1400")}).join("")+'</div>':"")+
+   '<div class="seg" style="margin-top:10px">'+
+   '<button onclick="sahbiChessNew(\'friend\',2)">صاحبك Friend</button>'+
+   '<button onclick="sahbiChessChallenge()">تحدي بكود</button>'+
+   (ultra?'<button onclick="sahbiChessGlobal()">عالمي Global</button>'
+         :'<button onclick="buyTier(\'ultra\');show(\'settings\')">Ultra</button>')+'</div>'+
+   '<div class="seg" style="margin-top:10px">'+
+   '<button onclick="sahbiChessDraw()">تعادل</button>'+
+   '<button onclick="sahbiChessResign()">استسلام</button>'+
+   '<button onclick="sahbiChessNew(G?G.mode:\'bot\',G?G.level:2)">جديد</button></div>'+
+   themePickerHTML()+
+   '<h3 style="margin-top:18px">النقلات Moves</h3>'+moveListHTML()+
+   (onlineMsg?'<p style="font-weight:800;line-height:1.7">'+esc(onlineMsg)+'</p>':"")+
+   '</div></div>';
+ }
  h+='</div>';el.innerHTML=h;paintClock()}
 function injectCss(){if(document.getElementById("chess50Css"))return;var st=document.createElement("style");st.id="chess50Css";
  st.textContent=".chessShell{background:linear-gradient(160deg,#161512,#211f1a);border-radius:20px;padding:18px;color:#ece9e2;box-shadow:0 20px 50px #0005}"+
@@ -6839,9 +6903,9 @@ function injectCss(){if(document.getElementById("chess50Css"))return;var st=docu
  ".chessBoard{flex:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden;box-shadow:0 12px 32px #0008;aspect-ratio:1}"+
  ".sq{position:relative;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7.2vw,52px);line-height:1;min-height:0}"+
  "@media(min-width:900px){.sq{font-size:52px}}"+
- ".sq.light{background:#eeeed2}.sq.dark{background:#769656}.sq.sel{box-shadow:inset 0 0 0 4px #f6f669}.sq.last{filter:brightness(1.13) saturate(1.4)}.sq.check{background:#e5484d!important}"+
+ ".sq.light{background:var(--sqL,#eeeed2)}.sq.dark{background:var(--sqD,#769656)}.sq.sel{box-shadow:inset 0 0 0 4px #f6f669}.sq.last{filter:brightness(1.13) saturate(1.4)}.sq.check{background:#e5484d!important}"+
  ".sq .coord{position:absolute;font-size:11px;font-weight:800;pointer-events:none}.sq .rank{top:3px;left:4px}.sq .file{bottom:3px;right:4px}"+
- ".sq.light .coord{color:#769656}.sq.dark .coord{color:#eeeed2}"+
+ ".sq.light .coord{color:var(--sqD,#769656)}.sq.dark .coord{color:var(--sqL,#eeeed2)}"+
  ".dot{position:absolute;width:28%;height:28%;border-radius:50%;background:#00000033;pointer-events:none}.ring{position:absolute;inset:3%;border:5px solid #00000033;border-radius:50%;pointer-events:none}"+
  ".pieceW{color:#fafafa;text-shadow:0 2px 3px #0009,0 0 2px #000}.pieceB{color:#111;text-shadow:0 2px 3px #0006}"+
  ".sidePanel{background:#211f1a;border:1px solid #ffffff14;border-radius:16px;padding:16px}.sidePanel h3{margin-top:0;color:#fff}"+
@@ -6849,7 +6913,18 @@ function injectCss(){if(document.getElementById("chess50Css"))return;var st=docu
  ".moveList .no{color:#8b877e}.moveList .cur{background:#3a372f;border-radius:6px;padding:0 6px}"+
  ".seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;border-radius:10px;padding:12px 8px;font-weight:800;cursor:pointer;border:1px solid #ffffff22;background:#2b2924;color:#ece9e2}"+
  ".seg button.on{background:#81b64c;border-color:#81b64c;color:#fff}.chessShell .ghost{background:#2b2924;color:#ece9e2;border:1px solid #ffffff22}"+
- ".statusLine{font-weight:800;min-height:24px;padding:6px 2px}";
+ ".statusLine{font-weight:800;min-height:24px;padding:6px 2px}"+
+ ".chessTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.chessTabs button{flex:1;min-width:110px;border-radius:10px;padding:12px 8px;font-weight:800;cursor:pointer;border:1px solid #ffffff22;background:#2b2924;color:#ece9e2;font-size:15px}"+
+ ".chessTabs button.on{background:#81b64c;border-color:#81b64c;color:#fff}"+
+ ".themeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.themeSw{display:flex;align-items:center;gap:10px;text-align:start;border-radius:12px;padding:9px;cursor:pointer;border:1px solid #ffffff22;background:#2b2924;color:#ece9e2;font-weight:700;font-size:13px;line-height:1.35}"+
+ ".themeSw.on{border-color:#81b64c;box-shadow:inset 0 0 0 1px #81b64c}.themeSw small{color:#a7a29a;font-weight:600}"+
+ ".themeSw .mini{display:grid;grid-template-columns:16px 16px;grid-template-rows:16px 16px;border-radius:5px;overflow:hidden;flex:0 0 auto;box-shadow:0 2px 8px #0007}"+
+ ".pieceL{font-family:Georgia,serif;font-weight:900;font-size:.72em}"+
+ ".coachGrid{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:900px){.coachGrid{grid-template-columns:1fr 1fr 1fr}}"+
+ ".coachCard{background:#211f1a;border:1px solid #ffffff14;border-radius:16px;padding:18px;color:#ece9e2}"+
+ ".coachHead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.coachAvatar{width:48px;height:48px;border-radius:50%;background:#3a372f;border:1px solid #ffffff2a;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;font-weight:900;color:#f5f5f0;flex:0 0 auto}"+
+ ".lessonRow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #ffffff12}"+
+ ".lessonBtns{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:0 0 auto}.lessonBtns a{color:#9fc97a;font-weight:800;text-decoration:none;text-align:center}";
  document.head.appendChild(st)}
 function build(){injectCss();if(document.getElementById("chessHub"))return;
  var main=document.querySelector("main");if(!main)return;
@@ -6857,14 +6932,14 @@ function build(){injectCss();if(document.getElementById("chessHub"))return;
  sec.innerHTML='<div id="chessBody"></div>';main.appendChild(sec);
  var nav=document.getElementById("tabs");
  if(nav&&!document.getElementById("chessTab")){var b=document.createElement("button");
-  b.id="chessTab";b.dataset.p="chessHub";b.innerHTML='<span class="em">♟️</span><span>Chess</span>';
+  b.id="chessTab";b.dataset.p="chessHub";b.innerHTML='<span class="em">♟</span><span>Chess</span>';
   b.onclick=function(){show("chessHub")};nav.appendChild(b)}
  [["home","chessHomeCard"],["adultHome","chessAdultCard"]].forEach(function(pair){
   var host=document.getElementById(pair[0]);
   if(host&&!document.getElementById(pair[1])){var d=document.createElement("div");
    d.className="card";d.id=pair[1];
-   d.innerHTML='<h3>♟️ شطرنج ألترا + ديو</h3><p class="muted">بوت، صاحبك، عالمي، ألغاز، Elo.</p>'+
-    '<button class="cta" onclick="show(\'chessHub\')">العب ♟️</button>';host.appendChild(d)}});
+   d.innerHTML='<h3>شطرنج ألترا + ديو</h3><p class="muted">بوت، صاحبك، عالمي، ألغاز، مدربين، Elo.</p>'+
+    '<button class="cta" onclick="show(\'chessHub\')">العب شطرنج</button>';host.appendChild(d)}});
  if(!G)newGame(isUltra()?"bot":"friend",2);else render()}
 if(typeof show==="function"&&!show._v38){var _s=show;
  show=function(p){var r=_s(p);if(p==="chessHub")render();return r};show._v38=1;window.show=show}
@@ -6874,7 +6949,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.sahbiChess={startBoard:startBoard,legal:legal,apply:apply,status:status,
  botMove:botMove,eloDelta:eloDelta,newGame:newGame,tap:tap,
  get G(){return G},setBoard:function(b,turn){G.b=b;G.turn=turn||"w";G.over=false;G.sel=-1;render()},
- finish:finish,coaches:COACHES,puzzles:PUZZLES};
+ finish:finish,coaches:COACHES,puzzles:PUZZLES,themes:THEMES,pieceStyles:PIECE_STYLES,render:render};
 })();
 </script>
 <script>
