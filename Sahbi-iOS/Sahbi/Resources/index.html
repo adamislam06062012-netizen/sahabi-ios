@@ -404,7 +404,7 @@ onkeydown="if(event.key==='Enter')loginAccount()">
 <select id="payTier" onchange="renderPay()">
 <option value="basic">الأساسي Basic — المطلوب للدخول Essential — 90 EGP</option>
 <option value="pro">برو Pro — إضافة اختيارية Optional extra — 150 EGP</option>
-<option value="promax">برو ماكس Pro Max — إضافة اختيارية Optional extra — 250 EGP</option></select>
+<option value="promax">برو ماكس Pro Max — إضافة اختيارية Optional extra — 250 EGP</option><option value="ultra">ألترا Ultra 👑 — إضافة اختيارية Optional extra — 350 EGP</option></select>
 <label data-t="paymethod">طريقة الدفع</label>
 <select id="payMethod" onchange="renderPay()">
 <option value="vcash">Vodafone Cash فودافون كاش</option>
@@ -1068,7 +1068,7 @@ JOKES.franco.push("Waledt emte7an zaky, el emte7an tele3 azka meny 💀");
    activation codes come from the owner (Dev). Generator runs locally
    from the question bank + procedural variants; nothing is sent out. */
 const TIERS={basic:{price:90,ai:0,rank:1},pro:{price:150,ai:20,rank:2},
-promax:{price:250,ai:60,rank:3}};
+promax:{price:250,ai:60,rank:3},ultra:{price:350,ai:Infinity,rank:4}};
 function tierName(k){const t=tNow();return k==="pro"?t.tierpro:
 k==="promax"?t.tiermax:k==="basic"?t.tierbasic:t.notier}
 function curTier(){const a=curAcct();if(!a)return null;
@@ -1272,7 +1272,7 @@ const o=parseCode(backupInput.value,"SAHBI-BACKUP");
 const p=o&&o.profile;
 if(!p||typeof p!=="object"||!p.lang){toast(t.backupbad);return}
 p.plusUntil=Math.max(p.plusUntil||0,S.plusUntil||0);
-const ranks={basic:1,pro:2,promax:3};
+const ranks={basic:1,pro:2,promax:3,ultra:4};
 p.tier=(ranks[p.tier]||0)>=(ranks[S.tier]||0)?p.tier:S.tier;
 p.usedCodes=[...new Set([...(S.usedCodes||[]),...(p.usedCodes||[])])];
 S=p;backupInput.value="";normalizeS();persist();apply();toast(t.backupok)}
@@ -1734,7 +1734,7 @@ showQ();show("subjects")}
    questions. Answers are built
    on-device from the selected grade+subject bank key points —
    no cloud AI, no server, nothing sent anywhere. */
-const LESSON_CAPS={basic:0,pro:30,promax:100},AI_FREE_QUESTIONS=3;
+const LESSON_CAPS={basic:0,pro:30,promax:100,ultra:Infinity},AI_FREE_QUESTIONS=3;
 function lessonCap(){const tr=curTier();return tr?(LESSON_CAPS[tr]||0):0}
 function lessonToday(){const a=curAcct();if(!a)return 0;
 const k=dateKey(new Date());
@@ -1943,11 +1943,11 @@ return String(98-r).padStart(2,"0")}
 function parsePromo(code){const raw=String(code||"").trim().toUpperCase()
 .replace(/\s+/g,""),digits=raw.replace(/-/g,"");
 if(/^\d{12}$/.test(digits)){
-const tier={"1":"basic","2":"pro","3":"promax"}[digits[0]];
+const tier={"1":"basic","2":"pro","3":"promax","4":"ultra"}[digits[0]];
 if(!tier)return null;
 return digitCheck2(digits.slice(0,10))===digits.slice(10)?tier:null}
 if(/^\d{16}$/.test(digits)){
-const tier={"1":"basic","2":"pro","3":"promax"}[digits[0]];
+const tier={"1":"basic","2":"pro","3":"promax","4":"ultra"}[digits[0]];
 if(!tier)return null;
 return digitCheck(digits.slice(0,10))===digits.slice(10)?tier:null}
 let m=raw.match(/^SAHBI-([ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4})-([ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4})$/);
@@ -4091,7 +4091,7 @@ sbGateBoot();
    Trial: 3 lesson tastes. Grandfather: existing paid keep all
    features (incl unlimited AI) until their existing expiry. */
 (function(){
-  globalThis.TIER_DAYS={basic:183,plus:183,pro:30,promax:30,max:30};
+  globalThis.TIER_DAYS={basic:183,plus:183,pro:30,promax:30,max:30,ultra:30};
   globalThis.tierDays=function(k){return globalThis.TIER_DAYS[k]||30};
   globalThis.tierPeriod=function(k){
     const lg=(typeof S!=="undefined"&&S&&S.lang)||"ar";
@@ -5720,7 +5720,7 @@ document.addEventListener("visibilitychange",function(){
  function renderIq(){
   var el=document.getElementById("frIq");if(!el)return;
   if(isKids()){el.innerHTML="";return}
-  if(!iqAllowed()){el.innerHTML='<h3>🧠 اختبار ذكاء IQ</h3><p style="font-weight:900;line-height:1.7">🔒 اختبار الـ IQ لبرو ماكس بس (طلاب وكبار). الأساسي 90 • برو 150 • برو ماكس 250.</p><button class="ghost" onclick="show(\'settings\')">شوف برو ماكس 👑</button>';return}
+  if(!iqAllowed()){el.innerHTML='<h3>🧠 اختبار ذكاء IQ</h3><p style="font-weight:900;line-height:1.7">🔒 اختبار الـ IQ لبرو ماكس وألترا (طلاب وكبار). الأساسي 90 • برو 150 • برو ماكس 250 • ألترا 350.</p><button class="ghost" onclick="show(\'settings\')">شوف برو ماكس 👑</button>';return}
   if(!iq)el.innerHTML='<h3>🧠 اختبار ذكاء IQ — برو ماكس 👑</h3><p class="muted" style="line-height:1.7">12 سؤال تفكير، 10 دقايق. للمتعة بس — مش اختبار رسمي ولا طبي 😄</p><button class="cta" onclick="sahbiIqStart()">ابدأ 🧠</button><div id="iqBox"></div>'}
  window.sahbiIqStart=function(){if(!iqAllowed()){renderIq();return}
   iq={idx:0,score:0,left:600};clearInterval(iqTimer);
@@ -6021,6 +6021,335 @@ document.addEventListener("visibilitychange",function(){
  if(typeof show==="function"&&!show._v36c){var _s=show;show=function(p){var r=_s(p);
   if(p==="circle"){render();loadMsgs()}return r};show._v36c=1;window.show=show}
  function boot(){build();var n=0,t=setInterval(function(){build();if(++n>12)clearInterval(t)},500)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+
+<script>
+/* ===== v3.7 ULTRA 350/30d (Adam 2027-01-01) =====
+ Ultra = everything in Pro Max + Coding (Python/C++/JavaScript,
+ 5 lessons/day) + defensive Cybersecurity learning (5/day, separate
+ counter) + unlimited on-device AI + IQ + priority/early badge +
+ exclusive themes + advanced analytics + certificate-style report +
+ highest coins (5x) + custom profile frame/badge. Online-only stays:
+ no offline mode. AI is on-device smart helper, never fake cloud.
+ Coding JS runs in a sandboxed Function; Python/C++ are simulated
+ checks (expected-output/token), honestly labeled, no fake compiler.
+ Cyber = defensive learning only, no hacking instructions/tools.
+ Every learning lesson/topic gets a YouTube SEARCH link (no fake IDs). */
+(function(){
+ "use strict";
+ var LIMIT=5;
+ function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+ function ytBtn(q,label){return '<a class="ghost" style="display:inline-block;padding:10px 14px;border-radius:12px;font-weight:900;text-decoration:none;margin:6px 4px 0 0" target="_blank" rel="noopener" href="'+yt(q)+'">▶️ '+(label||"YouTube")+'</a>'}
+ window.sahbiYtLink=yt;
+ /* ---- tier wiring ---- */
+ if(typeof TIERS!=="undefined"){TIERS.ultra={price:350,ai:Infinity,rank:4,days:30,lesson:Infinity};
+  if(TIERS.promax){TIERS.promax.price=250;TIERS.promax.ai=Infinity}
+  if(TIERS.pro){TIERS.pro.price=150;TIERS.pro.ai=20}
+  if(TIERS.basic){TIERS.basic.price=90;TIERS.basic.ai=0}}
+ if(typeof LESSON_CAPS!=="undefined")LESSON_CAPS.ultra=Infinity;
+ if(window.TIER_DAYS)TIER_DAYS.ultra=30;
+ if(typeof FEAT_RANK!=="undefined"){FEAT_RANK.coding=4;FEAT_RANK.cyber=4;FEAT_RANK.ultrathemes=4;FEAT_RANK.analytics=4;FEAT_RANK.certificate=4;FEAT_RANK.frame=4}
+ if(typeof FEAT_TIER!=="undefined")FEAT_TIER[4]="ultra";
+ if(typeof T!=="undefined"){["ar","en","franco"].forEach(function(l){if(!T[l])return;
+  T[l].tierultra=l==="ar"?"ألترا Ultra 👑":l==="franco"?"Ultra 👑":"Ultra 👑";
+  T[l].f_coding="💻 برمجة Python + C++ + JavaScript (٥ دروس/يوم)";
+  T[l].f_cyber="🛡️ أمن سيبراني دفاعي (٥ دروس/يوم)";
+  T[l].f_ultrathemes="🎨 ثيمات ألترا الحصرية";T[l].f_analytics="📈 تحليلات متقدمة";
+  T[l].f_certificate="🏅 تقرير شهادة تقدم";T[l].f_frame="🖼️ إطار وبادج بروفايل مخصص";})}
+ if(typeof tierName==="function"){var _tn=tierName;tierName=function(k){return k==="ultra"?"ألترا Ultra 👑":_tn(k)};window.tierName=tierName}
+ if(typeof coinMult==="function"){coinMult=function(){var r=typeof featRank==="function"?featRank():0;return r>=4?5:r>=3?3:r>=2?2:1};window.coinMult=coinMult}
+ function isUltra(){try{if(typeof curTier==="function"&&curTier()==="ultra")return true;if(typeof currentTier==="function"&&currentTier()==="ultra")return true;return typeof S!=="undefined"&&S&&S.tier==="ultra"&&(S.plusUntil||0)>Date.now()}catch(e){return false}}
+ window.sahbiIsUltra=isUltra;
+ function rank(){try{return typeof featRank==="function"?featRank():0}catch(e){return 0}}
+ /* ---- content (original) ---- */
+ var CODE={
+ python:{name:"Python 🐍",lessons:[
+  ["أول print","print بتعرض كلام على الشاشة. النص بين علامات تنصيص.",'print("Ahlan Sahbi")',"إيه اللي هيطلع؟",["Ahlan Sahbi","print","خطأ"],0],
+  ["المتغيرات","المتغير صندوق بيحفظ قيمة، و= معناها خزّن مش يساوي رياضيات.",'xp = 10\nprint(xp + 5)',"الناتج؟",["10","15","xp+5"],1],
+  ["if الشرط","if بتختار طريق حسب شرط صح أو غلط، والمسافة البادئة مهمة.",'score = 80\nif score >= 50:\n    print("Pass")',"هيطبع إيه؟",["Pass","ولا حاجة","80"],0],
+  ["حلقة for","for بتكرر على عناصر أو أرقام من range.",'for i in range(3):\n    print(i)',"الأرقام؟",["1 2 3","0 1 2","0 1 2 3"],1],
+  ["القوائم list","list بتحفظ حاجات كتير بترتيب، وأول عنصر رقمه 0.",'subs = ["Math","Arabic"]\nprint(subs[0])',"الناتج؟",["Arabic","Math","2"],1],
+  ["الدوال def","def بتعمل وصفة جاهزة تستعملها تاني بـ return.",'def double(n):\n    return n * 2\nprint(double(4))',"الناتج؟",["4","6","8"],2]]},
+ cpp:{name:"C++ ⚙️",lessons:[
+  ["أول برنامج","كل برنامج C++ بيبدأ من main، وcout بيطبع.",'#include <iostream>\nint main(){ std::cout << "Ahlan"; }',"هيطبع إيه؟",["Ahlan","main","خطأ"],0],
+  ["أنواع البيانات","int للأعداد الصحيحة وdouble للعشرية، لازم تعلن النوع.",'int xp = 10;\nstd::cout << xp + 5;',"الناتج؟",["10","15","xp"],1],
+  ["if في C++","الشرط بين قوسين والكود بين { }.",'int s=80; if(s>=50){ std::cout<<"Pass"; }',"الناتج؟",["Pass","80","ولا حاجة"],0],
+  ["حلقة for","for فيها بداية وشرط وزيادة.",'for(int i=0;i<3;i++){ std::cout<<i; }',"الناتج؟",["012","123","0123"],0],
+  ["المصفوفات","array عناصر من نفس النوع وأول عنصر [0].",'int a[3]={5,7,9}; std::cout<<a[1];',"الناتج؟",["5","7","9"],1],
+  ["الدوال","الدالة ليها نوع رجوع وباراميتر.",'int dbl(int n){return n*2;} int main(){std::cout<<dbl(4);}',"الناتج؟",["4","8","2"],1]]},
+ js:{name:"JavaScript 🌐",lessons:[
+  ["أول console.log","console.log بيعرض في الكونسول، جرّبه تحت بنفسك!",'console.log("Ahlan Sahbi");',"الناتج؟",["Ahlan Sahbi","log","خطأ"],0],
+  ["let والمتغيرات","let بتعمل متغير تقدر تغيّره، const ثابت.",'let xp = 10;\nconsole.log(xp + 5);',"الناتج؟",["10","15","xp"],1],
+  ["if في JS","=== مقارنة صارمة، وif بتختار الطريق.",'let s=80;\nif(s>=50) console.log("Pass");',"الناتج؟",["Pass","80","ولا حاجة"],0],
+  ["حلقة for","for بتكرر لحد ما الشرط يبقى غلط.",'for(let i=0;i<3;i++) console.log(i);',"الناتج؟",["0 1 2","1 2 3","3"],0],
+  ["المصفوفات","array أول عنصر [0] وlength عدد العناصر.",'let a=["Math","Arabic"];\nconsole.log(a[0], a.length);',"الناتج؟",["Arabic 2","Math 2","Math 1"],1],
+  ["الدوال","function وصفة، return بيرجع قيمة.",'function dbl(n){return n*2}\nconsole.log(dbl(4));',"الناتج؟",["4","6","8"],2]]}};
+ var CYBER=[
+  ["كلمات سر قوية 🔑","كلمة سر طويلة وفريدة لكل حساب + تحقق بخطوتين 2FA. مدير كلمات السر بيفتكر عنك بأمان.","أقوى اختيار؟",["نفس الباسورد في كل حتة","باسورد طويل فريد + 2FA","123456"],1,"strong passwords two factor authentication explained"],
+  ["التصيد Phishing 🎣","رسائل مزيفة بتقلد بنك/شركة وتستعجلك تدوس لينك. اتأكد من العنوان وما تدخلش بياناتك من لينك جايلك.","جاتلك رسالة: حسابك هيتقفل دوس هنا! تعمل إيه؟",["أدوس بسرعة","أفتح التطبيق الرسمي بنفسي وأتحقق","أبعت الباسورد"],1,"phishing awareness how to spot phishing"],
+  ["الخصوصية Privacy 🔒","راجع أذونات التطبيقات، وقلل اللي بتنشره عن مكانك ومدرستك، وخلي حساباتك خاصة لو تقدر.","أأمن تصرف؟",["أنشر موقعي لايف دايمًا","أراجع الأذونات وأقفل اللي مش محتاجه","أقبل كل طلبات الصداقة"],1,"online privacy settings safety explained"],
+  ["تصفح آمن 🌐","دور على HTTPS والقفل، نزّل من مصادر رسمية بس، وحدّث المتصفح والجهاز أول بأول.","قبل ما تنزّل برنامج؟",["من أي موقع مجاني","من الموقع الرسمي وأتأكد من الاسم","أقفل التحديثات"],1,"safe browsing https explained for beginners"],
+  ["أساسيات الشبكات 📡","الواي فاي العام ممكن يكون مش آمن: ما تدخلش بنك/حسابات مهمة عليه، واستخدم بيانات الموبايل للحساس.","على واي فاي كافيه؟",["أدخل حساب البنك عادي","أستنى شبكة موثوقة للحاجات الحساسة","أشارك الباسورد"],1,"public wifi safety networks basics"],
+  ["دفاع أخلاقي 🛡️","الأمن الأخلاقي = تحمي نفسك وغيرك بإذن وبقانون: بلّغ عن ثغرة، ساعد صحابك يقفلوا حساباتهم، وما تجربش على حسابات الناس.","لقيت مشكلة أمنية في موقع مدرستك؟",["أستغلها","أبلغ المسؤولين بهدوء","أنشرها للكل"],1,"ethical cybersecurity defensive security careers"]];
+ window.sahbiUltraCodeLangs=function(){return Object.keys(CODE)};
+ window.sahbiUltraCyberCount=function(){return CYBER.length};
+ function st(){if(typeof S==="undefined"||!S)return null;
+  if(!S.ultra||typeof S.ultra!=="object")S.ultra={};
+  var u=S.ultra;u.done=u.done||{};u.cyberDone=u.cyberDone||{};
+  var day=new Date().toDateString();
+  if(u.day!==day){u.day=day;u.codeUsed=0;u.cyberUsed=0;u.opened={}}
+  u.opened=u.opened||{};return u}
+ function left(kind){var u=st();if(!u)return 0;return Math.max(0,LIMIT-(kind==="cyber"?u.cyberUsed:u.codeUsed))}
+ window.sahbiUltraLeft=left;
+ function openLesson(kind,id){
+  if(!isUltra())return {ok:false,error:"ultra_only"};
+  var u=st();if(!u)return {ok:false,error:"no_profile"};
+  var key=kind+":"+id;
+  if(u.opened[key])return {ok:true,left:left(kind),revisit:true};
+  if(left(kind)<=0)return {ok:false,error:"daily_limit",left:0};
+  u.opened[key]=1;if(kind==="cyber")u.cyberUsed++;else u.codeUsed++;
+  if(typeof persist==="function")persist();
+  return {ok:true,left:left(kind)}}
+ window.sahbiUltraOpen=openLesson;
+ function runJS(code){
+  var out=[];
+  var fakeConsole={log:function(){out.push([].map.call(arguments,function(x){return typeof x==="object"?JSON.stringify(x):String(x)}).join(" "))}};
+  try{
+   var fn=new Function("console","window","document","fetch","localStorage","navigator","location","alert","setTimeout","setInterval",
+    '"use strict";\n'+code);
+   fn(fakeConsole,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined);
+   return {ok:true,output:out.join("\n")||"(مفيش مخرجات — جرّب console.log)"};
+  }catch(e){return {ok:false,output:"❌ "+e.message}}}
+ window.sahbiUltraRunJS=runJS;
+ function simCheck(lang,code){
+  var c=String(code||"");
+  if(lang==="python")return /print\s*\(/.test(c)?{ok:true,msg:"✅ فحص محاكاة: فيه print وشكله سليم. (مش مترجم بايثون حقيقي — جرّب الناتج بنفسك في الكويز)"}:{ok:false,msg:"⚠️ فحص محاكاة: مش لاقي print(...). (محاكاة بس، مش تشغيل حقيقي)"};
+  if(lang==="cpp")return (/cout/.test(c)&&/main\s*\(/.test(c))?{ok:true,msg:"✅ فحص محاكاة: فيه main وcout. (مش مترجم C++ حقيقي)"}:{ok:false,msg:"⚠️ فحص محاكاة: محتاج main و std::cout. (محاكاة بس، مش تشغيل حقيقي)"};
+  return {ok:false,msg:"استخدم زرار التشغيل للجافاسكريبت ▶️"}}
+ window.sahbiUltraSimCheck=simCheck;
+ /* ---- page ---- */
+ var curLang="js",curLesson=null,curCyber=null;
+ function build(){
+  if(document.getElementById("ultraHub"))return;
+  var main=document.querySelector("main");if(!main)return;
+  var sec=document.createElement("section");sec.id="ultraHub";sec.className="page";
+  sec.innerHTML='<h2>👑 ألترا Ultra</h2><div id="ultraBody"></div>';
+  main.appendChild(sec);
+  var nav=document.getElementById("tabs");
+  if(nav&&!document.getElementById("ultraTab")){
+   var b=document.createElement("button");b.id="ultraTab";b.dataset.p="ultraHub";
+   b.innerHTML='<span class="em">👑</span><span>Ultra</span>';
+   b.onclick=function(){show("ultraHub")};nav.appendChild(b);}
+  injectEntries();injectSubjectYt();
+ }
+ function injectEntries(){
+  [["home","ultraHomeCard"],["adultHome","ultraAdultCard"],["settings","ultraSettingsCard"]].forEach(function(pair){
+   var host=document.getElementById(pair[0]);
+   if(host&&!document.getElementById(pair[1])){
+    var d=document.createElement("div");d.className="card";d.id=pair[1];
+    d.innerHTML='<h3>👑 ألترا Ultra — 350 جنيه/شهر</h3>'+
+     '<p class="muted" style="line-height:1.8">كل برو ماكس + برمجة Python/C++/JavaScript + أمن سيبراني دفاعي + تحليلات وشهادة وثيمات حصرية.</p>'+
+     '<button class="cta" onclick="show(\'ultraHub\')">افتح ألترا 👑</button>';
+    host.appendChild(d);}});
+ }
+ function injectSubjectYt(){
+  var host=document.getElementById("subjects");
+  if(!host||document.getElementById("subjYtCard"))return;
+  var d=document.createElement("div");d.className="card";d.id="subjYtCard";
+  var subs=["اللغة العربية","English","الرياضيات Math","العلوم Science","الدراسات الاجتماعية","Deutsch"];
+  d.innerHTML='<h3>▶️ فيديوهات يوتيوب للمواد</h3><p class="muted">شرح لكل مادة (روابط بحث يوتيوب).</p>'+
+   subs.map(function(x){return ytBtn(x+" شرح دروس","▶️ "+x)}).join("");
+  host.appendChild(d);
+ }
+ function lockedHtml(){
+  return '<div class="card"><h3>🔒 ألترا Ultra بس — 350 جنيه / شهر (30 يوم)</h3>'+
+  '<p style="line-height:1.9;font-weight:800">كل مزايا برو ماكس 250 + 💻 برمجة Python/C++/JavaScript (٥ دروس/يوم) + 🛡️ أمن سيبراني دفاعي (٥/يوم) + 🤖 ذكاء بلا حدود على جهازك + 🧠 IQ + 📈 تحليلات متقدمة + 🏅 تقرير شهادة + 🎨 ثيمات حصرية + 🖼️ إطار/بادج مخصص + 🪙 عملات ٥× + 🚀 أولوية ومحتوى مبكر.</p>'+
+  '<p class="muted">الأساسي 90/ترم هو المطلوب للدخول، وبرو وبرو ماكس وألترا إضافات اختيارية. أونلاين بس — مفيش وضع أوفلاين.</p>'+
+  '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 👑</button></div>'}
+ function analytics(){
+  var s=(typeof S!=="undefined"&&S)||{},stats=s.stats||{};
+  var acc=stats.answered?Math.round(100*(stats.right||0)/stats.answered):0;
+  var u=st()||{done:{},cyberDone:{}};
+  var codeDone=Object.keys(u.done||{}).length,cyberDone=Object.keys(u.cyberDone||{}).length;
+  return {xp:s.xp||0,streak:s.streak||0,coins:s.coins||0,acc:acc,quizzes:stats.done||0,codeDone:codeDone,cyberDone:cyberDone}}
+ window.sahbiUltraAnalytics=analytics;
+ function certText(){
+  var a=analytics(),name="Sahbi student";
+  try{var ac=typeof curAcct==="function"?curAcct():null;if(ac)name=ac.name||ac.username||name}catch(e){}
+  return "🏅 Sahbi Ultra — Certificate-style Progress Report\n"+name+
+   "\nXP: "+a.xp+" · 🔥 Streak: "+a.streak+" · 🪙 Coins: "+a.coins+
+   "\nAccuracy: "+a.acc+"% · Quizzes: "+a.quizzes+
+   "\n💻 Coding lessons done: "+a.codeDone+" · 🛡️ Cyber lessons done: "+a.cyberDone+
+   "\n👑 Ultra priority badge · "+new Date().toLocaleDateString()+
+   "\n(Progress report from Sahbi — not an official school certificate.)"}
+ window.sahbiUltraCert=certText;
+ window.sahbiUltraCopyCert=function(){
+  if(!isUltra())return false;
+  var txt=certText();
+  if(typeof copyText==="function")copyText(txt);
+  if(typeof toast==="function")toast("اتنسخ تقرير الشهادة 🏅");
+  return txt};
+ window.sahbiUltraTheme=function(name){
+  if(!isUltra())return false;
+  document.body.classList.remove("ultra-royal","ultra-neon","ultra-emerald");
+  if(name)document.body.classList.add("ultra-"+name);
+  var u=st();if(u){u.theme=name;if(typeof persist==="function")persist()}
+  render();return true};
+ window.sahbiUltraFrame=function(name){
+  if(!isUltra())return false;
+  var u=st();if(u){u.frame=name;if(typeof persist==="function")persist()}
+  render();return true};
+ function lessonHtml(){
+  if(!curLesson)return "";
+  var L=CODE[curLesson.lang].lessons[curLesson.i],id=curLesson.lang+curLesson.i;
+  var u=st(),done=u&&u.done[id];
+  return '<div class="card" id="codeLesson"><h3>'+esc(CODE[curLesson.lang].name)+" — "+esc(L[0])+(done?" ✅":"")+'</h3>'+
+   '<p style="line-height:1.9">'+esc(L[1])+'</p>'+
+   '<pre dir="ltr" style="text-align:left;background:#111827;color:#e5e7eb;padding:14px;border-radius:14px;overflow:auto">'+esc(L[2])+'</pre>'+
+   ytBtn(CODE[curLesson.lang].name.replace(/[^A-Za-z+]/g,"")+" "+L[0]+" tutorial lesson","▶️ يوتيوب: "+L[0])+
+   '<h4>✍️ جرّب بنفسك</h4><textarea id="codeTry" dir="ltr" rows="5" style="width:100%;font-family:monospace;text-align:left">'+esc(L[2])+'</textarea>'+
+   (curLesson.lang==="js"
+     ?'<button class="cta" onclick="sahbiUltraRunBtn()">▶️ شغّل JavaScript</button>'
+     :'<button class="cta" onclick="sahbiUltraSimBtn()">🔎 فحص محاكاة (مش مترجم حقيقي)</button>')+
+   '<pre id="codeOut" dir="ltr" style="text-align:left;white-space:pre-wrap"></pre>'+
+   '<h4>🧠 كويز الدرس</h4><p style="font-weight:900">'+esc(L[3])+'</p>'+
+   L[4].map(function(o,i){return '<button class="ghost" style="display:block;width:100%;margin:8px 0;padding:13px;font-weight:900" onclick="sahbiUltraAnswer('+i+')">'+esc(o)+'</button>'}).join("")+
+   '<p id="codeMsg"></p></div>'}
+ window.sahbiUltraRunBtn=function(){
+  var el=document.getElementById("codeTry"),out=document.getElementById("codeOut");
+  var r=runJS(el?el.value:"");if(out)out.textContent=r.output;return r};
+ window.sahbiUltraSimBtn=function(){
+  var el=document.getElementById("codeTry"),out=document.getElementById("codeOut");
+  var r=simCheck(curLesson?curLesson.lang:"",el?el.value:"");
+  if(out)out.textContent=r.msg;return r};
+ window.sahbiUltraOpenLesson=function(lang,i){
+  var r=openLesson("code",lang+i);
+  if(!r.ok){if(typeof toast==="function")toast(r.error==="daily_limit"?"خلصت ٥ دروس برمجة النهاردة 🌙 ارجع بكرة":"🔒 ألترا بس");render();return r}
+  curLang=lang;curLesson={lang:lang,i:i};render();
+  var el=document.getElementById("codeLesson");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth"});
+  return r};
+ window.sahbiUltraAnswer=function(i){
+  if(!curLesson)return false;
+  var L=CODE[curLesson.lang].lessons[curLesson.i],ok=i===L[5];
+  var msg=document.getElementById("codeMsg");
+  if(ok){var u=st();if(u)u.done[curLesson.lang+curLesson.i]=1;
+   if(typeof S!=="undefined"&&S)S.xp=(S.xp||0)+10;
+   if(typeof persist==="function")persist();
+   if(msg)msg.textContent="✅ صح يا وحش! +10 XP";}
+  else if(msg)msg.textContent="❌ قريبة! راجع الكود وحاول تاني.";
+  return ok};
+ window.sahbiUltraOpenCyber=function(i){
+  var r=openLesson("cyber","cy"+i);
+  if(!r.ok){if(typeof toast==="function")toast(r.error==="daily_limit"?"خلصت ٥ دروس أمن النهاردة 🌙 ارجع بكرة":"🔒 ألترا بس");render();return r}
+  curCyber=i;render();return r};
+ window.sahbiUltraCyberAnswer=function(i){
+  if(curCyber==null)return false;
+  var L=CYBER[curCyber],ok=i===L[4];
+  var msg=document.getElementById("cyberMsg");
+  if(ok){var u=st();if(u)u.cyberDone["cy"+curCyber]=1;
+   if(typeof S!=="undefined"&&S)S.xp=(S.xp||0)+10;
+   if(typeof persist==="function")persist();
+   if(msg)msg.textContent="✅ صح! دفاعك أقوى 🛡️ +10 XP";}
+  else if(msg)msg.textContent="❌ فكر في الأأمن وحاول تاني.";
+  return ok};
+ window.sahbiUltraLang=function(l){curLang=l;curLesson=null;render()};
+ function render(){
+  build();injectEntries();injectSubjectYt();
+  var body=document.getElementById("ultraBody");if(!body)return;
+  if(!isUltra()){body.innerHTML=lockedHtml();return}
+  var u=st()||{},a=analytics();
+  var frame=u.frame||"gold";
+  var html='<div class="card ultraFrame-'+esc(frame)+'"><h3>👑 ألترا شغال — أولوية + محتوى مبكر 🚀</h3>'+
+   '<p style="line-height:1.9">🤖 ذكاء بلا حدود على جهازك (مش سحابي) · 🧠 IQ مفتوح · 🪙 عملات ٥× · 🖼️ إطار: '+esc(frame)+'</p>'+
+   '<p>💻 دروس برمجة فاضلة النهاردة: <b>'+left("code")+'/5</b> · 🛡️ دروس أمن فاضلة: <b>'+left("cyber")+'/5</b> (عدادين منفصلين)</p></div>';
+  html+='<div class="card"><h3>💻 البرمجة — Python / C++ / JavaScript بس</h3>'+
+   Object.keys(CODE).map(function(l){return '<button class="ghost" style="margin:4px;padding:12px 16px;font-weight:900" onclick="sahbiUltraLang(\''+l+'\')">'+esc(CODE[l].name)+'</button>'}).join("")+
+   '<div>'+CODE[curLang].lessons.map(function(L,i){
+     var done=u.done&&u.done[curLang+i];
+     return '<div class="planRow"><div><b>'+(done?"✅ ":"")+esc(L[0])+'</b><br>'+
+      '<button class="ghost" onclick="sahbiUltraOpenLesson(\''+curLang+'\','+i+')">افتح الدرس</button> '+
+      ytBtn(CODE[curLang].name.replace(/[^A-Za-z+]/g,"")+" "+L[0]+" tutorial","▶️ يوتيوب")+'</div></div>'}).join("")+'</div></div>';
+  html+=lessonHtml();
+  html+='<div class="card"><h3>🛡️ الأمن السيبراني — تعليم دفاعي بس</h3>'+
+   '<p class="muted" style="line-height:1.8">نتعلم نحمي نفسنا: كلمات سر، تصيد، خصوصية، تصفح آمن، شبكات، دفاع أخلاقي. مفيش أدوات أو تعليمات اختراق.</p>'+
+   CYBER.map(function(L,i){
+     var done=u.cyberDone&&u.cyberDone["cy"+i];
+     return '<div class="planRow"><div><b>'+(done?"✅ ":"")+esc(L[0])+'</b><br>'+
+      '<button class="ghost" onclick="sahbiUltraOpenCyber('+i+')">افتح الدرس</button> '+
+      ytBtn(L[5],"▶️ يوتيوب")+'</div></div>'}).join("")+'</div>';
+  if(curCyber!=null){var C=CYBER[curCyber];
+   html+='<div class="card" id="cyberLesson"><h3>'+esc(C[0])+'</h3><p style="line-height:1.9">'+esc(C[1])+'</p>'+
+    ytBtn(C[5],"▶️ يوتيوب: "+C[0])+
+    '<h4>🧠 كويز</h4><p style="font-weight:900">'+esc(C[2])+'</p>'+
+    C[3].map(function(o,i){return '<button class="ghost" style="display:block;width:100%;margin:8px 0;padding:13px;font-weight:900" onclick="sahbiUltraCyberAnswer('+i+')">'+esc(o)+'</button>'}).join("")+
+    '<p id="cyberMsg"></p></div>'}
+  html+='<div class="card"><h3>📈 تحليلات ألترا المتقدمة</h3>'+
+   '<p style="line-height:2">XP '+a.xp+' · 🔥 '+a.streak+' · 🪙 '+a.coins+' · دقة '+a.acc+'% · كويزات '+a.quizzes+
+   '<br>💻 برمجة خلصت '+a.codeDone+' درس · 🛡️ أمن خلصت '+a.cyberDone+' درس</p>'+
+   '<div class="bar"><i style="width:'+a.acc+'%"></i></div></div>';
+  html+='<div class="card"><h3>🏅 تقرير شهادة التقدم</h3><pre style="white-space:pre-wrap;line-height:1.8">'+esc(certText())+'</pre>'+
+   '<button class="cta" onclick="sahbiUltraCopyCert()">انسخ التقرير 📋</button></div>';
+  html+='<div class="card"><h3>🎨 ثيمات ألترا الحصرية + إطار البروفايل</h3>'+
+   ["royal","neon","emerald"].map(function(n){return '<button class="ghost" style="margin:4px;padding:12px;font-weight:900" onclick="sahbiUltraTheme(\''+n+'\')">'+n+'</button>'}).join("")+
+   '<button class="ghost" style="margin:4px;padding:12px" onclick="sahbiUltraTheme(\'\')">رجوع</button><br>'+
+   ["gold","neon","emerald"].map(function(n){return '<button class="ghost" style="margin:4px;padding:12px;font-weight:900" onclick="sahbiUltraFrame(\''+n+'\')">إطار '+n+'</button>'}).join("")+'</div>';
+  body.innerHTML=html;
+  if(u.theme)document.body.classList.add("ultra-"+u.theme);
+ }
+ window.sahbiUltraRender=render;
+ /* ---- pricing compare (clear Ultra value) ---- */
+ function pricing(){
+  var el=document.getElementById("tierCards")||document.getElementById("tierList");if(!el)return;var win=el.id==="tierList";
+  var cur=typeof curTier==="function"?curTier():(typeof currentTier==="function"?({plus:"basic",max:"promax"}[currentTier()]||currentTier()):null);
+  var cards=[
+   ["basic","الأساسي Basic — المطلوب للدخول Essential","90 جنيه / ترم (183 يوم)",["📚 مواد وكويزات وخطط","📖 قاموس 21 لغة + فيديوهات","🤖 ذكاء بـ10 عملات/مرة"]],
+   ["pro","برو Pro — إضافة اختيارية","150 جنيه / شهر (30 يوم)",["كل الأساسي","🤖 ذكاء 20/يوم وبعدها عملات","🧠 أدوات مذاكرة أعمق"]],
+   ["promax","برو ماكس Pro Max — إضافة اختيارية","250 جنيه / شهر (30 يوم)",["كل برو","🤖 ذكاء بلا حدود + 🧠 IQ","😂 700 نكتة مجانًا + ثيمات"]],
+   ["ultra","ألترا Ultra 👑 — إضافة اختيارية، الأقوى","350 جنيه / شهر (30 يوم)",["كل برو ماكس بالكامل","💻 برمجة Python/C++/JS — ٥ دروس/يوم","🛡️ أمن سيبراني دفاعي — ٥/يوم","📈 تحليلات + 🏅 شهادة تقدم","🎨 ثيمات حصرية + 🖼️ إطار مخصص","🪙 عملات ٥× + 🚀 أولوية/مبكر"]]];
+  var rows=[
+   ["السعر","90/ترم","150/شهر","250/شهر","350/شهر"],
+   ["قاموس + لغات + يوتيوب","✅","✅","✅","✅"],
+   ["ذكاء صاحبي (على الجهاز)","10 عملات/مرة","20/يوم","بلا حدود","بلا حدود"],
+   ["اختبار IQ","—","—","✅","✅"],
+   ["برمجة Python/C++/JS","—","—","—","✅ ٥/يوم"],
+   ["أمن سيبراني دفاعي","—","—","—","✅ ٥/يوم"],
+   ["تحليلات متقدمة + شهادة","—","—","تقرير","✅ كاملة"],
+   ["ثيمات حصرية + إطار","—","بعضها","كلها","✅ حصرية"],
+   ["مضاعف العملات","1×","2×","3×","5×"],
+   ["أولوية + محتوى مبكر","—","—","✅","✅ أولوية ألترا"]];
+  el.innerHTML=cards.map(function(c){
+   return '<div class="tier'+(cur===c[0]?" on":"")+'"><b>'+esc(c[1])+'</b> <span class="price">'+esc(c[2])+'</span><ul>'+
+    c[3].map(function(f){return "<li>"+esc(f)+"</li>"}).join("")+"</ul>"+
+    (cur===c[0]?'<button class="ghost" style="width:100%" disabled>باقتك الحالية ✅</button>'
+     :'<button class="cta" style="margin-top:10px" onclick="buyTier(\''+(win?({basic:'plus',promax:'max'}[c[0]]||c[0]):c[0])+'\')">اشترك</button>')+"</div>"}).join("")+
+   '<div style="overflow:auto"><table class="cmp"><thead><tr><th>المقارنة</th><th>Basic 90</th><th>Pro 150</th><th>Max 250</th><th>Ultra 350 👑</th></tr></thead><tbody>'+
+   rows.map(function(r){return "<tr>"+r.map(function(x){return "<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join("")+
+   '</tbody></table><p class="muted" style="line-height:1.8">ليه ألترا يستاهل 350؟ فوق برو ماكس بتاخد برمجة + أمن سيبراني كل يوم، تحليلات وشهادة، ثيمات وإطار حصريين، وعملات ٥×. الأساسي هو المطلوب للدخول والباقي اختياري. أونلاين بس، والذكاء على جهازك مش سحابي.</p></div>';
+  var sel=document.getElementById("payTier")||document.getElementById("payTierSel");
+  if(sel&&!sel.querySelector('option[value="ultra"]')){
+   var o=document.createElement("option");o.value="ultra";
+   o.textContent="ألترا Ultra 👑 — إضافة اختيارية Optional extra — 350 EGP";
+   sel.appendChild(o);}
+ }
+ if(typeof renderTiers==="function"){var _rt=renderTiers;
+  renderTiers=function(){var r;try{r=_rt.apply(this,arguments)}catch(e){}
+   try{pricing()}catch(e){} return r};window.renderTiers=renderTiers}
+ /* CSS */
+ var css=document.createElement("style");css.id="ultraCss";
+ css.textContent=
+  "body.ultra-royal{--o:#b45309;--o2:#f59e0b}body.ultra-neon{--o:#7c3aed;--o2:#06b6d4}body.ultra-emerald{--o:#047857;--o2:#10b981}"+
+  ".ultraFrame-gold{border:3px solid #f59e0b!important;box-shadow:0 0 0 4px #f59e0b33}"+
+  ".ultraFrame-neon{border:3px solid #06b6d4!important;box-shadow:0 0 18px #06b6d488}"+
+  ".ultraFrame-emerald{border:3px solid #10b981!important;box-shadow:0 0 18px #10b98166}";
+ document.head.appendChild(css);
+ if(typeof show==="function"&&!show._v37){var _s=show;
+  show=function(p){var r=_s(p);if(p==="ultraHub")render();return r};
+  show._v37=1;window.show=show}
+ function boot(){build();pricing();var n=0,t=setInterval(function(){build();pricing();injectSubjectYt();if(++n>12)clearInterval(t)},500)}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
