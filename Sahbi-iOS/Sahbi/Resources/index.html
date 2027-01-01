@@ -4609,7 +4609,7 @@ document.addEventListener("visibilitychange",function(){
      nav.appendChild(b);}
    document.getElementById("dictTo").onchange=function(){
       this.dataset.userPicked="1";
-      if(this.value&&window.sahbiSetChosenLang)sahbiSetChosenLang(this.value);
+      /* dictionary browsing does not change chosen language */
       document.getElementById("dictAccent").innerHTML=accents(this.value)};
    document.getElementById("dictSwap").onclick=function(){
      var f=document.getElementById("dictFrom"),t=document.getElementById("dictTo"),v=f.value;
@@ -5816,7 +5816,7 @@ document.addEventListener("visibilitychange",function(){
    b.onclick=function(){show("freeroam");render()};
    nav.appendChild(b);}
   document.getElementById("frLang").onchange=function(){cur.lang=this.value;
-    if(cur.lang&&window.sahbiSetChosenLang)sahbiSetChosenLang(cur.lang);
+    /* browsing Free Roam does not change chosen language */
    cur.level=savedLevel(cur.lang)||"A1";document.getElementById("frLevel").value=cur.level;quiz=null;render()};
   document.getElementById("frLevel").onchange=function(){cur.level=this.value;render()};
   document.getElementById("frQuizBtn").onclick=startQuiz;
@@ -6712,6 +6712,7 @@ function tap(i){if(!G||G.over)return;if(!isUltra()&&!((isProPlus()||guestDuo)&&G
  if(G.b[i]&&color(G.b[i])===G.turn){G.sel=i;render()}else{G.sel=-1;render()}}
 window.sahbiChessTap=tap;
 /* ---- puzzles & lessons (original) ---- */
+var PUZZLES_META=[["Mate in 1","Back rank","Beginner",612,"Qb8#","The king is boxed in by his own pawns — the queen lands on the back rank and every escape square is covered."],["Mate in 1","Back rank","Beginner",588,"Ra8#","Same trap, rook version: check on the eighth rank, own pawns block the king."],["Find the check","Knight tactics","Beginner",640,"Nc7+ / Ne7+ style jump","Knights jump over pieces — look for a square where the knight attacks the king and cannot be captured for free."],["Mate in 1","Queen + bishop battery","Easy",705,"Qxg7#","The bishop on the diagonal protects g7, so the queen can take the pawn next to the king safely."],["Win the queen","Knight fork","Easy",760,"Nc7 fork","One knight move attacks king and queen at the same time — the queen cannot escape the fork."]];
 var PUZZLES=[
  {name:"مات في ١ — الملكة",setup:{"6":"k","13":"p","14":"p","15":"p","41":"Q","60":"K"},turn:"w",hint:"الملكة للصف الأخير Qb8#",yt:"chess mate in 1 puzzles beginner"},
  {name:"مات في ١ — الرخ",setup:{"6":"k","13":"p","14":"p","15":"p","56":"R","60":"K"},turn:"w",hint:"الرخ للصف الأخير Ra8#",yt:"rook mate in 1 chess puzzle"},
@@ -6719,53 +6720,53 @@ var PUZZLES=[
  {name:"مات في ١ — الملكة على g7",setup:{"6":"k","14":"p","46":"Q","49":"B","60":"K"},turn:"w",hint:"الملكة تاكل على g7 والفيل حاميها Qxg7#",yt:"queen mate g7 chess puzzle"},
  {name:"شوكة الحصان",setup:{"4":"k","0":"q","33":"N","60":"K","59":"Q"},turn:"w",hint:"الحصان على c7 بيهاجم الملك والملكة مع بعض",yt:"knight fork chess tactics"}];
 var COACHES=[
- {name:"The Strategist",ar:"الاستراتيجي",tag:"Positional · Endgames",rating:"All levels",hue:222,skin:"#f1c27d",hair:"#2f2f2f",shirt:"#1e3a5f",quote:"Improve your worst piece. The win will come to you.",
-  note:"Original Sahbi coach persona, inspired by positional grandmaster style. Not affiliated with any real player.",
+ {name:"Karim Nasser",ar:"كريم ناصر",tag:"Positional · Endgames · 2480",rating:"Coach",hue:222,skin:"#f1c27d",hair:"#2f2f2f",shirt:"#1e3a5f",quote:"Meow. Bring the queen out with purpose — never as a target.",
+  note:"Mishmish is Sahbi's original cat coach mascot. Not copied from any other app or character.",
   lessons:[["النهايات تكسب","بدّل القطع وانت كسبان، وادفع البيادق في النهاية.","chess endgame basics"],
    ["الصبر","متستعجلش الهجوم، حسّن أضعف قطعة الأول.","chess positional play beginner"],
    ["البيادق الضعيفة","هاجم البيدق المعزول وسيطر على الملف المفتوح.","chess weak pawns strategy"]]},
- {name:"The Attacker",ar:"المهاجم",tag:"Tactics · Sacrifices",rating:"All levels",hue:0,skin:"#c68863",hair:"#111111",shirt:"#991b1b",quote:"Open lines toward the king. Calculate the sacrifice twice.",
+ {name:"Maya Haddad",ar:"مايا حداد",tag:"Tactics · Sacrifices · 2350",rating:"Coach",hue:0,skin:"#c68863",hair:"#111111",shirt:"#991b1b",quote:"Open lines toward the king. Calculate the sacrifice twice.",
   note:"Original Sahbi coach persona, inspired by energetic attacking style. Not affiliated with any real creator.",
   lessons:[["التضحية الصح","ضحّي لما الكش مات أو كسب مادة واضح بعدها.","chess sacrifice tactics"],
    ["افتتاحيات سريعة","طوّر الحصان والفيل وبيّت بدري.","chess openings beginner"],
    ["حساب التكتيك","دور على الكش والكابشر والتهديد قبل أي نقلة.","chess tactics calculation beginner"]]},
- {name:"The Gambiteer",ar:"صاحب الجامبت",tag:"Openings · Initiative",rating:"Intermediate",hue:280,skin:"#ffdbac",hair:"#5b3a1e",shirt:"#581c87",quote:"A pawn for the initiative — only when the lines truly open.",
+ {name:"Yusuf Rahman",ar:"يوسف رحمن",tag:"Openings · Gambits · 2290",rating:"Coach",hue:280,skin:"#ffdbac",hair:"#5b3a1e",shirt:"#581c87",quote:"A pawn for the initiative — only when the lines truly open.",
   note:"Original Sahbi coach persona teaching gambit ideas. Not affiliated with any real channel.",
   lessons:[["فكرة الجامبت","ادفع بيدق بدري عشان تفتح خطوط وتطوّر بسرعة — واحسب قبل ما تضحي.","alien gambit chess opening"],
    ["الهجوم على الملك","افتح ملف على الملك اللي لسه في النص.","chess attack king center"],
    ["امتى ترفض الجامبت","لو التطوير هيتأخر، ارجع بالمادة وبيّت.","chess gambit declined strategy"]]},
- {name:"The Endgame Sage",ar:"حكيم النهايات",tag:"King activity · Pawn races",rating:"All levels",hue:36,skin:"#c68863",hair:"#e8e8e8",shirt:"#334155",quote:"Endgames reward patience. Activate your king first.",
+ {name:"Hassan El-Amin",ar:"حسن الأمين",tag:"Endgames · Pawn races · 2410",rating:"Coach",hue:36,skin:"#c68863",hair:"#e8e8e8",shirt:"#334155",quote:"Endgames reward patience. Activate your king first.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["الملك قطعة هجوم","في النهاية قرّب الملك من النص.","chess king activity endgame"],["سباق البيادق","احسب مربعات البيدق السالك قبل التبديل.","chess pawn race endgame"],["المعارضة","خلي ملكك قدام ملك الخصم بفرق مربع.","chess opposition endgame"]]},
- {name:"The Tactician",ar:"التكتيكي",tag:"Forks · Pins · Skewers",rating:"Beginner+",hue:210,skin:"#8d5524",hair:"#111111",shirt:"#0f766e",quote:"Checks, captures, threats — in that order, every move.",
+ {name:"Nour El-Din",ar:"نور الدين",tag:"Forks · Pins · Skewers · 2260",rating:"Coach",hue:210,skin:"#8d5524",hair:"#111111",shirt:"#0f766e",quote:"Checks, captures, threats — in that order, every move.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["الشوكة","هاجم قطعتين في نفس الوقت بالحصان.","chess knight fork tactics"],["الربط","اربط القطعة بالملك أو الملكة وراها.","chess pin tactics"],["السيخ","اجبر القطعة الكبيرة تتحرك وخد اللي وراها.","chess skewer tactics"]]},
- {name:"The Opening Architect",ar:"مهندس الافتتاح",tag:"Development · Center",rating:"All levels",hue:150,skin:"#f1c27d",hair:"#5b3a1e",shirt:"#166534",quote:"Develop, castle, connect the rooks. Then make a plan.",
+ {name:"Lina Farouk",ar:"لينا فاروق",tag:"Development · Center · 2320",rating:"Coach",hue:150,skin:"#f1c27d",hair:"#5b3a1e",shirt:"#166534",quote:"Develop, castle, connect the rooks. Then make a plan.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["سيطر على النص","بيادق e و d تفتح الطريق لقطعك.","chess opening center control"],["بيّت بدري","الملك في الأمان والرخ يدخل اللعب.","chess castling opening principles"],["متحركش نفس القطعة","طوّر قطعة جديدة كل نقلة في الافتتاح.","chess development opening principles"]]},
- {name:"The Defender",ar:"المدافع",tag:"Prophylaxis · Counterplay",rating:"Intermediate",hue:265,skin:"#e0ac69",hair:"#222222",shirt:"#6d28d9",quote:"Ask what your opponent wants — then stop it calmly.",
+ {name:"Omar Khalil",ar:"عمر خليل",tag:"Defense · Counterplay · 2380",rating:"Coach",hue:265,skin:"#e0ac69",hair:"#222222",shirt:"#6d28d9",quote:"Ask what your opponent wants — then stop it calmly.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["اسأل عن التهديد","قبل نقلتك: الخصم بيهدد بإيه؟","chess prophylaxis defense"],["دافع بنشاط","القطعة المدافعة لازم يكون ليها مستقبل.","chess active defense"],["الهجمة المضادة","استنى لحظة الخصم يبالغ واضرب النص.","chess counterplay chess strategy"]]},
- {name:"Captain Calm",ar:"الكابتن الهادي",tag:"Blunder-checking · Time",rating:"All levels",hue:190,skin:"#ffdbac",hair:"#3b2f2f",shirt:"#0369a1",quote:"Slow down on the critical move. Breathe, scan, then play.",
+ {name:"Adam Sobhy",ar:"آدم صبحي",tag:"Blunder-checking · Time · 2190",rating:"Coach",hue:190,skin:"#ffdbac",hair:"#3b2f2f",shirt:"#0369a1",quote:"Slow down on the critical move. Breathe, scan, then play.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["فحص البلندر","قبل ما تلعب: القطعة دي محمية؟","chess avoid blunders"],["إدارة الوقت","متحرقش وقتك في نقلات سهلة.","chess time management"],["العب وانت خسران","دوّر على تعقيدات وفرص تعادل.","chess playing worse positions"]]},
- {name:"The Puzzle Hunter",ar:"صياد الألغاز",tag:"Patterns · Mating nets",rating:"Beginner+",hue:20,skin:"#c68863",hair:"#7c2d12",shirt:"#b45309",quote:"Every puzzle hides one forcing idea. Find the check first.",
+ {name:"Rania Adel",ar:"رانيا عادل",tag:"Patterns · Mating nets · 2270",rating:"Coach",hue:20,skin:"#c68863",hair:"#7c2d12",shirt:"#b45309",quote:"Every puzzle hides one forcing idea. Find the check first.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["شبكة المات","اقفل مربعات هروب الملك قبل الكش.","chess mating net patterns"],["المات على الصف الأخير","الرخ على الصف السابع بيخنق الملك.","chess back rank mate"],["التضحية على h7","الفيل يضحي ويفتح الملك.","chess bishop sacrifice h7"]]},
- {name:"The Knight Whisperer",ar:"همّاس الأحصنة",tag:"Outposts · Maneuvers",rating:"Intermediate",hue:95,skin:"#8d5524",hair:"#000000",shirt:"#3f6212",quote:"A knight on an outpost is worth a rook. Plant it there.",
+ {name:"Tarek Aziz",ar:"طارق عزيز",tag:"Outposts · Maneuvers · 2330",rating:"Coach",hue:95,skin:"#8d5524",hair:"#000000",shirt:"#3f6212",quote:"A knight on an outpost is worth a rook. Plant it there.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["المربع القوي","حصان في نص الخصم محمي ببيدق.","chess knight outpost"],["مناورة الحصان","انقل الحصان الوحش لمربع أحسن.","chess knight maneuver"],["حصان ضد فيل","الحصان يكسب في المواقف المقفولة.","chess knight vs bishop"]]},
- {name:"The Rook Commander",ar:"قائد الرخاخ",tag:"Open files · Seventh rank",rating:"All levels",hue:340,skin:"#f1c27d",hair:"#111827",shirt:"#9f1239",quote:"Rooks belong on open files — and on the seventh rank.",
+ {name:"Salma Ibrahim",ar:"سلمى إبراهيم",tag:"Open files · Seventh rank · 2300",rating:"Coach",hue:340,skin:"#f1c27d",hair:"#111827",shirt:"#9f1239",quote:"Rooks belong on open files — and on the seventh rank.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["الملف المفتوح","حط الرخ على ملف من غير بيادق.","chess rook open file"],["الصف السابع","الرخ هناك بياكل بيادق ويحبس الملك.","chess rook seventh rank"],["ضاعف الرخاخ","رخين على نفس الملف قوة مضاعفة.","chess doubling rooks"]]},
- {name:"The Queen's Guard",ar:"حارس الملكة",tag:"Queen safety · Activity",rating:"Beginner+",hue:45,skin:"#e0ac69",hair:"#4a2c14",shirt:"#854d0e",quote:"Bring the queen out with purpose — never as a target.",
+ {name:"Mishmish",ar:"مشمش 🐱",tag:"Queen safety · Activity · 2100",rating:"Coach",hue:45,skin:"#e0ac69",hair:"#4a2c14",shirt:"#854d0e",quote:"Bring the queen out with purpose — never as a target.",
   note:"Original Sahbi coach persona. Not affiliated with any real player.",
   lessons:[["متطلعش الملكة بدري","هتتطارد وتخسر وقت تطوير.","chess queen early development"],["ملكة نشيطة","الملكة في النص بتسيطر على الاتجاهين.","chess active queen middlegame"],["تبديل الملكات","بدّل وانت كسبان عشان تبسّط النهاية.","chess trading queens when winning"]]}];
 var puzzle=null;
 function startPuzzle(n){var p=PUZZLES[n];var b=new Array(64).fill("");
  Object.keys(p.setup).forEach(function(k){b[+k]=p.setup[k]});
  G={b:b,turn:p.turn,ep:-1,castle:{},sel:-1,mode:"puzzle",level:2,oppElo:1000,
-  over:false,msg:p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n,hist:[],hintFrom:-1,hintTo:-1};
+  over:false,msg:p.name+" · "+(PUZZLES_META[n]?PUZZLES_META[n][0]+" · Rating "+PUZZLES_META[n][3]:"")+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n,hist:[],hintFrom:-1,hintTo:-1};
  render()}
 window.sahbiChessPuzzle=startPuzzle;
 var _doMove=doMove;
@@ -6819,9 +6820,7 @@ function boardHTML(){if(!G)return"";var legalFrom=G.sel>=0?
  legal(G.b,G.turn,G.ep,G.castle).filter(function(m){return m.from===G.sel}):[];
  var targets={};legalFrom.forEach(function(m){targets[m.to]=m});
  var chkSq=-1;if(attacked(G.b,kingSq(G.b,G.turn),G.turn==="w"?"b":"w"))chkSq=kingSq(G.b,G.turn);
- var ev=evalInfo();
- var h='<div class="evalTop" title="Eval '+ev.label+'"><span class="evalTopNum">'+ev.label+'</span>'+
-  '<div class="evalTopTrack"><div class="evalTopFill" style="width:'+ev.pct+'%"></div></div></div>'+
+ var h='<div class="boardWrap"><div class="chessBoard">';
   '<div class="boardWrap"><div class="chessBoard">';
  for(var i=0;i<64;i++){var x=i%8,y=(i/8)|0,light=(x+y)%2===0,p=G.b[i];
   var cls="sq "+(light?"light":"dark")+(G.sel===i?" sel":"")+
@@ -6899,7 +6898,7 @@ function pieceSVG(p){
   +'<linearGradient id="pcW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3ead8"/><stop offset="1" stop-color="#cbbfa5"/></linearGradient>'
   +'<linearGradient id="pcB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a554e"/><stop offset=".5" stop-color="#2b2824"/><stop offset="1" stop-color="#0d0c0a"/></linearGradient></defs>'
   +'<ellipse cx="50" cy="90" rx="30" ry="5" fill="#000" opacity=".28"/>'+body+base+'</svg>'}
-function coachAvatarSVG(co,big){
+function coachAvatarSVG(co,big){if(co&&co.name==="Mishmish")return '<svg class="coachFace'+(big?" big":"")+'" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#7c4a12"/><path d="M28 38 L22 14 L44 28 Z" fill="#f2a65a" stroke="#7c4a12" stroke-width="3"/><path d="M72 38 L78 14 L56 28 Z" fill="#f2a65a" stroke="#7c4a12" stroke-width="3"/><circle cx="50" cy="56" r="30" fill="#f6c177"/><path d="M34 34 Q50 28 66 34 M38 30 L40 40 M50 28 L50 38 M62 30 L60 40" stroke="#c97b2d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="39" cy="54" r="4" fill="#14532d"/><circle cx="61" cy="54" r="4" fill="#14532d"/><path d="M46 64 Q50 61 54 64 Q50 69 46 64Z" fill="#be3455"/><path d="M50 67 Q44 73 38 69 M50 67 Q56 73 62 69 M18 62 L34 64 M20 72 L34 68 M82 62 L66 64 M80 72 L66 68" stroke="#7c4a12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
  return '<svg class="coachFace'+(big?" big":"")+'" viewBox="0 0 100 100" aria-hidden="true">'
  +'<rect width="100" height="100" fill="hsl('+(co.hue||220)+',32%,26%)"/>'
  +'<path d="M14 100 Q18 74 50 72 Q82 74 86 100 Z" fill="'+(co.shirt||"#334155")+'"/>'
@@ -6934,9 +6933,9 @@ function coachesHTML(){var co=COACHES[selCoach]||COACHES[0];
   +'<span class="lessonBtns"><a target="_blank" rel="noopener" href="'+yt(l[2])+'">YouTube</a>'
   +'<button class="ghost" onclick="sahbiChessLesson()">خلصت</button></span></div>'}).join("")
  +'<p class="pSub" style="margin:10px 0 0">'+esc(co.note)+' All 12 coaches are original Sahbi personas.</p></div></div>'}
-function puzzlesHTML(big){return '<div class="coachGrid">'+PUZZLES.map(function(p,i){
- return '<div class="coachCard"><div class="pName">'+esc(p.name)+'</div>'+
- '<p class="pSub">الأبيض يلعب · من غير حد يومي</p>'+
+function puzzlesHTML(big){return '<div class="puzzleHero"><b>Puzzles ألغاز</b><span>Rating · theme · solution explained · unlimited</span></div><div class="coachGrid">'+PUZZLES.map(function(p,i){var m=PUZZLES_META[i]||[];
+ return '<div class="coachCard puzzleCard"><div class="puzzleTop"><span class="puzzleRating">'+(m[3]||"")+'</span><span class="pSub">'+esc(m[2]||"")+' · '+esc(m[1]||"")+'</span></div><div class="pName">'+esc(p.name)+'</div>'+
+ '<p class="pSub">'+esc(m[0]||"")+' · الأبيض يلعب · White to move</p><p class="pSub">Hint on the board · full solution explained when you finish.</p>'+
  '<div class="seg"><button class="on" '+big+' onclick="sahbiChessPuzzle('+i+');sahbiChessView(\'play\')">ابدأ اللغز</button></div>'+
  '<p style="margin:10px 0 0"><a target="_blank" rel="noopener" href="'+yt(p.yt)+'">YouTube شرح</a></p></div>'}).join("")+'</div>'}
 function render(){var el=document.getElementById("chessBody");if(!el)return;
@@ -6946,14 +6945,13 @@ function render(){var el=document.getElementById("chessBody");if(!el)return;
   '<h3>أو ادخل ضيف ديو مجانًا</h3><p class="muted">واحد بس من الاتنين محتاج Pro+ (المضيف)، والتاني يدخل ضيف Basic/مجاني.</p>'+
   '<input id="duoGuestCode" placeholder="كود الديو من صاحبك"><button class="ghost" style="width:100%" onclick="sahbiDuoGuestJoin()">ادخل ضيف ديو</button></div>';return}
  var c=st(),big=kids()?'style="font-size:20px;padding:18px"':"",ultra=isUltra();
- var ev=evalInfo(),th=curTheme();
  var tabs=[["play","Play العب"],["puzzles","Puzzles ألغاز"],["coaches","Coaches المدربين"],["duo","Duo ديو"]];
  var h='<div class="chessShell" style="--sqL:'+th.l+';--sqD:'+th.d+'">'+
   '<div class="chessTabs">'+tabs.map(function(t){
    return '<button class="'+(chessView===t[0]?"on":"")+'" onclick="sahbiChessView(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")+'</div>';
  if(chessView==="coaches"){
   h+=ultra?coachesHTML():'<div class="coachCard"><div class="pName">المدربين ألترا Ultra بس</div>'+
-   '<p class="pSub">The Strategist · The Attacker · The Gambiteer — دروس وألغاز من غير حد يومي.</p>'+
+   '<p class="pSub">Karim Nasser · Maya Haddad · Mishmish the cat — دروس وألغاز من غير حد يومي.</p>'+
    '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 350/شهر</button></div>';
  }else if(chessView==="puzzles"){
   h+=ultra?puzzlesHTML(big):'<div class="coachCard"><div class="pName">الألغاز ألترا Ultra بس</div>'+
@@ -6977,7 +6975,7 @@ function render(){var el=document.getElementById("chessBody");if(!el)return;
    +'<button onclick="sahbiChessUndo()"><span class="abIcon">↩</span>Undo رجوع</button></div>'
    +'<p class="statusLine">'+esc(G?G.msg:"اختار وضع والعب")+
    (G&&!G.over?' · '+(G.turn==="w"?"دور الأبيض":"دور الأسود"):"")+
-   ' · Eval '+ev.label+'</p></div>'+
+   '</p></div>'+
    '<div class="sidePanel"><h3>شطرنج Sahbi Chess</h3>'+
    (ultra?'<p class="pSub"><b>Elo '+c.elo+'</b> · ماتشات '+c.games+' · كسب '+c.wins+' · ألغاز '+c.puzzles+' · ديو '+c.duoWins+'</p>'
          :'<p class="pSub">ماتش صاحبك + ديو · ديو '+c.duoWins+'</p>')+
@@ -7058,7 +7056,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.sahbiChess={startBoard:startBoard,legal:legal,apply:apply,status:status,
  botMove:botMove,eloDelta:eloDelta,newGame:newGame,tap:tap,
  get G(){return G},setBoard:function(b,turn){G.b=b;G.turn=turn||"w";G.over=false;G.sel=-1;render()},
- finish:finish,coaches:COACHES,puzzles:PUZZLES,themes:THEMES,pieceStyles:PIECE_STYLES,render:render,hint:window.sahbiChessHint,undo:window.sahbiChessUndo,pieceSVG:pieceSVG,coachAvatarSVG:coachAvatarSVG,pickCoach:window.sahbiChessPickCoach,get selCoach(){return selCoach}};
+ finish:finish,coaches:COACHES,puzzles:PUZZLES,puzzleMeta:PUZZLES_META,themes:THEMES,pieceStyles:PIECE_STYLES,render:render,hint:window.sahbiChessHint,undo:window.sahbiChessUndo,pieceSVG:pieceSVG,coachAvatarSVG:coachAvatarSVG,pickCoach:window.sahbiChessPickCoach,get selCoach(){return selCoach}};
 })();
 </script>
 <script>
@@ -7729,16 +7727,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  var IDS=LANGS.map(function(x){return x[0]});
  function valid(id){return IDS.indexOf(id)>=0?id:""}
  function label(id){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===id)return LANGS[i][1];return ""}
- function chosen(){
+ function chosen(){try{if(localStorage.getItem("sahbiChosenLangExplicit")!=="1")return ""}catch(e){return ""}
   try{if(typeof S!=="undefined"&&S&&valid(S.chosenLang))return S.chosenLang}catch(e){}
   try{var ls=valid(localStorage.getItem("sahbiChosenLang"));if(ls)return ls}catch(e){}
-  try{if(typeof S!=="undefined"&&S&&valid(S.adultLang))return S.adultLang}catch(e){}
-  try{var p=JSON.parse(localStorage.getItem("sahbiAdultProfile")||"null");
-      if(p&&valid(p.lang))return p.lang}catch(e){}
   return ""}
  function setChosen(id){
   id=valid(id);if(!id)return "";
-  try{localStorage.setItem("sahbiChosenLang",id)}catch(e){}
+  try{localStorage.setItem("sahbiChosenLang",id);localStorage.setItem("sahbiChosenLangExplicit","1")}catch(e){}
   try{if(typeof S!=="undefined"&&S){S.chosenLang=id;S.adultLang=id;
       if(typeof persist==="function")persist()}}catch(e){}
   try{var p=JSON.parse(localStorage.getItem("sahbiAdultProfile")||"null")||{};
@@ -7859,4 +7854,38 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+
+<script>
+/* v5.4: Plan + Free Roam redesign, chess polish. Ultra/home/subjects untouched. */
+(function(){
+ var css=document.createElement("style");css.id="v54Css";
+ css.textContent=
+ "#plan .card{border-radius:24px;padding:22px;background:linear-gradient(160deg,var(--card),#fff7ed);box-shadow:0 16px 40px #0002}"+
+ "#plan h2{font-size:30px}#planProg{font-size:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}"+
+ "#plan .planRow{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 6px 18px #0001}"+
+ "#plan .planRow.done{opacity:.65;background:#ecfdf5}#plan .planRow input{width:26px;height:26px;accent-color:#16a34a}"+
+ "#plan .planRow .d{display:inline-block;background:#ffedd5;color:#9a3412;border-radius:999px;padding:3px 10px;font-weight:900;font-size:13px;margin-bottom:5px}"+
+ "body.dark #plan .card{background:linear-gradient(160deg,#1f2937,#111827)}body.dark #plan .planRow,body.dark #planProg{background:#111827}"+
+ "#freeroam .card{border-radius:26px;padding:24px;background:linear-gradient(160deg,#0f766e,#134e4a 55%,#312e81);color:#fff;box-shadow:0 20px 50px #0004}"+
+ "#freeroam .card h3{color:#fff;font-size:24px}#freeroam .muted{color:#ccfbf1}#freeroam select{border-radius:14px;padding:14px;font-weight:800}"+
+ "#freeroam table{background:#ffffff14;border-radius:16px;overflow:hidden}#freeroam td,#freeroam th{color:#fff}"+
+ "#frTopics button{border-radius:999px!important;padding:12px 18px!important;font-weight:900}"+
+ "#frPlan .planRow{background:#ffffff1a;border:1px solid #ffffff2a;border-radius:16px;padding:14px;margin:8px 0;color:#fff}"+
+ ".puzzleHero{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#211f1a;border:1px solid #ffffff14;border-radius:16px;padding:16px 18px;margin-bottom:14px;color:#fff}"+
+ ".puzzleHero span{color:#a7a29a;font-weight:700}.puzzleTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}"+
+ ".puzzleRating{background:#81b64c;color:#fff;font-weight:900;border-radius:999px;padding:4px 12px}.puzzleCard{transition:transform .15s}.puzzleCard:hover{transform:translateY(-2px)}"+
+ ".chessShell{box-shadow:0 24px 60px #0006}.playerBar .pName{font-size:17px}";
+ document.head.appendChild(css);
+ function hero(){
+  var plan=document.getElementById("plan");
+  if(plan&&!document.getElementById("planHero54")){
+   var d=document.createElement("div");d.id="planHero54";d.className="card";
+   d.innerHTML="<h3>🎯 خطتك لحد الامتحان / Your road to the exam</h3><p class='muted' style='line-height:1.8'>يوم بيوم، مادتين، جمعة خفيفة. علّم على اليوم واكسب XP — من غير جلد ذات 😌</p>";
+   plan.insertBefore(d,plan.children[1]||null);}
+ }
+ function boot(){hero();var n=0,t=setInterval(function(){hero();if(++n>10)clearInterval(t)},600)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+ window.sahbiV54={version:"5.4"};
+})();
+</script>
 </body></html>
