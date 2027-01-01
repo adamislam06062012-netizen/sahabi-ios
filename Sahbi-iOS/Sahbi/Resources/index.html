@@ -6036,11 +6036,22 @@ document.addEventListener("visibilitychange",function(){
 (function(){
  var css=document.createElement("style");css.id="circle36Css";
  css.textContent="@keyframes sahbiBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}"+
- ".classScene{background:linear-gradient(180deg,#bae6fd 0 55%,#fde68a 55%);border-radius:22px;padding:18px;text-align:center;overflow:hidden}"+
+ ".classScene{display:none;background:linear-gradient(180deg,#bae6fd 0 55%,#fde68a 55%);border-radius:22px;padding:18px;text-align:center;overflow:hidden}"+
+ "#circle.circleKids .classScene{display:block}"+
  ".classScene .board{background:#14532d;color:#fff;border-radius:12px;padding:12px;font-weight:900;margin-bottom:14px}"+
  ".classScene .desk{display:inline-block;background:#fff;border-radius:16px;padding:10px 14px;margin:6px;font-size:30px;animation:sahbiBounce 1.6s ease-in-out infinite;box-shadow:0 4px 10px #0002}"+
- ".classScene .desk:nth-child(odd){animation-delay:.4s}"+
+ ".circleHero{display:none;border-radius:20px;padding:26px 24px;color:#f8fafc;background:linear-gradient(135deg,#0f172a,#1e293b 55%,#334155);border:1px solid #ffffff22;box-shadow:0 18px 40px #0f172a33;margin-bottom:18px}"+
+ "#circle:not(.circleKids) .circleHero{display:block}"+
+ ".circleHero h2{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}.circleHero p{margin:0;color:#cbd5e1;line-height:1.7}"+
+ ".circleEyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#fbbf24;font-weight:800;margin-bottom:10px}"+
+ ".circleGrid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:820px){.circleGrid{grid-template-columns:340px 1fr;align-items:start}}"+
+ ".circlePanel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}"+
+ ".circlePanel h3{margin-top:0}.memberRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}"+
+ ".avatarDot{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto}"+
+ ".onlineDot{width:9px;height:9px;border-radius:50%;background:#22c55e;margin-inline-start:auto}"+
+ ".inviteChip{display:inline-block;background:#0f172a;color:#fbbf24;border-radius:10px;padding:6px 12px;font-family:monospace;letter-spacing:.15em;font-weight:800}"+
  ".chatMsg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0;line-height:1.6}"+
+ "#circle:not(.circleKids) .chatMsg{border-radius:14px;border-inline-start:3px solid #f59e0b}"+
  "body.kidsMode .chatMsg{font-size:20px;padding:16px}";
  document.head.appendChild(css);
  var circle=null,lastMsg=0,lastSig=0,pc=null,localStream=null,pollT=null;
@@ -6060,25 +6071,28 @@ document.addEventListener("visibilitychange",function(){
   if(document.getElementById("circle"))return;
   var main=document.querySelector("main");if(!main)return;
   var sec=document.createElement("section");sec.id="circle";sec.className="page";
-  sec.innerHTML='<div class="card"><h2>🏫 دايرة أصحابي / Friends Circle</h2>'+
+  sec.innerHTML='<div class="circleHero"><div class="circleEyebrow">Sahbi Circle · Private</div>'+
+   '<h2>دايرة الأصدقاء</h2><p>مساحة خاصة للمذاكرة والنقاش مع أصحابك — دعوة بالكود فقط، بدون غرباء وبدون بحث عام.</p></div>'+
+   '<div class="card"><h2 id="circleTitle">دايرة الأصدقاء / Friends Circle</h2>'+
    '<div class="classScene"><div class="board">✏️ فصلنا الصغير / Our mini classroom</div>'+
    '<span class="desk">🧑‍🎓</span><span class="desk">👩‍🎓</span><span class="desk">🧑‍🏫</span><span class="desk">👦</span><span class="desk">👧</span></div>'+
    '<p class="muted" style="line-height:1.7" id="circleSafety"></p>'+
-   '<label>اسم الدايرة</label><input id="circleName" placeholder="دايرة أصحابي">'+
-   '<button class="cta" style="width:100%" onclick="sahbiCircleCreate()">اعمل دايرة جديدة 🏫</button>'+
-   '<label style="margin-top:14px;display:block">عندك كود دعوة؟</label><input id="circleCode" placeholder="ABCD1234" style="text-transform:uppercase">'+
-   '<button class="ghost" style="width:100%" onclick="sahbiCircleJoin()">ادخل بالكود 🔑</button>'+
-   '<p id="circleInfo" style="font-weight:900;line-height:1.7"></p>'+
+   '<div class="circleGrid"><div class="circlePanel"><h3>إنشاء / انضمام</h3>'+
+   '<label>اسم الدايرة</label><input id="circleName" placeholder="اسم الدايرة">'+
+   '<button class="cta" style="width:100%" onclick="sahbiCircleCreate()">إنشاء دايرة</button>'+
+   '<label style="margin-top:14px;display:block">كود الدعوة</label><input id="circleCode" placeholder="ABCD1234" style="text-transform:uppercase;letter-spacing:.15em">'+
+   '<button class="ghost" style="width:100%" onclick="sahbiCircleJoin()">انضمام بالكود</button>'+
+   '<p id="circleInfo" style="font-weight:800;line-height:1.8"></p>'+
    '<div id="circleMembers"></div>'+
-   '<h3>💬 شات الدايرة</h3><div id="circleMsgs"></div>'+
-   '<input id="circleInput" placeholder="اكتب رسالة…">'+
-   '<button class="cta" style="width:100%;margin-top:8px" onclick="sahbiCircleSend()">ابعت 💬</button>'+
-   '<h3>📞 مكالمة صوتية</h3>'+
+   '<h3 style="margin-top:20px">مكالمة صوتية</h3>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
-   '<button class="cta" onclick="sahbiCallStart()">📞 اتصل</button>'+
-   '<button class="ghost" onclick="sahbiCallEnd()">📴 اقفل</button></div>'+
-   '<p id="callStatus" class="muted" style="line-height:1.7">المكالمة صوتية بين الأصحاب في الدايرة. بعض الشبكات ممكن تحتاج TURN عشان توصل.</p>'+
-   '<audio id="callAudio" autoplay></audio></div>';
+   '<button class="cta" onclick="sahbiCallStart()">بدء المكالمة</button>'+
+   '<button class="ghost" onclick="sahbiCallEnd()">إنهاء</button></div>'+
+   '<p id="callStatus" class="muted" style="line-height:1.7">مكالمة صوتية داخل الدايرة. بعض الشبكات قد تحتاج TURN.</p>'+
+   '<audio id="callAudio" autoplay></audio></div>'+
+   '<div class="circlePanel"><h3>النقاش</h3><div id="circleMsgs"></div>'+
+   '<input id="circleInput" placeholder="اكتب رسالة…">'+
+   '<button class="cta" style="width:100%;margin-top:8px" onclick="sahbiCircleSend()">إرسال</button></div></div></div>';
   main.appendChild(sec);
   var nav=document.getElementById("tabs");
   if(nav&&!nav.querySelector('[data-p="circle"]')){
@@ -6088,17 +6102,19 @@ document.addEventListener("visibilitychange",function(){
   [["home","circleCardHome"],["adultHome","circleCardAdult"],["board","circleCardBoard"]].forEach(function(pair){
    var host=document.getElementById(pair[0]);if(!host||document.getElementById(pair[1]))return;
    var d=document.createElement("div");d.id=pair[1];d.className="card";
-   d.innerHTML='<h3>🏫 دايرة أصحابي / Friends Circle</h3><p class="muted">فصل صغير: شات ومكالمة صوتية مع أصحابك بكود دعوة بس 🔑</p><button class="cta" style="width:100%" onclick="show(\'circle\')">افتح الدايرة 🏫</button>';
+   d.innerHTML='<h3>دايرة الأصدقاء / Friends Circle</h3><p class="muted">مساحة خاصة للنقاش والمكالمة الصوتية — بالدعوة فقط.</p><button class="cta" style="width:100%" onclick="show(\'circle\')">فتح الدايرة</button>';
    host.appendChild(d)});
   render();
  }
  function render(){
   var sf=document.getElementById("circleSafety");if(!sf)return;
+  var secEl=document.getElementById("circle");if(secEl)secEl.classList.toggle("circleKids",mode()==="kids");
+  var ttl=document.getElementById("circleTitle");if(ttl)ttl.textContent=mode()==="kids"?"🏫 دايرة أصحابي / Friends Circle":"دايرة الأصدقاء / Friends Circle";
   sf.textContent=mode()==="kids"?
    "👨‍👩‍👧 للأهل: الدايرة بكود دعوة بس، مفيش غرباء ولا بحث عن ناس. الشات هنا متفلتر عشان الأطفال.":
    "بكود دعوة بس 🔑 مفيش غرباء ولا اكتشاف ناس — أصحابك اللي تدعيهم بس.";
   var info=document.getElementById("circleInfo");
-  if(info)info.textContent=circle?("دايرتك: "+circle.name+" • كود الدعوة: "+circle.invite_code+" 📋 شاركه مع أصحابك بس"):"اعمل دايرة أو ادخل بكود صاحبك 👆";
+  if(info)info.innerHTML=circle?(esc(circle.name)+'<br><span class="inviteChip">'+esc(circle.invite_code)+'</span><br><span class="muted">شارك الكود مع أصحابك فقط</span>'):"أنشئ دايرة أو انضم بكود دعوة.";
  }
  window.sahbiCircleRender=render;
  window.sahbiCircleCreate=async function(){
@@ -6115,8 +6131,10 @@ document.addEventListener("visibilitychange",function(){
  async function loadMembers(){if(!circle)return;
   var r=await rpc("sahbi_circle_members",{p_circle:circle.circle_id});
   var el=document.getElementById("circleMembers");
-  if(el&&r&&r.ok)el.innerHTML="<h3>👥 اللي في الفصل ("+r.members.length+")</h3>"+
-   r.members.map(function(m){return '<span class="desk" style="display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:4px;font-weight:900">🧑‍🎓 '+esc(m.display_name||"صاحبنا")+'</span>'}).join("")}
+  if(el&&r&&r.ok)el.innerHTML="<h3>"+(mode()==="kids"?"👥 اللي في الفصل":"الأعضاء")+" ("+r.members.length+")</h3>"+
+   r.members.map(function(m){var nm=m.display_name||"عضو";return mode()==="kids"
+    ?'<span class="desk" style="display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:4px;font-weight:900">🧑‍🎓 '+esc(nm)+'</span>'
+    :'<div class="memberRow"><span class="avatarDot">'+esc(nm.trim().charAt(0).toUpperCase()||"S")+'</span><b>'+esc(nm)+'</b><span class="onlineDot"></span></div>'}).join("")}
  async function loadMsgs(){if(!circle)return;
   var r=await rpc("sahbi_circle_messages",{p_circle:circle.circle_id,p_after:lastMsg});
   if(r&&r.ok&&r.messages.length){var box=document.getElementById("circleMsgs");
@@ -6622,12 +6640,15 @@ function sqName(i){return "abcdefgh"[i%8]+(8-((i/8)|0))}
 var G=null,timerT=null;
 function newGame(mode,level,oppElo){G={b:startBoard(),turn:"w",ep:-1,castle:{wK:1,wQ:1,bK:1,bQ:1},
  sel:-1,mode:mode||"bot",level:level||2,oppElo:oppElo||(level===1?600:level===3?1400:1000),
- over:false,msg:"",times:{w:600,b:600},rated:isUltra(),moves:[]};startTimer();render()}
+ over:false,msg:"",times:{w:600,b:600},rated:isUltra(),moves:[],san:[],last:-1,lastFrom:-1};startTimer();render()}
 function startTimer(){clearInterval(timerT);timerT=setInterval(function(){
  if(!G||G.over)return;G.times[G.turn]--;if(G.times[G.turn]<=0){G.times[G.turn]=0;
   finish(G.turn==="w"?"b":"w","⏰ الوقت خلص!")}paintClock()},1000)}
-function paintClock(){var e=document.getElementById("chessClock");if(e&&G)
- e.textContent="⏱️ أبيض "+fmt(G.times.w)+" • أسود "+fmt(G.times.b)}
+function paintClock(){if(!G)return;var e=document.getElementById("chessClock");
+ if(e)e.textContent="⏱️ أبيض "+fmt(G.times.w)+" • أسود "+fmt(G.times.b);
+ [["clockW","w"],["clockB","b"]].forEach(function(pr){var c=document.getElementById(pr[0]);if(!c)return;
+  c.textContent=fmt(G.times[pr[1]]);
+  c.className="clock"+(!G.over&&G.turn===pr[1]?" active":"")+(G.times[pr[1]]<60?" low":"")})}
 function fmt(s){return ((s/60)|0)+":"+("0"+(s%60)).slice(-2)}
 function finish(winner,why){if(!G||G.over)return;G.over=true;clearInterval(timerT);
  var score=winner==="w"?1:winner==="draw"?0.5:0,c=st(),d=0;
@@ -6635,8 +6656,16 @@ function finish(winner,why){if(!G||G.over)return;G.over=true;clearInterval(timer
   if(score===1)c.wins++}
  G.msg=(winner==="draw"?"🤝 تعادل!":winner==="w"?"🏆 كسبت!":"💀 خسرت")+" "+(why||"")+
   (G.rated?" • Elo "+c.elo+" ("+(d>=0?"+":"")+d+")":"");save();render()}
-function doMove(m){G.b=apply(G.b,m);G.castle=nextCastle(G.castle,m);
+function sanOf(m){if(m.castle==="K")return "O-O";if(m.castle==="Q")return "O-O-O";
+ var t=m.piece.toLowerCase(),cap=!!(m.capture||m.epCap);
+ var pre=t==="p"?(cap?"abcdefgh"[m.from%8]:""):t.toUpperCase();
+ return pre+(cap?"x":"")+sqName(m.to)+(m.promo?"=Q":"")}
+function doMove(m){var san=sanOf(m);G.b=apply(G.b,m);G.castle=nextCastle(G.castle,m);
  G.ep=m.dbl?(m.from+m.to)/2:-1;G.moves.push(sqName(m.from)+sqName(m.to));
+ G.last=m.to;G.lastFrom=m.from;
+ var _st=status(G.b,G.turn==="w"?"b":"w",G.ep,G.castle);
+ if(_st==="checkmate")san+="#";else if(_st==="check")san+="+";
+ (G.san=G.san||[]).push(san);
  G.turn=G.turn==="w"?"b":"w";G.sel=-1;
  var s=status(G.b,G.turn,G.ep,G.castle);
  if(s==="checkmate")return finish(G.turn==="w"?"b":"w","كش مات ♟️");
@@ -6669,7 +6698,7 @@ var puzzle=null;
 function startPuzzle(n){var p=PUZZLES[n];var b=new Array(64).fill("");
  Object.keys(p.setup).forEach(function(k){b[+k]=p.setup[k]});
  G={b:b,turn:p.turn,ep:-1,castle:{},sel:-1,mode:"puzzle",level:2,oppElo:1000,
-  over:false,msg:"🧩 "+p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],puzzle:n};
+  over:false,msg:"🧩 "+p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n};
  render()}
 window.sahbiChessPuzzle=startPuzzle;
 var _doMove=doMove;
@@ -6706,14 +6735,51 @@ window.sahbiChessResign=function(){if(G)finish("b","استسلمت 🏳️")};
 window.sahbiChessDraw=function(){if(G)finish("draw","اتفقتوا")};
 window.sahbiChessLesson=function(){st().lessons++;save();render()};
 /* ---- UI ---- */
+function capturedBy(colorWanted){if(!G)return{glyphs:"",mat:0};
+ var start={p:8,n:2,b:2,r:2,q:1},now={p:0,n:0,b:0,r:0,q:0};
+ G.b.forEach(function(p){if(p&&color(p)!==colorWanted&&now[p.toLowerCase()]!==undefined)now[p.toLowerCase()]++});
+ var lost=[],mat=0;["q","r","b","n","p"].forEach(function(t){
+  var n=Math.max(0,start[t]-now[t]);for(var i=0;i<n;i++)lost.push(colorWanted==="w"?GLYPH[t]:GLYPH[t.toUpperCase()]);
+  mat+=n*VAL[t]});
+ return{glyphs:lost.join(""),mat:mat}}
+function evalInfo(){if(!G)return{pct:50,label:"0.0"};
+ var cp=evaluate(G.b);var pct=50+50*(2/(1+Math.exp(-0.004*cp))-1);
+ pct=Math.max(2,Math.min(98,pct));
+ return{pct:pct,label:(cp>=0?"+":"")+(cp/100).toFixed(1)}}
 function boardHTML(){if(!G)return"";var legalFrom=G.sel>=0?
  legal(G.b,G.turn,G.ep,G.castle).filter(function(m){return m.from===G.sel}):[];
- var targets={};legalFrom.forEach(function(m){targets[m.to]=1});
- var size=kids()?52:44,h='<div style="display:grid;grid-template-columns:repeat(8,'+size+'px);gap:0;justify-content:center;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0006">';
+ var targets={};legalFrom.forEach(function(m){targets[m.to]=m});
+ var chkSq=-1;if(attacked(G.b,kingSq(G.b,G.turn),G.turn==="w"?"b":"w"))chkSq=kingSq(G.b,G.turn);
+ var ev=evalInfo();
+ var h='<div class="boardWrap"><div class="evalBar" title="Eval '+ev.label+'">'+
+  '<span class="evalNum" style="bottom:4px;color:#161512">'+ev.label+'</span>'+
+  '<div class="evalFill" style="height:'+ev.pct+'%"></div></div><div class="chessBoard">';
  for(var i=0;i<64;i++){var x=i%8,y=(i/8)|0,light=(x+y)%2===0,p=G.b[i];
-  h+='<button onclick="sahbiChessTap('+i+')" aria-label="'+sqName(i)+'" style="width:'+size+'px;height:'+size+'px;border:0;font-size:'+(kids()?34:28)+'px;cursor:pointer;'+
-   'background:'+(G.sel===i?"#f59e0b":targets[i]?"#22c55e":light?"#f0d9b5":"#b58863")+';color:'+(p&&color(p)==="w"?"#fff":"#111")+
-   ';text-shadow:0 1px 2px #0008">'+(p?GLYPH[p]:"")+'</button>'}
+  var cls="sq "+(light?"light":"dark")+(G.sel===i?" sel":"")+
+   ((i===G.last||i===G.lastFrom)?" last":"")+(i===chkSq?" check":"");
+  h+='<button class="'+cls+'" onclick="sahbiChessTap('+i+')" aria-label="'+sqName(i)+'">'+
+   (x===0?'<span class="coord rank">'+(8-y)+'</span>':"")+
+   (y===7?'<span class="coord file">'+"abcdefgh"[x]+'</span>':"")+
+   (targets[i]?(targets[i].capture||targets[i].epCap?'<span class="ring"></span>':'<span class="dot"></span>'):"")+
+   (p?'<span class="'+(color(p)==="w"?"pieceW":"pieceB")+'">'+GLYPH[p.toLowerCase()]+'</span>':"")+
+   '</button>'}
+ return h+"</div></div>"}
+function playerBar(top){var c=st();var capW=capturedBy("w"),capB=capturedBy("b");
+ var diff=Math.round((capW.mat-capB.mat)/100);
+ if(top){var nm=G&&G.mode==="bot"?("Sahbi Bot · "+(G.level===1?"سهل 600":G.level===3?"صعب 1400":"متوسط 1000"))
+   :G&&G.mode==="puzzle"?"لغز Puzzles":"الأسود Black";
+  return '<div class="playerBar"><span class="pAvatar">♞</span><span><span class="pName">'+nm+'</span>'+
+   '<div class="captured"><span class="pieceW">'+capB.glyphs+'</span>'+(diff<0?'<span class="matDiff">+'+(-diff)+'</span>':"")+'</div></span>'+
+   '<span class="clock" id="clockB">'+fmt(G?G.times.b:600)+'</span></div>'}
+ return '<div class="playerBar"><span class="pAvatar">♔</span><span><span class="pName">أنت · Elo '+c.elo+'</span>'+
+  '<div class="captured"><span class="pieceB">'+capW.glyphs+'</span>'+(diff>0?'<span class="matDiff">+'+diff+'</span>':"")+'</div></span>'+
+  '<span class="clock" id="clockW">'+fmt(G?G.times.w:600)+'</span></div>'}
+function moveListHTML(){var san=(G&&G.san)||[];
+ if(!san.length)return '<p class="pSub">لسه مفيش نقلات — الأبيض يبدأ.</p>';
+ var h='<div class="moveList">';
+ for(var i=0;i<san.length;i+=2){h+='<span class="no">'+(i/2+1)+'.</span>'+
+  '<span'+(i===san.length-1?' class="cur"':"")+'>'+esc(san[i])+'</span>'+
+  '<span'+(i+1===san.length-1?' class="cur"':"")+'>'+esc(san[i+1]||"")+'</span>'}
  return h+"</div>"}
 function render(){var el=document.getElementById("chessBody");if(!el)return;
  if(!isProPlus()&&!guestDuo){el.innerHTML='<div class="card"><h3>🔒 ماتش صاحبك/الديو برو Pro وطالع — 150 جنيه/شهر</h3>'+
@@ -6722,20 +6788,30 @@ function render(){var el=document.getElementById("chessBody");if(!el)return;
   '<h3>🎟️ أو ادخل ضيف ديو مجانًا</h3><p class="muted">واحد بس من الاتنين محتاج Pro+ (المضيف)، والتاني يدخل ضيف Basic/مجاني.</p>'+
   '<input id="duoGuestCode" placeholder="كود الديو من صاحبك"><button class="ghost" style="width:100%" onclick="sahbiDuoGuestJoin()">ادخل ضيف ديو 🎟️</button></div>';return}
  var c=st(),big=kids()?'style="font-size:20px;padding:18px"':"",ultra=isUltra();
- var h='<div class="card" style="text-align:center"><h3>♟️ شطرنج ألترا</h3>'+
-  (ultra?'<p><b>Elo: '+c.elo+'</b> • ماتشات '+c.games+' • كسب '+c.wins+' • ألغاز '+c.puzzles+' • ديو 🏆 '+c.duoWins+'</p>':'<p><b>👥 ماتش صاحبك + ديو</b> • ديو 🏆 '+c.duoWins+'</p>')+
-  '<p id="chessClock" style="font-weight:900"></p>'+boardHTML()+
-  '<p style="font-weight:900;line-height:1.7">'+esc(G?G.msg:"اختار وضع والعب")+'</p>'+
-  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
-  (ultra?'<button class="cta" '+big+' onclick="sahbiChessNew(\'bot\',1)">🤖 بوت سهل</button>':'')+
-  (ultra?'<button class="cta" '+big+' onclick="sahbiChessNew(\'bot\',2)">🤖 بوت متوسط</button>':'')+
-  (ultra?'<button class="cta" '+big+' onclick="sahbiChessNew(\'bot\',3)">🤖 بوت صعب</button>':'')+
-  '<button class="ghost" '+big+' onclick="sahbiChessNew(\'friend\',2)">👥 صاحبك (نفس الجهاز)</button>'+
-  '<button class="ghost" '+big+' onclick="sahbiChessChallenge()">🔑 تحدي صاحبك بكود</button>'+
-  (ultra?'<button class="ghost" '+big+' onclick="sahbiChessGlobal()">🌍 العب عالمي</button>':'<button class="ghost" '+big+' onclick="buyTier(\'ultra\');show(\'settings\')">🔒 عالمي/بوت/Elo ألترا</button>')+
-  '<button class="ghost" '+big+' onclick="sahbiChessDraw()">🤝 تعادل</button>'+
-  '<button class="ghost" '+big+' onclick="sahbiChessResign()">🏳️ استسلام</button></div>'+
-  (onlineMsg?'<p style="font-weight:900;line-height:1.7">'+esc(onlineMsg)+'</p>':"")+'</div>';
+ var ev=evalInfo();
+ var h='<div class="chessShell"><div class="chessLayout"><div>'+
+  playerBar(true)+boardHTML()+playerBar(false)+
+  '<p class="statusLine">'+esc(G?G.msg:"اختار وضع والعب")+
+  (G&&!G.over?' · '+(G.turn==="w"?"دور الأبيض":"دور الأسود"):"")+
+  ' · Eval '+ev.label+'</p></div>'+
+  '<div class="sidePanel"><h3>♟️ شطرنج Sahbi</h3>'+
+  (ultra?'<p class="pSub"><b>Elo '+c.elo+'</b> · ماتشات '+c.games+' · كسب '+c.wins+' · ألغاز '+c.puzzles+' · ديو 🏆 '+c.duoWins+'</p>'
+        :'<p class="pSub">ماتش صاحبك + ديو · ديو 🏆 '+c.duoWins+'</p>')+
+  (ultra?'<p class="pSub">ضد البوت</p><div class="seg">'+
+   [1,2,3].map(function(l){return '<button class="'+(G&&G.mode==="bot"&&G.level===l?"on":"")+
+    '" onclick="sahbiChessNew(\'bot\','+l+')">'+(l===1?"سهل<br>600":l===2?"متوسط<br>1000":"صعب<br>1400")+'</button>'}).join("")+'</div>':"")+
+  '<div class="seg" style="margin-top:10px">'+
+  '<button onclick="sahbiChessNew(\'friend\',2)">👥 صاحبك</button>'+
+  '<button onclick="sahbiChessChallenge()">🔑 تحدي بكود</button>'+
+  (ultra?'<button onclick="sahbiChessGlobal()">🌍 عالمي</button>'
+        :'<button onclick="buyTier(\'ultra\');show(\'settings\')">🔒 Ultra</button>')+'</div>'+
+  '<div class="seg" style="margin-top:10px">'+
+  '<button onclick="sahbiChessDraw()">🤝 تعادل</button>'+
+  '<button onclick="sahbiChessResign()">🏳️ استسلام</button>'+
+  '<button onclick="sahbiChessNew(G?G.mode:\'bot\',G?G.level:2)">↻ جديد</button></div>'+
+  '<h3 style="margin-top:18px">النقلات Moves</h3>'+moveListHTML()+
+  (onlineMsg?'<p style="font-weight:800;line-height:1.7">'+esc(onlineMsg)+'</p>':"")+
+  '</div></div></div>';
  if(ultra)h+='<div class="card"><h3>🧩 ألغاز ودروس — من غير حد يومي ∞</h3>'+
   PUZZLES.map(function(p,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiChessPuzzle('+i+')">'+esc(p.name)+'</button>'+
    ' <a target="_blank" rel="noopener" href="'+yt(p.yt)+'">▶️ YouTube</a>'}).join("<br>")+'</div>';
@@ -6751,10 +6827,34 @@ function render(){var el=document.getElementById("chessBody");if(!el)return;
   h+='<p><b>جولة '+(duo.round+1)+'/6</b> • إنتوا '+duo.score+' • هما '+duo.opp+'</p><p style="font-size:20px;font-weight:900">'+esc(q[0])+'</p>'+
    q[1].map(function(a,i){return '<button class="ghost" '+big+' style="margin:4px" onclick="sahbiDuoAnswer('+i+')">'+esc(a)+'</button>'}).join("")}
  h+='</div>';el.innerHTML=h;paintClock()}
-function build(){if(document.getElementById("chessHub"))return;
+function injectCss(){if(document.getElementById("chess50Css"))return;var st=document.createElement("style");st.id="chess50Css";
+ st.textContent=".chessShell{background:linear-gradient(160deg,#161512,#211f1a);border-radius:20px;padding:18px;color:#ece9e2;box-shadow:0 20px 50px #0005}"+
+ ".chessLayout{display:grid;grid-template-columns:1fr;gap:18px}@media(min-width:900px){.chessLayout{grid-template-columns:minmax(0,620px) 300px;align-items:start;justify-content:center}}"+
+ ".playerBar{display:flex;align-items:center;gap:10px;padding:8px 2px}.pAvatar{width:40px;height:40px;border-radius:10px;background:#3a372f;display:flex;align-items:center;justify-content:center;font-size:22px}"+
+ ".pName{font-weight:800}.pSub{color:#a7a29a;font-size:13px}.clock{margin-inline-start:auto;background:#2b2924;border-radius:10px;padding:8px 14px;font-family:monospace;font-size:20px;font-weight:800;min-width:86px;text-align:center}"+
+ ".clock.active{background:#f5f5f0;color:#161512}.clock.low{color:#ef4444}"+
+ ".captured{font-size:20px;letter-spacing:-4px;min-height:24px}.matDiff{color:#a7a29a;font-size:13px;font-weight:800;margin-inline-start:8px;letter-spacing:0}"+
+ ".boardWrap{display:flex;gap:10px;align-items:stretch;direction:ltr}.evalBar{width:22px;border-radius:6px;background:#3a372f;position:relative;overflow:hidden;flex:0 0 auto}"+
+ ".evalFill{position:absolute;bottom:0;left:0;right:0;background:#f5f5f0;transition:height .4s}.evalNum{position:absolute;left:0;right:0;text-align:center;font-size:10px;font-weight:800;z-index:2}"+
+ ".chessBoard{flex:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden;box-shadow:0 12px 32px #0008;aspect-ratio:1}"+
+ ".sq{position:relative;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7.2vw,52px);line-height:1;min-height:0}"+
+ "@media(min-width:900px){.sq{font-size:52px}}"+
+ ".sq.light{background:#eeeed2}.sq.dark{background:#769656}.sq.sel{box-shadow:inset 0 0 0 4px #f6f669}.sq.last{filter:brightness(1.13) saturate(1.4)}.sq.check{background:#e5484d!important}"+
+ ".sq .coord{position:absolute;font-size:11px;font-weight:800;pointer-events:none}.sq .rank{top:3px;left:4px}.sq .file{bottom:3px;right:4px}"+
+ ".sq.light .coord{color:#769656}.sq.dark .coord{color:#eeeed2}"+
+ ".dot{position:absolute;width:28%;height:28%;border-radius:50%;background:#00000033;pointer-events:none}.ring{position:absolute;inset:3%;border:5px solid #00000033;border-radius:50%;pointer-events:none}"+
+ ".pieceW{color:#fafafa;text-shadow:0 2px 3px #0009,0 0 2px #000}.pieceB{color:#111;text-shadow:0 2px 3px #0006}"+
+ ".sidePanel{background:#211f1a;border:1px solid #ffffff14;border-radius:16px;padding:16px}.sidePanel h3{margin-top:0;color:#fff}"+
+ ".moveList{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px 8px;font-family:monospace;font-size:15px;max-height:260px;overflow:auto;padding:6px 0}"+
+ ".moveList .no{color:#8b877e}.moveList .cur{background:#3a372f;border-radius:6px;padding:0 6px}"+
+ ".seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;border-radius:10px;padding:12px 8px;font-weight:800;cursor:pointer;border:1px solid #ffffff22;background:#2b2924;color:#ece9e2}"+
+ ".seg button.on{background:#81b64c;border-color:#81b64c;color:#fff}.chessShell .ghost{background:#2b2924;color:#ece9e2;border:1px solid #ffffff22}"+
+ ".statusLine{font-weight:800;min-height:24px;padding:6px 2px}";
+ document.head.appendChild(st)}
+function build(){injectCss();if(document.getElementById("chessHub"))return;
  var main=document.querySelector("main");if(!main)return;
  var sec=document.createElement("section");sec.id="chessHub";sec.className="page";
- sec.innerHTML='<h2>♟️ شطرنج + ديو Ultra</h2><div id="chessBody"></div>';main.appendChild(sec);
+ sec.innerHTML='<div id="chessBody"></div>';main.appendChild(sec);
  var nav=document.getElementById("tabs");
  if(nav&&!document.getElementById("chessTab")){var b=document.createElement("button");
   b.id="chessTab";b.dataset.p="chessHub";b.innerHTML='<span class="em">♟️</span><span>Chess</span>';
@@ -6931,8 +7031,7 @@ button,.cta,.ghost,input,select{min-height:48px}
 @media (min-width:768px){
  main{max-width:860px!important;margin:0 auto;padding:20px}
  .card{padding:22px}
- #chessBody .card>div[style*="grid-template-columns:repeat(8"]{transform:scale(1.15);margin:18px auto}
-}
+ }
 @media (min-width:1024px){
  main{max-width:960px!important}
 }
