@@ -5727,12 +5727,13 @@ document.addEventListener("visibilitychange",function(){
 <script>
 /* ===== v3.6: Language Free Roam (21 languages) + IQ Pro Max =====
  Adults: main thing. Students + Kids/Parent too. Free roam = explore
- any language/topic, no locked lesson path. Level quiz A1-C1 per
+ any language/topic, no locked lesson path. Level quiz A1-C2 per
  language, vocab table + plan per level. IQ: Pro Max ONLY,
  students+adults, hidden for kids. Pricing unchanged. */
 (function(){
  var DATA={"langs": [["ar", "🇪🇬 عربي مصري Egyptian Arabic", "ar-EG"], ["en", "🇬🇧 English", "en-US"], ["zh", "🇨🇳 中文 Chinese", "zh-CN"], ["es", "🇪🇸 Español Spanish", "es-ES"], ["de", "🇩🇪 Deutsch German", "de-DE"], ["fr", "🇫🇷 Français French", "fr-FR"], ["it", "🇮🇹 Italiano Italian", "it-IT"], ["pt", "🇵🇹 Português Portuguese", "pt-PT"], ["ru", "🇷🇺 Русский Russian", "ru-RU"], ["ja", "🇯🇵 日本語 Japanese", "ja-JP"], ["ko", "🇰🇷 한국어 Korean", "ko-KR"], ["tr", "🇹🇷 Türkçe Turkish", "tr-TR"], ["hi", "🇮🇳 हिन्दी Hindi", "hi-IN"], ["nl", "🇳🇱 Nederlands Dutch", "nl-NL"], ["sv", "🇸🇪 Svenska Swedish", "sv-SE"], ["el", "🇬🇷 Ελληνικά Greek", "el-GR"], ["pl", "🇵🇱 Polski Polish", "pl-PL"], ["uk", "🇺🇦 Українська Ukrainian", "uk-UA"], ["id", "🇮🇩 Bahasa Indonesia", "id-ID"], ["vi", "🇻🇳 Tiếng Việt Vietnamese", "vi-VN"], ["fa", "🇮🇷 فارسی Persian/Farsi", "fa-IR"]], "vocab": {"ar": {"A1": [["أهلاً", "أهلاً / مرحبا"], ["مية", "مية / ماء"], ["كتاب", "كتاب"], ["صاحب", "صاحب / صديق"]], "A2": [["رحلة", "رحلة"], ["سعر", "سعر"], ["الجو", "الجو / الطقس"], ["عيلة", "عيلة / أسرة"]], "B1": [["قرار", "قرار"], ["بيئة", "بيئة"], ["خبرة", "خبرة"], ["يطوّر", "يطوّر / يحسّن"]], "B2": [["تحدّي", "تحدّي"], ["فرصة", "فرصة"], ["مسؤول", "مسؤول"], ["يتفاوض", "يتفاوض"]], "C1": [["دقيق الفروق", "دقيق الفروق"], ["حتمي", "حتمي لا مفر منه"], ["شامل", "شامل"], ["غموض", "غموض"]]}, "en": {"A1": [["hello", "أهلاً / مرحبا"], ["water", "مية / ماء"], ["book", "كتاب"], ["friend", "صاحب / صديق"]], "A2": [["journey", "رحلة"], ["price", "سعر"], ["weather", "الجو / الطقس"], ["family", "عيلة / أسرة"]], "B1": [["decision", "قرار"], ["environment", "بيئة"], ["experience", "خبرة"], ["improve", "يطوّر / يحسّن"]], "B2": [["challenge", "تحدّي"], ["opportunity", "فرصة"], ["responsible", "مسؤول"], ["negotiate", "يتفاوض"]], "C1": [["nuanced", "دقيق الفروق"], ["inevitable", "حتمي لا مفر منه"], ["comprehensive", "شامل"], ["ambiguity", "غموض"]]}, "zh": {"A1": [["你好", "أهلاً / مرحبا"], ["水", "مية / ماء"], ["书", "كتاب"], ["朋友", "صاحب / صديق"]], "A2": [["旅行", "رحلة"], ["价格", "سعر"], ["天气", "الجو / الطقس"], ["家庭", "عيلة / أسرة"]], "B1": [["决定", "قرار"], ["环境", "بيئة"], ["经验", "خبرة"], ["提高", "يطوّر / يحسّن"]], "B2": [["挑战", "تحدّي"], ["机会", "فرصة"], ["负责的", "مسؤول"], ["谈判", "يتفاوض"]], "C1": [["微妙的", "دقيق الفروق"], ["不可避免的", "حتمي لا مفر منه"], ["全面的", "شامل"], ["歧义", "غموض"]]}, "es": {"A1": [["hola", "أهلاً / مرحبا"], ["agua", "مية / ماء"], ["libro", "كتاب"], ["amigo", "صاحب / صديق"]], "A2": [["viaje", "رحلة"], ["precio", "سعر"], ["clima", "الجو / الطقس"], ["familia", "عيلة / أسرة"]], "B1": [["decisión", "قرار"], ["medio ambiente", "بيئة"], ["experiencia", "خبرة"], ["mejorar", "يطوّر / يحسّن"]], "B2": [["desafío", "تحدّي"], ["oportunidad", "فرصة"], ["responsable", "مسؤول"], ["negociar", "يتفاوض"]], "C1": [["matizado", "دقيق الفروق"], ["inevitable", "حتمي لا مفر منه"], ["exhaustivo", "شامل"], ["ambigüedad", "غموض"]]}, "de": {"A1": [["hallo", "أهلاً / مرحبا"], ["Wasser", "مية / ماء"], ["Buch", "كتاب"], ["Freund", "صاحب / صديق"]], "A2": [["Reise", "رحلة"], ["Preis", "سعر"], ["Wetter", "الجو / الطقس"], ["Familie", "عيلة / أسرة"]], "B1": [["Entscheidung", "قرار"], ["Umwelt", "بيئة"], ["Erfahrung", "خبرة"], ["verbessern", "يطوّر / يحسّن"]], "B2": [["Herausforderung", "تحدّي"], ["Gelegenheit", "فرصة"], ["verantwortlich", "مسؤول"], ["verhandeln", "يتفاوض"]], "C1": [["nuanciert", "دقيق الفروق"], ["unvermeidlich", "حتمي لا مفر منه"], ["umfassend", "شامل"], ["Mehrdeutigkeit", "غموض"]]}, "fr": {"A1": [["bonjour", "أهلاً / مرحبا"], ["eau", "مية / ماء"], ["livre", "كتاب"], ["ami", "صاحب / صديق"]], "A2": [["voyage", "رحلة"], ["prix", "سعر"], ["météo", "الجو / الطقس"], ["famille", "عيلة / أسرة"]], "B1": [["décision", "قرار"], ["environnement", "بيئة"], ["expérience", "خبرة"], ["améliorer", "يطوّر / يحسّن"]], "B2": [["défi", "تحدّي"], ["opportunité", "فرصة"], ["responsable", "مسؤول"], ["négocier", "يتفاوض"]], "C1": [["nuancé", "دقيق الفروق"], ["inévitable", "حتمي لا مفر منه"], ["exhaustif", "شامل"], ["ambiguïté", "غموض"]]}, "it": {"A1": [["ciao", "أهلاً / مرحبا"], ["acqua", "مية / ماء"], ["libro", "كتاب"], ["amico", "صاحب / صديق"]], "A2": [["viaggio", "رحلة"], ["prezzo", "سعر"], ["tempo", "الجو / الطقس"], ["famiglia", "عيلة / أسرة"]], "B1": [["decisione", "قرار"], ["ambiente", "بيئة"], ["esperienza", "خبرة"], ["migliorare", "يطوّر / يحسّن"]], "B2": [["sfida", "تحدّي"], ["opportunità", "فرصة"], ["responsabile", "مسؤول"], ["negoziare", "يتفاوض"]], "C1": [["sfumato", "دقيق الفروق"], ["inevitabile", "حتمي لا مفر منه"], ["esauriente", "شامل"], ["ambiguità", "غموض"]]}, "pt": {"A1": [["olá", "أهلاً / مرحبا"], ["água", "مية / ماء"], ["livro", "كتاب"], ["amigo", "صاحب / صديق"]], "A2": [["viagem", "رحلة"], ["preço", "سعر"], ["clima", "الجو / الطقس"], ["família", "عيلة / أسرة"]], "B1": [["decisão", "قرار"], ["meio ambiente", "بيئة"], ["experiência", "خبرة"], ["melhorar", "يطوّر / يحسّن"]], "B2": [["desafio", "تحدّي"], ["oportunidade", "فرصة"], ["responsável", "مسؤول"], ["negociar", "يتفاوض"]], "C1": [["matizado", "دقيق الفروق"], ["inevitável", "حتمي لا مفر منه"], ["abrangente", "شامل"], ["ambiguidade", "غموض"]]}, "ru": {"A1": [["привет", "أهلاً / مرحبا"], ["вода", "مية / ماء"], ["книга", "كتاب"], ["друг", "صاحب / صديق"]], "A2": [["путешествие", "رحلة"], ["цена", "سعر"], ["погода", "الجو / الطقس"], ["семья", "عيلة / أسرة"]], "B1": [["решение", "قرار"], ["окружающая среда", "بيئة"], ["опыт", "خبرة"], ["улучшать", "يطوّر / يحسّن"]], "B2": [["вызов", "تحدّي"], ["возможность", "فرصة"], ["ответственный", "مسؤول"], ["вести переговоры", "يتفاوض"]], "C1": [["нюансированный", "دقيق الفروق"], ["неизбежный", "حتمي لا مفر منه"], ["всеобъемлющий", "شامل"], ["двусмысленность", "غموض"]]}, "ja": {"A1": [["こんにちは", "أهلاً / مرحبا"], ["水", "مية / ماء"], ["本", "كتاب"], ["友達", "صاحب / صديق"]], "A2": [["旅行", "رحلة"], ["値段", "سعر"], ["天気", "الجو / الطقس"], ["家族", "عيلة / أسرة"]], "B1": [["決定", "قرار"], ["環境", "بيئة"], ["経験", "خبرة"], ["改善する", "يطوّر / يحسّن"]], "B2": [["挑戦", "تحدّي"], ["機会", "فرصة"], ["責任のある", "مسؤول"], ["交渉する", "يتفاوض"]], "C1": [["繊細な", "دقيق الفروق"], ["避けられない", "حتمي لا مفر منه"], ["包括的な", "شامل"], ["曖昧さ", "غموض"]]}, "ko": {"A1": [["안녕하세요", "أهلاً / مرحبا"], ["물", "مية / ماء"], ["책", "كتاب"], ["친구", "صاحب / صديق"]], "A2": [["여행", "رحلة"], ["가격", "سعر"], ["날씨", "الجو / الطقس"], ["가족", "عيلة / أسرة"]], "B1": [["결정", "قرار"], ["환경", "بيئة"], ["경험", "خبرة"], ["향상시키다", "يطوّر / يحسّن"]], "B2": [["도전", "تحدّي"], ["기회", "فرصة"], ["책임감 있는", "مسؤول"], ["협상하다", "يتفاوض"]], "C1": [["미묘한", "دقيق الفروق"], ["불가피한", "حتمي لا مفر منه"], ["포괄적인", "شامل"], ["모호함", "غموض"]]}, "tr": {"A1": [["merhaba", "أهلاً / مرحبا"], ["su", "مية / ماء"], ["kitap", "كتاب"], ["arkadaş", "صاحب / صديق"]], "A2": [["seyahat", "رحلة"], ["fiyat", "سعر"], ["hava", "الجو / الطقس"], ["aile", "عيلة / أسرة"]], "B1": [["karar", "قرار"], ["çevre", "بيئة"], ["deneyim", "خبرة"], ["geliştirmek", "يطوّر / يحسّن"]], "B2": [["meydan okuma", "تحدّي"], ["fırsat", "فرصة"], ["sorumlu", "مسؤول"], ["pazarlık yapmak", "يتفاوض"]], "C1": [["nüanslı", "دقيق الفروق"], ["kaçınılmaz", "حتمي لا مفر منه"], ["kapsamlı", "شامل"], ["belirsizlik", "غموض"]]}, "hi": {"A1": [["नमस्ते", "أهلاً / مرحبا"], ["पानी", "مية / ماء"], ["किताब", "كتاب"], ["दोस्त", "صاحب / صديق"]], "A2": [["यात्रा", "رحلة"], ["कीमत", "سعر"], ["मौसम", "الجو / الطقس"], ["परिवार", "عيلة / أسرة"]], "B1": [["निर्णय", "قرار"], ["पर्यावरण", "بيئة"], ["अनुभव", "خبرة"], ["सुधारना", "يطوّر / يحسّن"]], "B2": [["चुनौती", "تحدّي"], ["अवसर", "فرصة"], ["जिम्मेदार", "مسؤول"], ["बातचीत करना", "يتفاوض"]], "C1": [["सूक्ष्म", "دقيق الفروق"], ["अपरिहार्य", "حتمي لا مفر منه"], ["व्यापक", "شامل"], ["अस्पष्टता", "غموض"]]}, "nl": {"A1": [["hallo", "أهلاً / مرحبا"], ["water", "مية / ماء"], ["boek", "كتاب"], ["vriend", "صاحب / صديق"]], "A2": [["reis", "رحلة"], ["prijs", "سعر"], ["weer", "الجو / الطقس"], ["familie", "عيلة / أسرة"]], "B1": [["beslissing", "قرار"], ["milieu", "بيئة"], ["ervaring", "خبرة"], ["verbeteren", "يطوّر / يحسّن"]], "B2": [["uitdaging", "تحدّي"], ["kans", "فرصة"], ["verantwoordelijk", "مسؤول"], ["onderhandelen", "يتفاوض"]], "C1": [["genuanceerd", "دقيق الفروق"], ["onvermijdelijk", "حتمي لا مفر منه"], ["uitgebreid", "شامل"], ["dubbelzinnigheid", "غموض"]]}, "sv": {"A1": [["hej", "أهلاً / مرحبا"], ["vatten", "مية / ماء"], ["bok", "كتاب"], ["vän", "صاحب / صديق"]], "A2": [["resa", "رحلة"], ["pris", "سعر"], ["väder", "الجو / الطقس"], ["familj", "عيلة / أسرة"]], "B1": [["beslut", "قرار"], ["miljö", "بيئة"], ["erfarenhet", "خبرة"], ["förbättra", "يطوّر / يحسّن"]], "B2": [["utmaning", "تحدّي"], ["möjlighet", "فرصة"], ["ansvarsfull", "مسؤول"], ["förhandla", "يتفاوض"]], "C1": [["nyanserad", "دقيق الفروق"], ["oundviklig", "حتمي لا مفر منه"], ["omfattande", "شامل"], ["tvetydighet", "غموض"]]}, "el": {"A1": [["γεια σου", "أهلاً / مرحبا"], ["νερό", "مية / ماء"], ["βιβλίο", "كتاب"], ["φίλος", "صاحب / صديق"]], "A2": [["ταξίδι", "رحلة"], ["τιμή", "سعر"], ["καιρός", "الجو / الطقس"], ["οικογένεια", "عيلة / أسرة"]], "B1": [["απόφαση", "قرار"], ["περιβάλλον", "بيئة"], ["εμπειρία", "خبرة"], ["βελτιώνω", "يطوّر / يحسّن"]], "B2": [["πρόκληση", "تحدّي"], ["ευκαιρία", "فرصة"], ["υπεύθυνος", "مسؤول"], ["διαπραγματεύομαι", "يتفاوض"]], "C1": [["με αποχρώσεις", "دقيق الفروق"], ["αναπόφευκτος", "حتمي لا مفر منه"], ["ολοκληρωμένος", "شامل"], ["ασάφεια", "غموض"]]}, "pl": {"A1": [["cześć", "أهلاً / مرحبا"], ["woda", "مية / ماء"], ["książka", "كتاب"], ["przyjaciel", "صاحب / صديق"]], "A2": [["podróż", "رحلة"], ["cena", "سعر"], ["pogoda", "الجو / الطقس"], ["rodzina", "عيلة / أسرة"]], "B1": [["decyzja", "قرار"], ["środowisko", "بيئة"], ["doświadczenie", "خبرة"], ["poprawiać", "يطوّر / يحسّن"]], "B2": [["wyzwanie", "تحدّي"], ["okazja", "فرصة"], ["odpowiedzialny", "مسؤول"], ["negocjować", "يتفاوض"]], "C1": [["zniuansowany", "دقيق الفروق"], ["nieunikniony", "حتمي لا مفر منه"], ["kompleksowy", "شامل"], ["dwuznaczność", "غموض"]]}, "uk": {"A1": [["привіт", "أهلاً / مرحبا"], ["вода", "مية / ماء"], ["книга", "كتاب"], ["друг", "صاحب / صديق"]], "A2": [["подорож", "رحلة"], ["ціна", "سعر"], ["погода", "الجو / الطقس"], ["сім'я", "عيلة / أسرة"]], "B1": [["рішення", "قرار"], ["довкілля", "بيئة"], ["досвід", "خبرة"], ["покращувати", "يطوّر / يحسّن"]], "B2": [["виклик", "تحدّي"], ["можливість", "فرصة"], ["відповідальний", "مسؤول"], ["вести переговори", "يتفاوض"]], "C1": [["нюансований", "دقيق الفروق"], ["неминучий", "حتمي لا مفر منه"], ["всеосяжний", "شامل"], ["двозначність", "غموض"]]}, "id": {"A1": [["halo", "أهلاً / مرحبا"], ["air", "مية / ماء"], ["buku", "كتاب"], ["teman", "صاحب / صديق"]], "A2": [["perjalanan", "رحلة"], ["harga", "سعر"], ["cuaca", "الجو / الطقس"], ["keluarga", "عيلة / أسرة"]], "B1": [["keputusan", "قرار"], ["lingkungan", "بيئة"], ["pengalaman", "خبرة"], ["meningkatkan", "يطوّر / يحسّن"]], "B2": [["tantangan", "تحدّي"], ["kesempatan", "فرصة"], ["bertanggung jawab", "مسؤول"], ["bernegosiasi", "يتفاوض"]], "C1": [["bernuansa", "دقيق الفروق"], ["tak terhindarkan", "حتمي لا مفر منه"], ["komprehensif", "شامل"], ["ambiguitas", "غموض"]]}, "vi": {"A1": [["xin chào", "أهلاً / مرحبا"], ["nước", "مية / ماء"], ["sách", "كتاب"], ["bạn", "صاحب / صديق"]], "A2": [["chuyến đi", "رحلة"], ["giá", "سعر"], ["thời tiết", "الجو / الطقس"], ["gia đình", "عيلة / أسرة"]], "B1": [["quyết định", "قرار"], ["môi trường", "بيئة"], ["kinh nghiệm", "خبرة"], ["cải thiện", "يطوّر / يحسّن"]], "B2": [["thử thách", "تحدّي"], ["cơ hội", "فرصة"], ["có trách nhiệm", "مسؤول"], ["đàm phán", "يتفاوض"]], "C1": [["tinh tế", "دقيق الفروق"], ["không thể tránh khỏi", "حتمي لا مفر منه"], ["toàn diện", "شامل"], ["sự mơ hồ", "غموض"]]}, "fa": {"A1": [["سلام", "أهلاً / مرحبا"], ["آب", "مية / ماء"], ["کتاب", "كتاب"], ["دوست", "صاحب / صديق"]], "A2": [["سفر", "رحلة"], ["قیمت", "سعر"], ["آب‌وهوا", "الجو / الطقس"], ["خانواده", "عيلة / أسرة"]], "B1": [["تصمیم", "قرار"], ["محیط زیست", "بيئة"], ["تجربه", "خبرة"], ["بهبود دادن", "يطوّر / يحسّن"]], "B2": [["چالش", "تحدّي"], ["فرصت", "فرصة"], ["مسئول", "مسؤول"], ["مذاکره کردن", "يتفاوض"]], "C1": [["ظریف و دقیق", "دقيق الفروق"], ["اجتناب‌ناپذیر", "حتمي لا مفر منه"], ["جامع", "شامل"], ["ابهام", "غموض"]]}}};
- var LANGS=DATA.langs, VOCAB=DATA.vocab, LEVELS=["A1","A2","B1","B2","C1"];
+ var LANGS=DATA.langs, VOCAB=DATA.vocab, LEVELS=["A1","A2","B1","B2","C1","C2"];
+ Object.keys(DATA.vocab).forEach(function(l){DATA.vocab[l].C2={"ar": [["بليغ", "بليغ فصيح"], ["متقن", "دقيق جدًا في التفاصيل"], ["مفارقة", "مفارقة متناقضة ظاهريًا"], ["يمحّص", "يفحص بدقة شديدة"]], "en": [["eloquent", "بليغ فصيح"], ["meticulous", "دقيق جدًا في التفاصيل"], ["paradox", "مفارقة متناقضة ظاهريًا"], ["scrutinize", "يفحص بدقة شديدة"]], "zh": [["雄辩的", "بليغ فصيح"], ["一丝不苟的", "دقيق جدًا في التفاصيل"], ["悖论", "مفارقة متناقضة ظاهريًا"], ["仔细审查", "يفحص بدقة شديدة"]], "es": [["elocuente", "بليغ فصيح"], ["meticuloso", "دقيق جدًا في التفاصيل"], ["paradoja", "مفارقة متناقضة ظاهريًا"], ["escudriñar", "يفحص بدقة شديدة"]], "de": [["wortgewandt", "بليغ فصيح"], ["akribisch", "دقيق جدًا في التفاصيل"], ["Paradoxon", "مفارقة متناقضة ظاهريًا"], ["eingehend prüfen", "يفحص بدقة شديدة"]], "fr": [["éloquent", "بليغ فصيح"], ["méticuleux", "دقيق جدًا في التفاصيل"], ["paradoxe", "مفارقة متناقضة ظاهريًا"], ["scruter", "يفحص بدقة شديدة"]], "it": [["eloquente", "بليغ فصيح"], ["meticoloso", "دقيق جدًا في التفاصيل"], ["paradosso", "مفارقة متناقضة ظاهريًا"], ["scrutare", "يفحص بدقة شديدة"]], "pt": [["eloquente", "بليغ فصيح"], ["meticuloso", "دقيق جدًا في التفاصيل"], ["paradoxo", "مفارقة متناقضة ظاهريًا"], ["escrutinar", "يفحص بدقة شديدة"]], "ru": [["красноречивый", "بليغ فصيح"], ["дотошный", "دقيق جدًا في التفاصيل"], ["парадокс", "مفارقة متناقضة ظاهريًا"], ["тщательно изучать", "يفحص بدقة شديدة"]], "ja": [["雄弁な", "بليغ فصيح"], ["几帳面な", "دقيق جدًا في التفاصيل"], ["逆説", "مفارقة متناقضة ظاهريًا"], ["精査する", "يفحص بدقة شديدة"]], "ko": [["유창한", "بليغ فصيح"], ["꼼꼼한", "دقيق جدًا في التفاصيل"], ["역설", "مفارقة متناقضة ظاهريًا"], ["면밀히 검토하다", "يفحص بدقة شديدة"]], "tr": [["belagatli", "بليغ فصيح"], ["titiz", "دقيق جدًا في التفاصيل"], ["paradoks", "مفارقة متناقضة ظاهريًا"], ["irdelemek", "يفحص بدقة شديدة"]], "hi": [["वाक्पटु", "بليغ فصيح"], ["सूक्ष्मदर्शी", "دقيق جدًا في التفاصيل"], ["विरोधाभास", "مفارقة متناقضة ظاهريًا"], ["बारीकी से जाँच करना", "يفحص بدقة شديدة"]], "nl": [["welsprekend", "بليغ فصيح"], ["nauwgezet", "دقيق جدًا في التفاصيل"], ["paradox", "مفارقة متناقضة ظاهريًا"], ["nauwkeurig onderzoeken", "يفحص بدقة شديدة"]], "sv": [["vältalig", "بليغ فصيح"], ["noggrann", "دقيق جدًا في التفاصيل"], ["paradox", "مفارقة متناقضة ظاهريًا"], ["granska noggrant", "يفحص بدقة شديدة"]], "el": [["εύγλωττος", "بليغ فصيح"], ["σχολαστικός", "دقيق جدًا في التفاصيل"], ["παράδοξο", "مفارقة متناقضة ظاهريًا"], ["εξετάζω εξονυχιστικά", "يفحص بدقة شديدة"]], "pl": [["elokwentny", "بليغ فصيح"], ["skrupulatny", "دقيق جدًا في التفاصيل"], ["paradoks", "مفارقة متناقضة ظاهريًا"], ["dokładnie badać", "يفحص بدقة شديدة"]], "uk": [["красномовний", "بليغ فصيح"], ["скрупульозний", "دقيق جدًا في التفاصيل"], ["парадокс", "مفارقة متناقضة ظاهريًا"], ["ретельно досліджувати", "يفحص بدقة شديدة"]], "id": [["fasih", "بليغ فصيح"], ["teliti", "دقيق جدًا في التفاصيل"], ["paradoks", "مفارقة متناقضة ظاهريًا"], ["meneliti dengan cermat", "يفحص بدقة شديدة"]], "vi": [["hùng biện", "بليغ فصيح"], ["tỉ mỉ", "دقيق جدًا في التفاصيل"], ["nghịch lý", "مفارقة متناقضة ظاهريًا"], ["xem xét kỹ lưỡng", "يفحص بدقة شديدة"]], "fa": [["شیوا", "بليغ فصيح"], ["دقیق و موشکافانه", "دقيق جدًا في التفاصيل"], ["پارادوکس", "مفارقة متناقضة ظاهريًا"], ["موشکافی کردن", "يفحص بدقة شديدة"]]} [l]||DATA.vocab.en.C2});
  var TOPICS=[["✈️ سفر Travel","travel phrases"],["🍔 أكل Food","food vocabulary"],["🎓 مدرسة School","school vocabulary"],["💼 شغل Work","work vocabulary"],["🎬 أفلام Movies","movie phrases"],["⚽ رياضة Sports","sports vocabulary"],["🏠 يومي Daily","daily conversation"],["🛒 تسوق Shopping","shopping phrases"]];
  var IQ=[
   ["2, 6, 12, 20, 30, ?",["36","40","42","44"],2],
@@ -5783,7 +5784,7 @@ document.addEventListener("visibilitychange",function(){
    LANGS.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join("")+'</select>'+
    '<p id="frSaved" style="font-weight:900"></p>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
-   '<button class="cta" id="frQuizBtn">🎯 اختبار المستوى A1–C1</button>'+
+   '<button class="cta" id="frQuizBtn">🎯 اختبار المستوى A1–C2</button>'+
    '<button class="ghost" id="frDictBtn">📚 القاموس</button></div>'+
    '<div id="frQuiz" style="margin-top:14px"></div>'+
    '<h3>🧭 مواضيع حرة / Free topics</h3><div id="frTopics" style="display:flex;flex-wrap:wrap;gap:8px"></div>'+
@@ -5811,7 +5812,7 @@ document.addEventListener("visibilitychange",function(){
   [["home","frCardHome"],["adultHome","frCardAdult"]].forEach(function(pair){
    var host=document.getElementById(pair[0]);if(!host||document.getElementById(pair[1]))return;
    var d=document.createElement("div");d.id=pair[1];d.className="card";
-   d.innerHTML='<h3>🌍 تجوّل حر في اللغات / Language Free Roam</h3><p class="muted" style="line-height:1.7">21 لغة • مستوى A1–C1 • كلمات وخطة على قد مستواك 🔥</p><button class="cta" style="width:100%" onclick="show(\'freeroam\');window.sahbiRenderFreeRoam&&sahbiRenderFreeRoam()">ابدأ التجوّل 🚀</button>';
+   d.innerHTML='<h3>🌍 تجوّل حر في اللغات / Language Free Roam</h3><p class="muted" style="line-height:1.7">21 لغة • مستوى A1–C2 • كلمات وخطة على قد مستواك 🔥</p><button class="cta" style="width:100%" onclick="show(\'freeroam\');window.sahbiRenderFreeRoam&&sahbiRenderFreeRoam()">ابدأ التجوّل 🚀</button>';
    host.insertBefore(d,host.firstChild);});
  }
  function render(){
@@ -5842,7 +5843,7 @@ document.addEventListener("visibilitychange",function(){
    '<p class="muted">مستوى '+cur.level+' — كلمات على قد مستواك، مش أسهل ولا أصعب بكتير 🎯</p>'}
  function renderPlan(){
   var el=document.getElementById("frPlan");if(!el)return;
-  var mins={A1:10,A2:15,B1:20,B2:25,C1:30}[cur.level];
+  var mins={A1:10,A2:15,B1:20,B2:25,C1:30,C2:35}[cur.level]||10;
   var days=[["السبت","كلمات الجدول + نطق 🔊"],["الحد","فيديو يوتيوب + كرر بصوت عالي"],["الاتنين","موضوع حر من اختيارك 🧭"],["التلات","قاموس: 5 كلمات جديدة 📚"],["الأربع","كلمات الجدول تاني + مثال من عندك"],["الخميس","محادثة/استماع على مستواك "+cur.level],["الجمعة","خفيف 😌 مراجعة بس"]];
   el.innerHTML=days.map(function(d){return '<div class="planRow"><div><b>'+d[0]+'</b> — '+mins+' دقيقة<br><span class="muted">'+d[1]+'</span></div></div>'}).join("")}
  function startQuiz(){
@@ -5858,14 +5859,14 @@ document.addEventListener("visibilitychange",function(){
  function renderQuiz(){
   var el=document.getElementById("frQuiz");if(!el||!quiz)return;
   if(quiz.idx>=quiz.qs.length){
-   var lv=quiz.score<=2?"A1":quiz.score<=4?"A2":quiz.score<=6?"B1":quiz.score<=8?"B2":"C1";
+   var lv=quiz.score<=2?"A1":quiz.score<=4?"A2":quiz.score<=6?"B1":quiz.score<=8?"B2":quiz.score<=10?"C1":"C2";
    cur.level=lv;
    try{if(typeof S!=="undefined"&&S){S.langLevels=S.langLevels||{};S.langLevels[cur.lang]=lv;persist()}}catch(e){}
    document.getElementById("frLevel").value=lv;
-   el.innerHTML='<div class="card"><h3>🎉 مستواك: '+lv+'</h3><p style="font-weight:900">جبت '+quiz.score+'/10 — الجدول والخطة اتظبطوا على '+lv+' ✅</p><button class="ghost" onclick="sahbiFreeQuizStart()">عيد الاختبار 🔁</button></div>';
+   el.innerHTML='<div class="card"><h3>🎉 مستواك: '+lv+'</h3><p style="font-weight:900">جبت '+quiz.score+'/'+quiz.qs.length+' — الجدول والخطة اتظبطوا على '+lv+' ✅</p><button class="ghost" onclick="sahbiFreeQuizStart()">عيد الاختبار 🔁</button></div>';
    render();return}
   var q=quiz.qs[quiz.idx];
-  el.innerHTML='<div class="card"><p class="muted">سؤال '+(quiz.idx+1)+'/10 • مستوى السؤال '+q.lv+'</p>'+
+  el.innerHTML='<div class="card"><p class="muted">سؤال '+(quiz.idx+1)+'/'+quiz.qs.length+' • مستوى السؤال '+q.lv+'</p>'+
    '<p style="font-size:22px;font-weight:900">معنى «'+esc(q.word)+'» إيه؟ <button class="ghost" onclick="sahbiFreeSpeak(sahbiFreeQuizWord(),\''+cur.lang+'\')">🔊</button></p>'+
    q.opts.map(function(o,i){return '<button class="ghost" style="display:block;width:100%;margin:8px 0;padding:14px;font-weight:900" onclick="sahbiFreeAnswer('+i+')">'+esc(o)+'</button>'}).join("")+'</div>'}
  window.sahbiFreeQuizWord=function(){return quiz&&quiz.qs[quiz.idx]?quiz.qs[quiz.idx].word:""};
@@ -5941,7 +5942,7 @@ document.addEventListener("visibilitychange",function(){
  function dayNum(){var d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
  function challenge(){
   var langs=window.sahbiFreeRoamLangs?window.sahbiFreeRoamLangs():["en"];
-  var lang=langs[dayNum()%langs.length],lv=["A1","A2","B1","B2","C1"][dayNum()%5];
+  var lang=langs[dayNum()%langs.length],lv=["A1","A2","B1","B2","C1","C2"][dayNum()%6];
   var rows=window.sahbiFreeRoamVocab?window.sahbiFreeRoamVocab(lang,lv):[["hello","أهلاً"]];
   var r=rows[dayNum()%rows.length];
   return {lang:lang,level:lv,word:r[0],meaning:r[1],
@@ -6640,7 +6641,7 @@ function sqName(i){return "abcdefgh"[i%8]+(8-((i/8)|0))}
 var G=null,timerT=null;
 function newGame(mode,level,oppElo){G={b:startBoard(),turn:"w",ep:-1,castle:{wK:1,wQ:1,bK:1,bQ:1},
  sel:-1,mode:mode||"bot",level:level||2,oppElo:oppElo||(level===1?600:level===3?1400:1000),
- over:false,msg:"",times:{w:600,b:600},rated:isUltra(),moves:[],san:[],last:-1,lastFrom:-1};startTimer();render()}
+ over:false,msg:"",times:{w:600,b:600},rated:isUltra(),moves:[],san:[],last:-1,lastFrom:-1,hist:[],hintFrom:-1,hintTo:-1};startTimer();render()}
 function startTimer(){clearInterval(timerT);timerT=setInterval(function(){
  if(!G||G.over)return;G.times[G.turn]--;if(G.times[G.turn]<=0){G.times[G.turn]=0;
   finish(G.turn==="w"?"b":"w","الوقت خلص")}paintClock()},1000)}
@@ -6660,7 +6661,8 @@ function sanOf(m){if(m.castle==="K")return "O-O";if(m.castle==="Q")return "O-O-O
  var t=m.piece.toLowerCase(),cap=!!(m.capture||m.epCap);
  var pre=t==="p"?(cap?"abcdefgh"[m.from%8]:""):t.toUpperCase();
  return pre+(cap?"x":"")+sqName(m.to)+(m.promo?"=Q":"")}
-function doMove(m){var san=sanOf(m);G.b=apply(G.b,m);G.castle=nextCastle(G.castle,m);
+function snapshot(){return{b:G.b.slice(),turn:G.turn,ep:G.ep,castle:{wK:G.castle.wK,wQ:G.castle.wQ,bK:G.castle.bK,bQ:G.castle.bQ},san:(G.san||[]).slice(),moves:G.moves.slice(),last:G.last,lastFrom:G.lastFrom,times:{w:G.times.w,b:G.times.b}}}
+function doMove(m){if(G){(G.hist=G.hist||[]).push(snapshot());G.hintFrom=-1;G.hintTo=-1}var san=sanOf(m);G.b=apply(G.b,m);G.castle=nextCastle(G.castle,m);
  G.ep=m.dbl?(m.from+m.to)/2:-1;G.moves.push(sqName(m.from)+sqName(m.to));
  G.last=m.to;G.lastFrom=m.from;
  var _st=status(G.b,G.turn==="w"?"b":"w",G.ep,G.castle);
@@ -6687,26 +6689,53 @@ var PUZZLES=[
  {name:"مات في ١ — الملكة على g7",setup:{"6":"k","14":"p","46":"Q","49":"B","60":"K"},turn:"w",hint:"الملكة تاكل على g7 والفيل حاميها Qxg7#",yt:"queen mate g7 chess puzzle"},
  {name:"شوكة الحصان",setup:{"4":"k","0":"q","33":"N","60":"K","59":"Q"},turn:"w",hint:"الحصان على c7 بيهاجم الملك والملكة مع بعض",yt:"knight fork chess tactics"}];
 var COACHES=[
- {name:"The Strategist",ar:"الاستراتيجي",tag:"Positional · Endgames",rating:"All levels",
+ {name:"The Strategist",ar:"الاستراتيجي",tag:"Positional · Endgames",rating:"All levels",hue:222,skin:"#f1c27d",hair:"#2f2f2f",shirt:"#1e3a5f",quote:"Improve your worst piece. The win will come to you.",
   note:"Original Sahbi coach persona, inspired by positional grandmaster style. Not affiliated with any real player.",
   lessons:[["النهايات تكسب","بدّل القطع وانت كسبان، وادفع البيادق في النهاية.","chess endgame basics"],
    ["الصبر","متستعجلش الهجوم، حسّن أضعف قطعة الأول.","chess positional play beginner"],
    ["البيادق الضعيفة","هاجم البيدق المعزول وسيطر على الملف المفتوح.","chess weak pawns strategy"]]},
- {name:"The Attacker",ar:"المهاجم",tag:"Tactics · Sacrifices",rating:"All levels",
+ {name:"The Attacker",ar:"المهاجم",tag:"Tactics · Sacrifices",rating:"All levels",hue:0,skin:"#c68863",hair:"#111111",shirt:"#991b1b",quote:"Open lines toward the king. Calculate the sacrifice twice.",
   note:"Original Sahbi coach persona, inspired by energetic attacking style. Not affiliated with any real creator.",
   lessons:[["التضحية الصح","ضحّي لما الكش مات أو كسب مادة واضح بعدها.","chess sacrifice tactics"],
    ["افتتاحيات سريعة","طوّر الحصان والفيل وبيّت بدري.","chess openings beginner"],
    ["حساب التكتيك","دور على الكش والكابشر والتهديد قبل أي نقلة.","chess tactics calculation beginner"]]},
- {name:"The Gambiteer",ar:"صاحب الجامبت",tag:"Openings · Initiative",rating:"Intermediate",
+ {name:"The Gambiteer",ar:"صاحب الجامبت",tag:"Openings · Initiative",rating:"Intermediate",hue:280,skin:"#ffdbac",hair:"#5b3a1e",shirt:"#581c87",quote:"A pawn for the initiative — only when the lines truly open.",
   note:"Original Sahbi coach persona teaching gambit ideas. Not affiliated with any real channel.",
   lessons:[["فكرة الجامبت","ادفع بيدق بدري عشان تفتح خطوط وتطوّر بسرعة — واحسب قبل ما تضحي.","alien gambit chess opening"],
    ["الهجوم على الملك","افتح ملف على الملك اللي لسه في النص.","chess attack king center"],
-   ["امتى ترفض الجامبت","لو التطوير هيتأخر، ارجع بالمادة وبيّت.","chess gambit declined strategy"]]}];
+   ["امتى ترفض الجامبت","لو التطوير هيتأخر، ارجع بالمادة وبيّت.","chess gambit declined strategy"]]},
+ {name:"The Endgame Sage",ar:"حكيم النهايات",tag:"King activity · Pawn races",rating:"All levels",hue:36,skin:"#c68863",hair:"#e8e8e8",shirt:"#334155",quote:"Endgames reward patience. Activate your king first.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["الملك قطعة هجوم","في النهاية قرّب الملك من النص.","chess king activity endgame"],["سباق البيادق","احسب مربعات البيدق السالك قبل التبديل.","chess pawn race endgame"],["المعارضة","خلي ملكك قدام ملك الخصم بفرق مربع.","chess opposition endgame"]]},
+ {name:"The Tactician",ar:"التكتيكي",tag:"Forks · Pins · Skewers",rating:"Beginner+",hue:210,skin:"#8d5524",hair:"#111111",shirt:"#0f766e",quote:"Checks, captures, threats — in that order, every move.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["الشوكة","هاجم قطعتين في نفس الوقت بالحصان.","chess knight fork tactics"],["الربط","اربط القطعة بالملك أو الملكة وراها.","chess pin tactics"],["السيخ","اجبر القطعة الكبيرة تتحرك وخد اللي وراها.","chess skewer tactics"]]},
+ {name:"The Opening Architect",ar:"مهندس الافتتاح",tag:"Development · Center",rating:"All levels",hue:150,skin:"#f1c27d",hair:"#5b3a1e",shirt:"#166534",quote:"Develop, castle, connect the rooks. Then make a plan.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["سيطر على النص","بيادق e و d تفتح الطريق لقطعك.","chess opening center control"],["بيّت بدري","الملك في الأمان والرخ يدخل اللعب.","chess castling opening principles"],["متحركش نفس القطعة","طوّر قطعة جديدة كل نقلة في الافتتاح.","chess development opening principles"]]},
+ {name:"The Defender",ar:"المدافع",tag:"Prophylaxis · Counterplay",rating:"Intermediate",hue:265,skin:"#e0ac69",hair:"#222222",shirt:"#6d28d9",quote:"Ask what your opponent wants — then stop it calmly.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["اسأل عن التهديد","قبل نقلتك: الخصم بيهدد بإيه؟","chess prophylaxis defense"],["دافع بنشاط","القطعة المدافعة لازم يكون ليها مستقبل.","chess active defense"],["الهجمة المضادة","استنى لحظة الخصم يبالغ واضرب النص.","chess counterplay chess strategy"]]},
+ {name:"Captain Calm",ar:"الكابتن الهادي",tag:"Blunder-checking · Time",rating:"All levels",hue:190,skin:"#ffdbac",hair:"#3b2f2f",shirt:"#0369a1",quote:"Slow down on the critical move. Breathe, scan, then play.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["فحص البلندر","قبل ما تلعب: القطعة دي محمية؟","chess avoid blunders"],["إدارة الوقت","متحرقش وقتك في نقلات سهلة.","chess time management"],["العب وانت خسران","دوّر على تعقيدات وفرص تعادل.","chess playing worse positions"]]},
+ {name:"The Puzzle Hunter",ar:"صياد الألغاز",tag:"Patterns · Mating nets",rating:"Beginner+",hue:20,skin:"#c68863",hair:"#7c2d12",shirt:"#b45309",quote:"Every puzzle hides one forcing idea. Find the check first.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["شبكة المات","اقفل مربعات هروب الملك قبل الكش.","chess mating net patterns"],["المات على الصف الأخير","الرخ على الصف السابع بيخنق الملك.","chess back rank mate"],["التضحية على h7","الفيل يضحي ويفتح الملك.","chess bishop sacrifice h7"]]},
+ {name:"The Knight Whisperer",ar:"همّاس الأحصنة",tag:"Outposts · Maneuvers",rating:"Intermediate",hue:95,skin:"#8d5524",hair:"#000000",shirt:"#3f6212",quote:"A knight on an outpost is worth a rook. Plant it there.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["المربع القوي","حصان في نص الخصم محمي ببيدق.","chess knight outpost"],["مناورة الحصان","انقل الحصان الوحش لمربع أحسن.","chess knight maneuver"],["حصان ضد فيل","الحصان يكسب في المواقف المقفولة.","chess knight vs bishop"]]},
+ {name:"The Rook Commander",ar:"قائد الرخاخ",tag:"Open files · Seventh rank",rating:"All levels",hue:340,skin:"#f1c27d",hair:"#111827",shirt:"#9f1239",quote:"Rooks belong on open files — and on the seventh rank.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["الملف المفتوح","حط الرخ على ملف من غير بيادق.","chess rook open file"],["الصف السابع","الرخ هناك بياكل بيادق ويحبس الملك.","chess rook seventh rank"],["ضاعف الرخاخ","رخين على نفس الملف قوة مضاعفة.","chess doubling rooks"]]},
+ {name:"The Queen's Guard",ar:"حارس الملكة",tag:"Queen safety · Activity",rating:"Beginner+",hue:45,skin:"#e0ac69",hair:"#4a2c14",shirt:"#854d0e",quote:"Bring the queen out with purpose — never as a target.",
+  note:"Original Sahbi coach persona. Not affiliated with any real player.",
+  lessons:[["متطلعش الملكة بدري","هتتطارد وتخسر وقت تطوير.","chess queen early development"],["ملكة نشيطة","الملكة في النص بتسيطر على الاتجاهين.","chess active queen middlegame"],["تبديل الملكات","بدّل وانت كسبان عشان تبسّط النهاية.","chess trading queens when winning"]]}];
 var puzzle=null;
 function startPuzzle(n){var p=PUZZLES[n];var b=new Array(64).fill("");
  Object.keys(p.setup).forEach(function(k){b[+k]=p.setup[k]});
  G={b:b,turn:p.turn,ep:-1,castle:{},sel:-1,mode:"puzzle",level:2,oppElo:1000,
-  over:false,msg:p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n};
+  over:false,msg:p.name+" — "+p.hint,times:{w:600,b:600},rated:false,moves:[],san:[],last:-1,lastFrom:-1,puzzle:n,hist:[],hintFrom:-1,hintTo:-1};
  render()}
 window.sahbiChessPuzzle=startPuzzle;
 var _doMove=doMove;
@@ -6741,6 +6770,8 @@ window.sahbiChessChallenge=async function(){try{var r=await rpc("sahbi_chess_cha
 window.sahbiChessNew=function(mode,level){newGame(mode,level)};
 window.sahbiChessResign=function(){if(G)finish("b","استسلمت")};
 window.sahbiChessDraw=function(){if(G)finish("draw","اتفقتوا")};
+window.sahbiChessHint=function(){if(!G||G.over)return null;var m=botMove(G.b,G.turn,G.ep,G.castle,3);if(!m)return null;G.hintFrom=m.from;G.hintTo=m.to;G.sel=m.from;G.msg="Hint تلميح: "+sanOf(m)+" ("+sqName(m.from)+" → "+sqName(m.to)+")";render();return m};
+window.sahbiChessUndo=function(){if(!G||!G.hist||!G.hist.length)return false;var n=(G.mode==="bot"&&G.hist.length>=2&&G.turn==="w")?2:1;var h=null;for(var i=0;i<n;i++)h=G.hist.pop();G.b=h.b;G.turn=h.turn;G.ep=h.ep;G.castle=h.castle;G.san=h.san;G.moves=h.moves;G.last=h.last;G.lastFrom=h.lastFrom;G.times=h.times;G.over=false;G.sel=-1;G.hintFrom=-1;G.hintTo=-1;G.msg="Undo رجعنا نقلة";startTimer();render();return true};
 window.sahbiChessLesson=function(){st().lessons++;save();render()};
 /* ---- UI ---- */
 function capturedBy(colorWanted){if(!G)return{glyphs:"",mat:0};
@@ -6759,24 +6790,24 @@ function boardHTML(){if(!G)return"";var legalFrom=G.sel>=0?
  var targets={};legalFrom.forEach(function(m){targets[m.to]=m});
  var chkSq=-1;if(attacked(G.b,kingSq(G.b,G.turn),G.turn==="w"?"b":"w"))chkSq=kingSq(G.b,G.turn);
  var ev=evalInfo();
- var h='<div class="boardWrap"><div class="evalBar" title="Eval '+ev.label+'">'+
-  '<span class="evalNum" style="bottom:4px;color:#161512">'+ev.label+'</span>'+
-  '<div class="evalFill" style="height:'+ev.pct+'%"></div></div><div class="chessBoard">';
+ var h='<div class="evalTop" title="Eval '+ev.label+'"><span class="evalTopNum">'+ev.label+'</span>'+
+  '<div class="evalTopTrack"><div class="evalTopFill" style="width:'+ev.pct+'%"></div></div></div>'+
+  '<div class="boardWrap"><div class="chessBoard">';
  for(var i=0;i<64;i++){var x=i%8,y=(i/8)|0,light=(x+y)%2===0,p=G.b[i];
   var cls="sq "+(light?"light":"dark")+(G.sel===i?" sel":"")+
-   ((i===G.last||i===G.lastFrom)?" last":"")+(i===chkSq?" check":"");
+   ((i===G.last||i===G.lastFrom)?" last":"")+(i===chkSq?" check":"")+((i===G.hintFrom||i===G.hintTo)?" hintSq":"");
   h+='<button class="'+cls+'" onclick="sahbiChessTap('+i+')" aria-label="'+sqName(i)+'">'+
    (x===0?'<span class="coord rank">'+(8-y)+'</span>':"")+
    (y===7?'<span class="coord file">'+"abcdefgh"[x]+'</span>':"")+
    (targets[i]?(targets[i].capture||targets[i].epCap?'<span class="ring"></span>':'<span class="dot"></span>'):"")+
-   (p?'<span class="'+(color(p)==="w"?"pieceW":"pieceB")+(pieceStyle==="letters"?" pieceL":"")+'">'+pieceGlyph(p)+'</span>':"")+
+   (p?(pieceStyle==="letters"?'<span class="'+(color(p)==="w"?"pieceW":"pieceB")+' pieceL">'+pieceGlyph(p)+'</span>':pieceSVG(p)):"")+
    '</button>'}
  return h+"</div></div>"}
 function playerBar(top){var c=st();var capW=capturedBy("w"),capB=capturedBy("b");
  var diff=Math.round((capW.mat-capB.mat)/100);
  if(top){var nm=G&&G.mode==="bot"?("Sahbi Bot · "+(G.level===1?"سهل 600":G.level===3?"صعب 1400":"متوسط 1000"))
    :G&&G.mode==="puzzle"?"لغز Puzzles":"الأسود Black";
-  return '<div class="playerBar"><span class="pAvatar">♞</span><span><span class="pName">'+nm+'</span>'+
+  return '<div class="playerBar"><span class="pAvatar coachAv">'+coachAvatarSVG(COACHES[selCoach]||COACHES[0])+'</span><span><span class="pName">'+nm+'</span>'+
    '<div class="captured"><span class="pieceW">'+capB.glyphs+'</span>'+(diff<0?'<span class="matDiff">+'+(-diff)+'</span>':"")+'</div></span>'+
    '<span class="clock" id="clockB">'+fmt(G?G.times.b:600)+'</span></div>'}
  return '<div class="playerBar"><span class="pAvatar">♔</span><span><span class="pName">أنت · Elo '+c.elo+'</span>'+
@@ -6790,7 +6821,7 @@ function moveListHTML(){var san=(G&&G.san)||[];
   '<span'+(i+1===san.length-1?' class="cur"':"")+'>'+esc(san[i+1]||"")+'</span>'}
  return h+"</div>"}
 
-/* ---- board themes & piece styles (v5.1) ---- */
+/* ---- board themes & piece styles (v5.2) ---- */
 var THEMES=[
  {id:"green",name:"Tournament Green",ar:"أخضر البطولات",l:"#eeeed2",d:"#769656"},
  {id:"walnut",name:"Walnut",ar:"خشب الجوز",l:"#f0d9b5",d:"#b58863"},
@@ -6815,6 +6846,43 @@ function pieceGlyph(p){var t=p.toLowerCase();
  if(pieceStyle==="letters")return t.toUpperCase();
  if(pieceStyle==="outline")return GLYPH[t.toUpperCase()];
  return GLYPH[t]}
+
+/* v5.2 detailed original Staunton-style SVG pieces (drawn for Sahbi, no copied assets) */
+function pieceSVG(p){
+ var t=p.toLowerCase(),w=color(p)==="w";
+ var fill=w?"url(#pcW)":"url(#pcB)",edge=w?"#26221c":"#050505",det=w?"#8a7f6a":"#9a958c",hi=w?"#ffffff":"#6b675f";
+ var g='fill="'+fill+'" stroke="'+edge+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
+ var d='fill="none" stroke="'+det+'" stroke-width="2.4" stroke-linecap="round"';
+ var base='<path '+g+' d="M22 86 L78 86 L74 76 L26 76 Z"/><path '+g+' d="M26 76 L74 76 L70 68 L30 68 Z"/>';
+ var body="";
+ if(t==="p")body='<circle '+g+' cx="50" cy="27" r="14"/><path '+d+' d="M41 20 Q50 13 59 20"/><path '+g+' d="M34 48 Q50 40 66 48 L62 58 L38 58 Z"/><path '+g+' d="M38 58 L62 58 L68 70 L32 70 Z"/><path '+d+' d="M40 63 L60 63"/>';
+ else if(t==="r")body='<path '+g+' d="M28 16 L40 16 L40 25 L46 25 L46 16 L54 16 L54 25 L60 25 L60 16 L72 16 L72 36 L28 36 Z"/><path '+d+' d="M33 30 L67 30"/><path '+g+' d="M34 36 L66 36 L63 56 L37 56 Z"/><path '+g+' d="M32 56 L68 56 L70 68 L30 68 Z"/><path '+d+' d="M42 42 L42 52 M50 42 L50 52 M58 42 L58 52"/>';
+ else if(t==="n")body='<path '+g+' d="M34 72 L34 58 Q34 48 42 42 L30 34 Q28 26 36 22 L46 12 L52 20 Q66 24 68 40 L70 72 Z"/><path '+d+' d="M46 16 Q58 26 60 44 M38 30 Q44 36 44 46"/><circle cx="47" cy="30" r="3" fill="'+edge+'"/><circle cx="36" cy="32" r="2.4" fill="'+edge+'"/><path '+d+' d="M34 62 L68 62"/>';
+ else if(t==="b")body='<circle '+g+' cx="50" cy="13" r="5"/><path '+g+' d="M50 18 Q68 32 66 50 Q64 62 50 62 Q36 62 34 50 Q32 32 50 18 Z"/><path '+d+' d="M42 34 L58 50 M58 34 L42 50"/><path '+g+' d="M32 62 L68 62 L70 70 L30 70 Z"/><path '+d+' d="M40 27 Q50 22 60 27"/>';
+ else if(t==="q")body='<circle '+g+' cx="26" cy="20" r="5"/><circle '+g+' cx="38" cy="14" r="5"/><circle '+g+' cx="50" cy="12" r="5.5"/><circle '+g+' cx="62" cy="14" r="5"/><circle '+g+' cx="74" cy="20" r="5"/>'
+   +'<path '+g+' d="M26 24 L36 44 L44 26 L50 42 L56 26 L64 44 L74 24 L68 56 L32 56 Z"/><path '+d+' d="M36 50 Q50 44 64 50"/>'
+   +'<path '+g+' d="M32 56 L68 56 L72 68 L28 68 Z"/><circle cx="50" cy="61" r="3" fill="'+det+'"/>';
+ else body='<path '+g+' d="M46 8 L54 8 L54 16 L62 16 L62 23 L54 23 L54 30 L46 30 L46 23 L38 23 L38 16 L46 16 Z"/>'
+   +'<path '+g+' d="M30 34 Q38 26 50 32 Q62 26 70 34 Q72 52 62 58 L38 58 Q28 52 30 34 Z"/><path '+d+' d="M38 40 Q50 47 62 40 M50 34 L50 54"/>'
+   +'<path '+g+' d="M32 58 L68 58 L72 68 L28 68 Z"/>';
+ return '<svg class="pieceSvg" viewBox="0 0 100 100" aria-hidden="true"><defs>'
+  +'<linearGradient id="pcW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3ead8"/><stop offset="1" stop-color="#cbbfa5"/></linearGradient>'
+  +'<linearGradient id="pcB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a554e"/><stop offset=".5" stop-color="#2b2824"/><stop offset="1" stop-color="#0d0c0a"/></linearGradient></defs>'
+  +'<ellipse cx="50" cy="90" rx="30" ry="5" fill="#000" opacity=".28"/>'+body+base+'</svg>'}
+function coachAvatarSVG(co,big){
+ return '<svg class="coachFace'+(big?" big":"")+'" viewBox="0 0 100 100" aria-hidden="true">'
+ +'<rect width="100" height="100" fill="hsl('+(co.hue||220)+',32%,26%)"/>'
+ +'<path d="M14 100 Q18 74 50 72 Q82 74 86 100 Z" fill="'+(co.shirt||"#334155")+'"/>'
+ +'<path d="M42 74 L50 86 L58 74 L54 70 L46 70 Z" fill="#f5f0e6"/>'
+ +'<circle cx="50" cy="46" r="23" fill="'+(co.skin||"#f1c27d")+'"/>'
+ +'<path d="M27 44 Q26 20 50 19 Q74 20 73 44 Q68 30 50 29 Q32 30 27 44 Z" fill="'+(co.hair||"#222")+'"/>'
+ +'<circle cx="41" cy="47" r="2.6" fill="#1c1917"/><circle cx="59" cy="47" r="2.6" fill="#1c1917"/>'
+ +'<path d="M36 41 Q41 38 46 41 M54 41 Q59 38 64 41" stroke="#1c1917" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M50 48 L48 55 Q50 57 53 55" stroke="#00000055" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M41 61 Q50 67 59 61" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'}
+var selCoach=+(lsGet("sahbi_chess_coach","0"))||0;if(selCoach>=12)selCoach=0;
+window.sahbiChessPickCoach=function(i){selCoach=i;lsSet("sahbi_chess_coach",String(i));render()};
+window.sahbiChessChooseCoach=function(){lsSet("sahbi_chess_coach",String(selCoach));render()};
 function themePickerHTML(){var th=curTheme();
  return '<h3 style="margin-top:18px">Board لوحة الشطرنج</h3><div class="themeGrid">'+
  THEMES.map(function(t){return '<button class="themeSw'+(t.id===boardTheme?" on":"")+'" title="'+t.name+'" onclick="sahbiChessSetTheme(\''+t.id+'\')">'+
@@ -6823,13 +6891,19 @@ function themePickerHTML(){var th=curTheme();
  '<h3 style="margin-top:14px">Pieces القطع</h3><div class="seg">'+
  PIECE_STYLES.map(function(p){return '<button class="'+(p.id===pieceStyle?"on":"")+'" onclick="sahbiChessSetPieces(\''+p.id+'\')">'+
   (p.id==="classic"?"♞":p.id==="outline"?"♘":"N")+' '+p.ar+'</button>'}).join("")+'</div>'}
-function coachesHTML(){return '<div class="coachGrid">'+COACHES.map(function(co){
- return '<div class="coachCard"><div class="coachHead"><span class="coachAvatar">'+esc(co.name.replace("The ","")[0])+'</span>'+
- '<span><span class="pName">'+esc(co.name)+' · '+esc(co.ar)+'</span><div class="pSub">'+esc(co.tag)+' · '+esc(co.rating)+'</div></span></div>'+
- co.lessons.map(function(l){return '<div class="lessonRow"><span><b>'+esc(l[0])+'</b><div class="pSub">'+esc(l[1])+'</div></span>'+
-  '<span class="lessonBtns"><a target="_blank" rel="noopener" href="'+yt(l[2])+'">YouTube</a>'+
-  '<button class="ghost" onclick="sahbiChessLesson()">خلصت</button></span></div>'}).join("")+
- '<p class="pSub" style="margin:10px 0 0">'+esc(co.note)+'</p></div>'}).join("")+'</div>'}
+function coachesHTML(){var co=COACHES[selCoach]||COACHES[0];
+ return '<div class="coachPick"><h3 class="coachPickTitle">Choose Your Coach · اختر مدربك</h3>'
+ +'<div class="coachSpeech">'+coachAvatarSVG(co,true)+'<div class="speechBubble">'+esc(co.quote||"")+'</div></div>'
+ +'<div class="coachPickGrid">'+COACHES.map(function(c,i){
+   return '<button class="coachPickCell'+(i===selCoach?" on":"")+'" onclick="sahbiChessPickCoach('+i+')" aria-label="'+esc(c.name)+'">'
+   +coachAvatarSVG(c)+'<span>'+esc(c.name.replace("The ",""))+'</span><small>'+esc(c.ar)+'</small></button>'}).join("")+'</div>'
+ +'<button class="chooseCoachBtn" onclick="sahbiChessChooseCoach()">Choose Coach · اختر المدرب</button>'
+ +'<div class="coachCard" style="margin-top:16px"><div class="coachHead">'+coachAvatarSVG(co,true)
+ +'<span><span class="pName">'+esc(co.name)+' · '+esc(co.ar)+'</span><div class="pSub">'+esc(co.tag)+' · '+esc(co.rating)+'</div></span></div>'
+ +co.lessons.map(function(l){return '<div class="lessonRow"><span><b>'+esc(l[0])+'</b><div class="pSub">'+esc(l[1])+'</div></span>'
+  +'<span class="lessonBtns"><a target="_blank" rel="noopener" href="'+yt(l[2])+'">YouTube</a>'
+  +'<button class="ghost" onclick="sahbiChessLesson()">خلصت</button></span></div>'}).join("")
+ +'<p class="pSub" style="margin:10px 0 0">'+esc(co.note)+' All 12 coaches are original Sahbi personas.</p></div></div>'}
 function puzzlesHTML(big){return '<div class="coachGrid">'+PUZZLES.map(function(p,i){
  return '<div class="coachCard"><div class="pName">'+esc(p.name)+'</div>'+
  '<p class="pSub">الأبيض يلعب · من غير حد يومي</p>'+
@@ -6867,7 +6941,11 @@ function render(){var el=document.getElementById("chessBody");if(!el)return;
  }else{
   h+='<div class="chessLayout"><div>'+
    playerBar(true)+boardHTML()+playerBar(false)+
-   '<p class="statusLine">'+esc(G?G.msg:"اختار وضع والعب")+
+   '<div class="chessActionBar">'
+   +'<button onclick="sahbiChessResign()"><span class="abIcon">⚑</span>Resign استسلام</button>'
+   +'<button onclick="sahbiChessHint()"><span class="abIcon">💡</span>Hint تلميح</button>'
+   +'<button onclick="sahbiChessUndo()"><span class="abIcon">↩</span>Undo رجوع</button></div>'
+   +'<p class="statusLine">'+esc(G?G.msg:"اختار وضع والعب")+
    (G&&!G.over?' · '+(G.turn==="w"?"دور الأبيض":"دور الأسود"):"")+
    ' · Eval '+ev.label+'</p></div>'+
    '<div class="sidePanel"><h3>شطرنج Sahbi Chess</h3>'+
@@ -6924,7 +7002,8 @@ function injectCss(){if(document.getElementById("chess50Css"))return;var st=docu
  ".coachCard{background:#211f1a;border:1px solid #ffffff14;border-radius:16px;padding:18px;color:#ece9e2}"+
  ".coachHead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.coachAvatar{width:48px;height:48px;border-radius:50%;background:#3a372f;border:1px solid #ffffff2a;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;font-weight:900;color:#f5f5f0;flex:0 0 auto}"+
  ".lessonRow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #ffffff12}"+
- ".lessonBtns{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:0 0 auto}.lessonBtns a{color:#9fc97a;font-weight:800;text-decoration:none;text-align:center}";
+ ".lessonBtns{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:0 0 auto}.lessonBtns a{color:#9fc97a;font-weight:800;text-decoration:none;text-align:center}"+
+ ".chessShell{background:#312e2b!important;border-radius:14px;padding:clamp(8px,2vw,22px)}"+".chessLayout{gap:22px}@media(min-width:900px){.chessLayout{grid-template-columns:minmax(0,780px) 320px;justify-content:center}}@media(min-width:1400px){.chessLayout{grid-template-columns:minmax(0,840px) 340px}}"+".boardWrap{display:block!important;width:100%;margin:0 auto}"+".chessBoard{display:grid!important;grid-template-columns:repeat(8,1fr)!important;grid-template-rows:repeat(8,1fr);gap:0!important;border-radius:0!important;overflow:hidden;width:100%;aspect-ratio:1/1;box-shadow:0 14px 38px #0009}"+".chessBoard .sq{border-radius:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;aspect-ratio:1/1;width:100%;height:100%;min-width:0;min-height:0;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important}"+"html.ios-liquid-glass .chessBoard .sq{border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}"+".chessBoard .sq.light{background-color:var(--sqL,#eeeed2)!important}.chessBoard .sq.dark{background-color:var(--sqD,#769656)!important}"+".chessBoard .sq.sel{box-shadow:inset 0 0 0 5px #f6f669!important}.chessBoard .sq.hintSq{box-shadow:inset 0 0 0 5px #38bdf8!important}.chessBoard .sq.check{background-color:#e5484d!important}"+".pieceSvg{width:96%;height:96%;display:block;pointer-events:none;filter:drop-shadow(0 3px 2px #0006)}"+".sq .coord{font-size:clamp(10px,1.6vw,15px);z-index:3}.sq .rank{top:3px;left:4px}.sq .file{bottom:3px;right:5px}"+".evalTop{display:flex;align-items:center;gap:10px;background:#211f1c;border-radius:8px;padding:7px 10px;margin:4px 0 8px;direction:ltr}"+".evalTopNum{font-weight:900;font-size:17px;color:#fff;min-width:52px}.evalTopTrack{flex:1;height:16px;background:#3a372f;border-radius:4px;overflow:hidden}"+".evalTopFill{height:100%;background:linear-gradient(90deg,#e8e3d5,#ffffff);transition:width .4s}"+".chessActionBar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:#211f1c;border-radius:0 0 10px 10px;overflow:hidden;margin-top:0}"+".chessActionBar button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#d6d3cb;font-weight:800;font-size:16px;padding:16px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}"+".chessActionBar button:active{background:#3a372f!important}.abIcon{font-size:22px;line-height:1}"+".playerBar{padding:10px 2px}.pAvatar.coachAv{overflow:hidden;padding:0;background:none}.pAvatar.coachAv svg{width:100%;height:100%;display:block}"+".coachPick{background:#211f1c;border-radius:16px;padding:18px}.coachPickTitle{text-align:center;color:#fff;font-size:24px;margin:2px 0 16px}"+".coachSpeech{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px}.coachFace{width:100%;height:auto;display:block}.coachFace.big{width:92px;height:92px;border-radius:14px;flex:0 0 auto}"+".speechBubble{background:#fff;color:#1c1917;border-radius:16px;padding:16px 18px;font-weight:700;font-size:17px;line-height:1.45;position:relative;flex:1}"+".coachPickGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}"+".coachPickCell{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:12px!important;padding:0!important;color:#ece9e2;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}"+".coachPickCell .coachFace{border-radius:12px;border:3px solid transparent}.coachPickCell.on .coachFace{border-color:#81b64c}.coachPickCell.on{color:#9fc97a}"+".coachPickCell small{color:#a7a29a;font-weight:600;font-size:12px;margin-top:-4px}"+".chooseCoachBtn{width:100%;margin-top:20px;background:linear-gradient(180deg,#95c65a,#6fa83c)!important;border:0!important;border-radius:14px!important;box-shadow:0 5px 0 #4c7527!important;color:#fff;font-size:20px;font-weight:900;padding:17px;cursor:pointer}"+"@media(max-width:560px){.coachPickGrid{gap:10px 6px}.coachPickCell{font-size:12px}.coachFace.big{width:64px;height:64px}.speechBubble{font-size:15px;padding:12px}}";
  document.head.appendChild(st)}
 function build(){injectCss();if(document.getElementById("chessHub"))return;
  var main=document.querySelector("main");if(!main)return;
@@ -6949,7 +7028,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.sahbiChess={startBoard:startBoard,legal:legal,apply:apply,status:status,
  botMove:botMove,eloDelta:eloDelta,newGame:newGame,tap:tap,
  get G(){return G},setBoard:function(b,turn){G.b=b;G.turn=turn||"w";G.over=false;G.sel=-1;render()},
- finish:finish,coaches:COACHES,puzzles:PUZZLES,themes:THEMES,pieceStyles:PIECE_STYLES,render:render};
+ finish:finish,coaches:COACHES,puzzles:PUZZLES,themes:THEMES,pieceStyles:PIECE_STYLES,render:render,hint:window.sahbiChessHint,undo:window.sahbiChessUndo,pieceSVG:pieceSVG,coachAvatarSVG:coachAvatarSVG,pickCoach:window.sahbiChessPickCoach,get selCoach(){return selCoach}};
 })();
 </script>
 <script>
