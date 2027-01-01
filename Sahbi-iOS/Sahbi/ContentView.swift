@@ -9,7 +9,7 @@ struct ContentView: View {
     }
 }
 
-/// WKWebView wrapper around the exact Sahbi v4.7 web bundle (Liquid Glass on iOS) (Resources/index.html).
+/// WKWebView wrapper around the exact Sahbi v4.8 web bundle (Liquid Glass on iOS) (Resources/index.html).
 /// Online-only account/status logic lives in the bundle + Supabase, same as Android/Windows.
 struct SahbiWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }

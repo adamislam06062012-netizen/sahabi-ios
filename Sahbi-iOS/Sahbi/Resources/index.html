@@ -87,7 +87,7 @@ img{max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style id="sahbi-liquid-glass">
-/* Sahbi v4.7 — iOS 26 Liquid Glass (iOS only; Android/Windows unchanged).
+/* Sahbi v4.8 — iOS 26 Liquid Glass (iOS only; Android/Windows unchanged).
    Native shell also adds .ios-liquid-glass; JS UA check is the fallback.
    Older iOS: -webkit- prefix; no backdrop-filter => opaque fallback below. */
 html.ios-liquid-glass{
@@ -1204,12 +1204,22 @@ JOKES.franco.push("Waledt emte7an zaky, el emte7an tele3 azka meny 💀");
    from the question bank + procedural variants; nothing is sent out. */
 const TIERS={basic:{price:90,ai:0,rank:1},pro:{price:150,ai:20,rank:2},
 promax:{price:250,ai:60,rank:3},ultra:{price:350,ai:Infinity,rank:4}};
-function tierName(k){const t=tNow();return k==="pro"?t.tierpro:
-k==="promax"?t.tiermax:k==="basic"?t.tierbasic:t.notier}
+function tierName(k){const t=tNow();return k==="ultra"?(t.tierultra||"ألترا Ultra 👑"):
+k==="pro"?t.tierpro:(k==="promax"||k==="max")?t.tiermax:
+k==="basic"?t.tierbasic:t.notier}
+function normTier(k){return k==="max"?"promax":(TIERS[k]?k:null)}
 function curTier(){const a=curAcct();if(!a)return null;
 const until=Math.max(a.plusUntil||0,(S&&S.plusUntil)||0);
 if(until<=Date.now())return null;
-return TIERS[a.tier]?a.tier:(S&&TIERS[S.tier]?S.tier:"basic")}
+const cands=[normTier(a.tier),S?normTier(S.tier):null].filter(Boolean);
+const best=cands.length?cands.reduce((x,y)=>TIERS[y].rank>TIERS[x].rank?y:x):"basic";
+/* v4.8: sync both copies to the highest owned tier (a stale basic in
+   one copy must never hide an ultra in the other) */
+if(a.tier!==best)a.tier=best;
+if(S&&S.tier!==best)S.tier=best;
+if(a.plusUntil!==until)a.plusUntil=until;
+if(S&&S.plusUntil!==until)S.plusUntil=until;
+return best}
 function trialActive(){const a=curAcct();
 return !!(a&&a.trialUntil&&a.trialUntil>Date.now())}
 function aiCap(){const tr=curTier();
@@ -2485,18 +2495,25 @@ if(!a||!S)return;
 const localTier=curTier(),localUntil=Math.max(a.plusUntil||0,S.plusUntil||0);
 const srvTier=sbTierLocal(eff);
 const srvUntil=tierExp?Date.parse(tierExp):0;
-/* Migration: a paid local plan keeps running until its local expiry
-   when the server plan is lower, unless the server plan was earned
-   online (owned) or the server expiry is later at equal/higher rank. */
-const keepLocal=localTier&&localUntil>Date.now()&&!owned&&!a.sbTierOwned&&
-sbRank(localTier)>sbRank(eff);
-if(!keepLocal){
-if(srvTier&&srvUntil>Date.now()){a.tier=srvTier;S.tier=srvTier;
-a.plusUntil=srvUntil;S.plusUntil=srvUntil}
-else if(owned||a.sbTierOwned||!localTier||localUntil<=Date.now()){
-a.tier=null;S.tier=null;a.plusUntil=0;S.plusUntil=0}}
+/* v4.8 NEVER-DOWNGRADE: a later status/cache/redeem response carrying a
+   LOWER tier (e.g. basic) must not overwrite a higher tier the student
+   already owns/redeemed (e.g. ultra) while it is still unexpired.
+   This was the "whatever code I put gives Basic" bug: redeem set ultra,
+   then the next status check (effective_tier=basic) downgraded it.
+   Keep the max rank until its expiry; only a higher/equal server tier,
+   or an expired local tier, lets the server value take over. */
+const localRank=localTier?sbRank(localTier):0,srvRank=sbRank(eff);
+if(localTier&&localUntil>Date.now()&&srvRank<localRank){
+  a.tier=localTier;S.tier=localTier;
+  a.plusUntil=localUntil;S.plusUntil=localUntil;
+}else if(srvTier&&srvUntil>Date.now()){
+  const until=Math.max(srvUntil,(srvRank>=localRank?localUntil:0));
+  a.tier=srvTier;S.tier=srvTier;a.plusUntil=until;S.plusUntil=until;
+}else if(!localTier||localUntil<=Date.now()){
+  a.tier=null;S.tier=null;a.plusUntil=0;S.plusUntil=0;
+}
 if(trialEnd){const te=Date.parse(trialEnd);
-if(te&&(!keepLocal||te>(a.trialUntil||0)))a.trialUntil=te}
+if(te&&te>(a.trialUntil||0))a.trialUntil=te}
 if(owned)a.sbTierOwned=true;
 persist();saveDB()}
 function sbCacheStatus(d,email){sbWrite(SB_CACHE,{status:d.status||"active",
@@ -3480,7 +3497,7 @@ const FEAT_RANK={core:0,ai:1,plan:0,leaderboard:0,streak:0,checkin:0,
  genexplain:2,prothemes:2,
  trap:3,mastery:3,readiness:3,weekly:3,report:3,notes:3,backup:3,
  dark:3,allthemes:3,early:3,mock:3,badge:3};
-const FEAT_TIER={1:"basic",2:"pro",3:"promax"};
+const FEAT_TIER={1:"basic",2:"pro",3:"promax",4:"ultra"};
 function tierExpiry(){const a=curAcct();
  return Math.max((a&&a.plusUntil)||0,(S&&S.plusUntil)||0)}
 function ensureGrandfather(){if(!S)return false;
@@ -3493,8 +3510,8 @@ function ensureGrandfather(){if(!S)return false;
      S.grandfather=true;persist()}}
  return !!(S.grandfatherUntil&&S.grandfatherUntil>Date.now()&&curTier())}
 function grandfatherActive(){return ensureGrandfather()}
-function featRank(){if(grandfatherActive())return 3;
- const tr=curTier();return tr?TIERS[tr].rank:0}
+function featRank(){const tr=curTier();const r=tr?TIERS[tr].rank:0;
+ return grandfatherActive()?Math.max(3,r):r}
 function hasFeat(f){return featRank()>=(FEAT_RANK[f]||0)}
 function coinMult(){const r=featRank();return r>=3?3:r>=2?2:1}
 function jokeCost(){return hasFeat("trap")?0:JOKE_COST}
@@ -7277,6 +7294,128 @@ function inject(){css();var home=document.getElementById("home");
  '<button class="cta" style="width:100%;padding:16px" onclick="sahbiMgHub()">العب دلوقتي 🎮</button>';
  home.appendChild(d)}
 function boot(){inject();var n=0,t=setInterval(function(){inject();if(++n>12)clearInterval(t)},500)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+
+<script>
+/* ===== Sahbi v4.8 bugfix (Adam: codes gave Basic, Ultra empty) =====
+   Root causes fixed: curTier ignored a higher S.tier; a later status
+   check downgraded redeemed ultra to basic; FEAT_TIER/featRank capped
+   ultra; ultraHub/chessHub were empty until first show(). */
+(function(){
+"use strict";
+function norm(k){return k==="max"?"promax":k}
+function rank(k){k=norm(k);return (typeof TIERS!=="undefined"&&TIERS[k])?TIERS[k].rank:0}
+try{if(typeof FEAT_TIER!=="undefined")FEAT_TIER[4]="ultra"}catch(e){}
+try{if(typeof FEAT_RANK!=="undefined"){FEAT_RANK.coding=4;FEAT_RANK.cyber=4}}catch(e){}
+window.sahbiIsUltra=function(){try{return typeof curTier==="function"&&curTier()==="ultra"}catch(e){return false}};
+window.sahbiTierRank=rank;
+function fillFallback(id,title,body,btn){
+  var el=document.getElementById(id);if(!el)return;
+  if(el.textContent.trim().length>40)return;
+  el.innerHTML='<div class="card"><h3>'+title+'</h3><p style="line-height:1.9;font-weight:800">'+body+'</p>'+btn+'</div>';
+}
+function refresh(){
+  try{curTier()}catch(e){}
+  ["renderPlus","renderAI","renderAccount","renderTiers","renderSb"].forEach(function(f){
+    try{if(typeof window[f]==="function")window[f]()}catch(e){}});
+  try{if(window.sahbiRenderFocus)sahbiRenderFocus()}catch(e){}
+  try{if(window.sahbiRenderFreeRoam)sahbiRenderFreeRoam()}catch(e){}
+  /* ultra/chess bodies: render for real if that page is open, else keep
+     a non-empty, honest fallback so the page is never blank/absent */
+  var cur=document.querySelector(".page.show");
+  if(cur&&(cur.id==="ultraHub"||cur.id==="chessHub")&&typeof show==="function"){
+    try{show(cur.id)}catch(e){}}
+  var ultra=window.sahbiIsUltra();
+  fillFallback("ultraBody","👑 ألترا Ultra",
+    ultra?"💻 برمجة Python + C++ + JavaScript (٥ دروس/يوم) • 🛡️ أمن سيبراني دفاعي (٥/يوم) • 🧠 IQ • 🤖 ذكاء بلا حدود • 📈 تحليلات وشهادة وثيمات حصرية."
+         :"🔒 ألترا Ultra — 350 جنيه/شهر: 💻 برمجة Python/C++/JavaScript + 🛡️ أمن سيبراني دفاعي + 🧠 IQ + كل برو ماكس. فعّل كود ألترا من الإعدادات.",
+    '<button class="cta" style="width:100%;padding:15px" onclick="show(\'ultraHub\')">افتح البرمجة والأمن السيبراني 👑</button>');
+  fillFallback("chessBody","♟️ شطرنج + ديو",
+    "♟️ شطرنج ألترا: بوت، صاحبك، عالمي، ألغاز، Elo • 🤝 ديو Duo: تحدّي صاحبك (برو وأعلى).",
+    '<button class="cta" style="width:100%;padding:15px" onclick="show(\'chessHub\')">العب شطرنج / ديو ♟️</button>');
+  injectHub();
+}
+window.sahbiRefreshTierUI=refresh;
+/* ---- redeem: effective_tier aware, never downgrade, full re-render ---- */
+var prevRedeem=(typeof redeemCode==="function")?redeemCode:null;
+redeemCode=async function(){
+  if(!S||(typeof sbGateOk!=="undefined"&&!sbGateOk)||!sbSession())
+    return {ok:false,error:"online_only"};
+  var t=T[S.lang]||T.ar;normalizeS();
+  if(S.codeLockUntil>Date.now()){codeMsg.textContent=lockMsg(t,S.codeLockUntil);
+    codeShake(codeInput);return {ok:false,error:"locked"}};
+  var raw=sbNormalizeCode(codeInput.value);
+  if(!raw){codeMsg.textContent=t.entercode;return {ok:false,error:"empty"}};
+  var before=curTier();
+  var d=await sbRpc("sahbi_redeem_activation_code",{p_code:raw});
+  if(d.ok===true){S.codeFails=0;S.codeLockUntil=0;
+    var eff=d.effective_tier||d.tier;
+    sbApplyServerTier(eff,d.tier_expires_at,null,true);
+    /* belt & braces: redeemed tier is a floor until expiry */
+    var a=curAcct(),until=d.tier_expires_at?Date.parse(d.tier_expires_at):0;
+    if(rank(eff)>rank(curTier())&&until>Date.now()){
+      var nt=norm(eff);if(a)a.tier=nt;S.tier=nt;
+      if(a)a.plusUntil=Math.max(a.plusUntil||0,until);
+      S.plusUntil=Math.max(S.plusUntil||0,until);}
+    try{var c=sbCache()||{};
+      if(rank(eff)>=rank(c.effective_tier)){c.effective_tier=eff;c.tier=d.tier||eff;
+        c.tier_expires_at=d.tier_expires_at}
+      c.status="active";c.ts=Date.now();sbWrite(SB_CACHE,c)}catch(e){}
+    codeInput.value="";
+    var msg=t.codeok2+tierName(curTier())+t.codeok3;
+    codeMsg.textContent=msg;persist();refresh();toast(msg);
+    d.effective_tier=curTier();return d}
+  if(prevRedeem&&d.error!=="invalid_code"&&d.error!=="lower_tier_than_current"){
+    /* fall through to the previous handler for its exact messages */
+  }
+  if(d.error==="lower_tier_than_current"){codeMsg.textContent=t.sblower;
+    codeShake(codeInput);return d}
+  if(d.error==="invalid_code"){if(typeof sbCodeFail==="function")sbCodeFail(t,codeMsg);
+    else codeMsg.textContent=t.sbcodereuse;codeShake(codeInput);return d}
+  if(d.error==="no_profile_or_deactivated"){codeMsg.textContent=t.offmsg;return d}
+  codeMsg.textContent=(d.error==="offline"?t.sbonlyoffline:
+    d.error==="server_not_ready"?t.sbonlynotready:t.sbcodeonline);
+  return {ok:false,error:d.error||"server_error"}};
+window.redeemCode=redeemCode;
+/* ---- home hub card: nothing empty/absent, everything one tap away ---- */
+window.sahbiV48Go=function(where){
+  try{
+    if(where==="ultra")show("ultraHub");
+    else if(where==="chess"||where==="duo")show("chessHub");
+    else if(where==="minigames"){if(window.sahbiMgHub)sahbiMgHub();else show("home")}
+    else if(where==="freeroam"){show("freeroam");if(window.sahbiRenderFreeRoam)sahbiRenderFreeRoam()}
+    else if(where==="circle"){show("circle");if(window.sahbiCircleRender)sahbiCircleRender()}
+    else if(where==="iq"){show("freeroam");if(window.sahbiRenderFreeRoam)sahbiRenderFreeRoam();
+      var iq=document.getElementById("frIq");if(iq&&iq.scrollIntoView)setTimeout(function(){iq.scrollIntoView({behavior:"smooth",block:"center"})},120)}
+    else if(where==="focus"){show("home");if(window.sahbiRenderFocus)sahbiRenderFocus();
+      var f=document.getElementById("focusMode")||document.getElementById("focusTime");
+      if(f&&f.scrollIntoView)setTimeout(function(){f.scrollIntoView({behavior:"smooth",block:"center"})},120)}
+    else if(where==="dict"){show("dict");if(typeof renderDict==="function")renderDict()}
+    else show("home");
+  }catch(e){}
+  setTimeout(refresh,60);
+};
+function injectHub(){
+  var home=document.getElementById("home");
+  if(!home||document.getElementById("v48HubCard"))return;
+  var d=document.createElement("div");d.id="v48HubCard";d.className="card";
+  var btns=[["ultra","👑 Ultra — برمجة + أمن سيبراني"],["chess","♟️ شطرنج + ديو Duo"],
+    ["minigames","🎮 ألعاب Minigames"],["freeroam","🌍 تجوّل حر Free Roam"],
+    ["circle","⭕ دايرة Circle"],["iq","🧠 اختبار IQ (Ultra)"],
+    ["focus","⏱️ تركيز Focus"],["dict","📖 قاموس Dictionary"]];
+  d.innerHTML="<h3>🚀 كل حاجة في صاحبي / Everything in Sahbi</h3>"+
+    '<p class="muted" style="font-weight:800;line-height:1.7">برمجة وأمن سيبراني وشطرنج وديو وألعاب ولغات ودايرة وIQ وتركيز وقاموس — دوس على أي واحدة 👇</p>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+    btns.map(function(b){return '<button class="ghost" style="padding:15px 8px;font-weight:900" onclick="sahbiV48Go(\''+b[0]+'\')">'+b[1]+"</button>"}).join("")+
+    "</div>";
+  var hero=home.querySelector(".hero");
+  if(hero&&hero.nextSibling)home.insertBefore(d,hero.nextSibling);else home.appendChild(d);
+}
+function boot(){injectHub();refresh();
+  var n=0,t=setInterval(function(){injectHub();refresh();if(++n>14)clearInterval(t)},600)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
