@@ -4648,4 +4648,139 @@ document.addEventListener("visibilitychange",function(){
 })();
 /* windows bank registration appended in patch step */
 
-</script></body></html>
+</script>
+<script>
+/* ===== v3.3: grade-first onboarding + dictionary videos (Adam) =====
+   FIRST onboarding page alone: "What grade are you in?"
+   Primary 4/5/6 -> Parent/Kids Mode automatically; else regular.
+   Parent/Kids mode includes Dictionary + language videos (same
+   entitlement: Basic 90 essential incl. dictionary, Pro/Max
+   optional extras incl. it, full dictionary in 3-day trial). */
+(function(){
+ var GRADES=[
+  ["prim4","رابعة ابتدائي","Primary 4 👨‍👩‍👧 وضع الأهل / Parent Mode"],
+  ["prim5","خامسة ابتدائي","Primary 5 👨‍👩‍👧 وضع الأهل / Parent Mode"],
+  ["prim6","سادسة ابتدائي","Primary 6 👨‍👩‍👧 وضع الأهل / Parent Mode"],
+  ["الصف الأول الإعدادي","أولى إعدادي","Prep 1"],
+  ["الصف الثاني الإعدادي","تانية إعدادي","Prep 2"],
+  ["الصف الثالث الإعدادي","تالتة إعدادي","Prep 3"],
+  ["sec1","أولى ثانوي","Secondary 1"],
+  ["sec2","تانية ثانوي","Secondary 2"],
+  ["sec3","تالتة ثانوي","Secondary 3"]];
+ var done=false, chosen="";
+ function isKids(v){return v==="prim4"||v==="prim5"||v==="prim6"}
+ function buildGate(){
+  if(document.getElementById("gradeGate"))return;
+  var ob=document.getElementById("onboard");if(!ob)return;
+  var sec=document.createElement("section");
+  sec.id="gradeGate";sec.className="card hidden";
+  sec.innerHTML='<h2>🎓 إنت في سنة كام؟</h2>'+
+   '<p class="muted" style="font-weight:800;line-height:1.7">What grade are you in? • Enta fe sana kam?<br>'+
+   'اختار الصف الأول، وبعدين نكمل باقي البيانات 👇</p>'+
+   '<div id="gradeGateBtns" style="display:grid;gap:10px"></div>'+
+   '<p class="muted" style="line-height:1.7">👨‍👩‍👧 رابعة/خامسة/سادسة ابتدائي = وضع الأهل (Kids/Parent Mode) تلقائيًا، '+
+   'وشامل القاموس 📚 وفيديوهات تعليم اللغات ▶️</p>';
+  ob.parentNode.insertBefore(sec,ob);
+  var box=sec.querySelector("#gradeGateBtns");
+  GRADES.forEach(function(g){
+   var b=document.createElement("button");
+   b.className=isKids(g[0])?"cta":"ghost";b.style.cssText="width:100%;padding:16px;font-size:18px;font-weight:900";
+   b.dataset.grade=g[0];b.textContent=g[1]+" — "+g[2];
+   b.onclick=function(){pick(g[0])};box.appendChild(b);});
+ }
+ function pick(v){
+  chosen=v;done=true;
+  var sel=document.getElementById("grade");
+  if(sel){sel.value=v;
+   if(sel.value!==v){var o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);sel.value=v;}}
+  var sg=document.getElementById("sGrade");if(sg)sg.value=v;
+  document.body.classList.toggle("kidsMode",isKids(v));
+  var gate=document.getElementById("gradeGate"),ob=document.getElementById("onboard");
+  if(gate)gate.classList.add("hidden");
+  if(ob){ob.classList.remove("hidden");
+   /* grade already asked on its own first page: hide duplicate field */
+   if(sel){sel.classList.add("hidden");
+    var lab=sel.previousElementSibling;
+    if(lab&&lab.tagName==="LABEL")lab.classList.add("hidden");}
+   var note=document.getElementById("gradeChosenNote");
+   if(!note){note=document.createElement("p");note.id="gradeChosenNote";
+    note.className="muted";note.style.cssText="font-weight:900;line-height:1.7";
+    ob.insertBefore(note,ob.children[1]||null);}
+   var g=GRADES.filter(function(x){return x[0]===v})[0];
+   note.textContent="🎓 "+(g?g[1]+" — "+g[2]:v)+
+    (isKids(v)?" • وضع الأهل شغال 👨‍👩‍👧 والقاموس وفيديوهات اللغات موجودة 📚▶️":" • الوضع العادي 🚀");}
+  window.scrollTo(0,0);
+ }
+ window.sahbiGradeGatePick=pick;
+ window.sahbiGradeGateChosen=function(){return chosen};
+ function maybeGate(){
+  buildGate();
+  var ob=document.getElementById("onboard"),gate=document.getElementById("gradeGate");
+  if(!ob||!gate||done)return;
+  if(!ob.classList.contains("hidden")){
+   ob.classList.add("hidden");gate.classList.remove("hidden");window.scrollTo(0,0);}
+ }
+ function init(){
+  buildGate();maybeGate();
+  var ob=document.getElementById("onboard");
+  if(ob&&window.MutationObserver){
+   new MutationObserver(function(){maybeGate()})
+    .observe(ob,{attributes:true,attributeFilter:["class"]});}
+  /* new account onboarding again -> ask grade first again */
+  var auth=document.getElementById("auth");
+  if(auth&&window.MutationObserver){
+   new MutationObserver(function(){
+    if(!auth.classList.contains("hidden")){done=false;chosen="";
+     var g=document.getElementById("gradeGate");if(g)g.classList.add("hidden");}})
+    .observe(auth,{attributes:true,attributeFilter:["class"]});}
+ }
+ /* ---- Dictionary: suggested YouTube learning videos ---- */
+ var VIDS={
+  ar:["تعلم اللهجة المصرية للمبتدئين","Egyptian Arabic for beginners","Egyptian Arabic listening practice","أغاني أطفال بالعربي تعليمية"],
+  en:["English for beginners course","English pronunciation practice","English listening practice for kids","learn English conversation beginner"],
+  zh:["Chinese Mandarin for beginners","Mandarin pronunciation tones practice","Chinese listening practice beginner","learn Chinese for kids songs"],
+  es:["Spanish for beginners course","Spanish pronunciation practice","Spanish listening practice beginner","aprender español para niños canciones"],
+  de:["German Deutsch for beginners","German pronunciation practice","German listening practice beginner","Deutsch lernen Kinder Lieder"],
+  fr:["French for beginners course","French pronunciation practice","French listening practice beginner","apprendre le français enfants chansons"]};
+ var VLAB={ar:"▶️ فيديوهات مقترحة لتعليم اللغة على يوتيوب",
+  en:"▶️ Suggested YouTube videos to learn this language",
+  franco:"▶️ Videos moqtaraha le ta3leem el logha 3ala YouTube"};
+ function ytUrl(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+ window.sahbiDictVideoLinks=function(id){
+  return (VIDS[id]||VIDS.en).map(function(q){return {label:q,url:ytUrl(q)}})};
+ function renderVideos(){
+  var body=document.getElementById("dictBody");if(!body)return;
+  var box=document.getElementById("dictVideos");
+  if(!box){box=document.createElement("div");box.id="dictVideos";
+   box.style.cssText="margin-top:18px;text-align:start";body.appendChild(box);}
+  var to=document.getElementById("dictTo");
+  var id=to?to.value:"en";
+  var lg=(typeof S!=="undefined"&&S&&S.lang)||"ar";
+  var links=window.sahbiDictVideoLinks(id);
+  box.innerHTML="<h3>"+(VLAB[lg]||VLAB.ar)+"</h3>"+
+   '<p class="muted" style="line-height:1.7">روابط بحث يوتيوب مقترحة (مش فيديو واحد ثابت) — اختار اللي يناسبك 👇</p>'+
+   links.map(function(x){
+    return '<a class="ghost" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:8px 0;text-decoration:none;font-weight:800" target="_blank" rel="noopener" href="'+x.url+'">▶️ '+x.label+"</a>"}).join("");
+ }
+ window.sahbiRenderDictVideos=renderVideos;
+ function initVideos(){
+  renderVideos();
+  var to=document.getElementById("dictTo");
+  if(to&&!to.dataset.vidsHook){to.dataset.vidsHook="1";
+   to.addEventListener("change",renderVideos);}
+  if(typeof renderDict==="function"&&!renderDict._v33){
+   var _rd=renderDict;
+   renderDict=function(){var r=_rd.apply(this,arguments);
+    try{renderVideos()}catch(e){}return r};
+   renderDict._v33=1;window.renderDict=renderDict;}
+ }
+ function boot(){init();initVideos();
+  /* dictionary section is built by earlier script; retry briefly */
+  var n=0,t=setInterval(function(){initVideos();
+   if(document.getElementById("dictVideos")||++n>20)clearInterval(t)},300);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+})();
+</script>
+
+</body></html>
