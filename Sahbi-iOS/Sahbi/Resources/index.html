@@ -402,9 +402,9 @@ onkeydown="if(event.key==='Enter')loginAccount()">
 <p class="muted" style="line-height:1.7" data-t="paynote"></p>
 <label data-t="paytier">اختار الباقة</label>
 <select id="payTier" onchange="renderPay()">
-<option value="basic">الأساسي Basic — 80 EGP</option>
-<option value="pro">برو Pro — 150 EGP</option>
-<option value="promax">برو ماكس Pro Max — 250 EGP</option></select>
+<option value="basic">الأساسي Basic — المطلوب للدخول Essential — 80 EGP</option>
+<option value="pro">برو Pro — إضافة اختيارية Optional extra — 150 EGP</option>
+<option value="promax">برو ماكس Pro Max — إضافة اختيارية Optional extra — 250 EGP</option></select>
 <label data-t="paymethod">طريقة الدفع</label>
 <select id="payMethod" onchange="renderPay()">
 <option value="vcash">Vodafone Cash فودافون كاش</option>
@@ -4364,4 +4364,31 @@ try{setInterval(function(){try{renderStreakLogo()}catch(e){}},30000);
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)try{renderStreakLogo()}catch(e){}})}catch(e){}
 
+
+/* ===== Essential vs optional wording (Adam choice) =====
+   Wording ONLY: Basic paid = essential for access after trial;
+   Pro/Pro Max = optional extras. Prices/durations/features,
+   trial, gating and checkout unchanged. Buy never unlocks. */
+(function(){
+ var L={
+  ar:{basic:"الأساسي — المطلوب للدخول ✅",pro:"برو — إضافة اختيارية",max:"برو ماكس — إضافة اختيارية",
+      note:"✅ الأساسي هو المطلوب للدخول بعد التجربة. برو وبرو ماكس إضافات اختيارية — مش لازمين للدخول."},
+  en:{basic:"Basic — Essential for access ✅",pro:"Pro — Optional extra",max:"Pro Max — Optional extra",
+      note:"✅ Basic is essential for access after the trial. Pro and Pro Max are optional extras — not required to enter."},
+  franco:{basic:"El Asasy — El matloob lel dokhool ✅",pro:"Pro — Edafa ekhteyareya",max:"Pro Max — Edafa ekhteyareya",
+      note:"✅ El Asasy howa el matloob lel dokhool ba3d el tagroba. Pro w Pro Max edafat ekhteyareya — mesh lazmeen lel dokhool."}};
+ if(typeof T!=="undefined")Object.keys(L).forEach(function(lg){if(!T[lg])return;
+   T[lg].tierbasic=L[lg].basic;T[lg].tierpro=L[lg].pro;T[lg].tiermax=L[lg].max;
+   if(T[lg].subnote&&T[lg].subnote.indexOf(L[lg].note)<0)T[lg].subnote+=" "+L[lg].note;
+   if(T[lg].compareNote&&T[lg].compareNote.indexOf(L[lg].note)<0)T[lg].compareNote+=" "+L[lg].note;});
+ function lang(){return (typeof S!=="undefined"&&S&&S.lang)||"ar"}
+ function banner(){var el=document.getElementById("tierCards")||document.getElementById("tierList");
+   if(!el||document.getElementById("essentialNote"))return;
+   var p=document.createElement("p");p.id="essentialNote";p.className="muted";
+   p.style.cssText="line-height:1.7;font-weight:800";p.textContent=(L[lang()]||L.ar).note;
+   el.insertBefore(p,el.firstChild)}
+ if(typeof renderTiers==="function"){var _rt=renderTiers;
+   renderTiers=function(){var r=_rt.apply(this,arguments);try{banner()}catch(e){}return r}}
+ try{banner()}catch(e){}
+})();
 </script></body></html>
