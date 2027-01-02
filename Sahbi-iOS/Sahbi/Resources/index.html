@@ -2445,13 +2445,13 @@ function sbNotReady(status,data){if(status===404)return true;
 const c=data&&(data.code||""),m=String((data&&(data.message||data.error_description||data.error))||"");
 return /^PGRST/.test(c)||c==="42P01"||c==="42883"||
 /schema cache|does not exist|could not find the function/i.test(m)}
-async function sbFetch(path,body,token){let r;
-try{r=await fetch(SB_URL+path,{method:"POST",
+async function sbFetch(path,body,token){let r; const _ac=(typeof AbortController!=="undefined")?new AbortController():null; const _to=_ac?setTimeout(()=>{try{_ac.abort()}catch(e){}},12000):0;
+try{r=await fetch(SB_URL+path,{method:"POST",signal:_ac?_ac.signal:undefined,
 headers:Object.assign({"apikey":SB_KEY,"Content-Type":"application/json"},
 token?{"Authorization":"Bearer "+token}:{}),
 body:JSON.stringify(body||{})})}
-catch(e){return {http:0,data:null,offline:true}}
-let data=null;try{data=await r.json()}catch(e){data=null}
+catch(e){if(_to)clearTimeout(_to);return {http:0,data:null,offline:true}}
+if(_to)clearTimeout(_to);let data=null;try{data=await r.json()}catch(e){data=null}
 return {http:r.status,data:data,notReady:sbNotReady(r.status,data)}}
 async function sbFreshToken(){const s=sbSession();if(!s)return null;
 if(s.expires_at>Date.now()+60000)return s.access_token;
@@ -2878,13 +2878,13 @@ function sbSetPending(email,sentNow){
   const p={email:em,ts:same?old.ts:Date.now(),
     resends:same?(old.resends||0):0,
     cooldownUntil:same?(old.cooldownUntil||0):0};
-  if(sentNow)p.cooldownUntil=Date.now()+60000;
+  if(sentNow)p.cooldownUntil=Date.now()+30000;
   sbWrite(SB_PENDING,p);return p}
 function sbClearPending(email){
   const p=sbPending();
   if(!email||(p&&p.email===String(email).toLowerCase()))sbWrite(SB_PENDING,null)}
 function sbCooldownLeft(){const p=sbPending();
-  return p?Math.max(0,Math.ceil(((p.cooldownUntil||0)-Date.now())/1000)):0}
+  return p?Math.min(30,Math.max(0,Math.ceil(((p.cooldownUntil||0)-Date.now())/1000))):0}
 function sbConfirmedAt(){const s=sbSession();
   return (s&&s.email_confirmed_at)||null}
 function sbMarkVerified(email){
@@ -3195,14 +3195,14 @@ async function sbResendConfirm(suffix){
   const d=r.data||{};
   if(r.http>=400){const kind=sbAuthErrKind(d,r.http);
     if(kind==="rate_limit"){
-      const p=sbSetPending(em,false);p.cooldownUntil=Date.now()+60000;
+      const p=sbSetPending(em,false);p.cooldownUntil=Date.now()+30000;
       sbWrite(SB_PENDING,p);sbMsg("sbMsg"+suffix,t.sbratlimit);
       renderSb();return {ok:false,error:"rate_limit",http:r.http}}
     sbMsg("sbMsg"+suffix,t.sbbadlogin);
     return {ok:false,error:kind,http:r.http}}
   const p=sbPending()||sbSetPending(em,false);
   p.resends=(p.resends||0)+1;
-  const cd=Math.min(300,60*Math.pow(2,Math.min(p.resends,3)-1)*2);
+  const cd=30;
   p.cooldownUntil=Date.now()+cd*1000;sbWrite(SB_PENDING,p);
   sbMsg("sbMsg"+suffix,t.sbresent);
   renderSb();return {ok:true,resent:true,cooldown:cd}}
@@ -9085,6 +9085,90 @@ setTimeout(boot,1000);setTimeout(boot,2500);
   if(window.MutationObserver){var mo=new MutationObserver(function(){enhance();trimNav()});
    mo.observe(document.body,{childList:true,subtree:true});}}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
+<script>
+/* ===== v6.7: forced update + online auto-retry + 30s email cooldown (Adam) =====
+   - Version check: sahbi_app_version() (SQL 20, anon-readable config).
+     If this build < server minimum/latest -> full-screen update gate, app blocked.
+     If SQL 20 not run yet / offline: fail OPEN (never brick the app on a
+     missing version row); online-only gate still protects content.
+   - Online recovery: when gate is offline/server_not_ready, auto-retry
+     every 6s (was: stuck until manual tap / online event). Safe RPCs
+     (check_status etc.) retry twice on network drop; writes never auto-retry.
+   - Email resend cooldown capped at 30s (patched above). Supabase Auth
+     itself may still rate-limit: Authentication > Rate Limits in dashboard. */
+(function(){
+var APP_VERSION="6.7";
+window.SAHBI_APP_VERSION=APP_VERSION;
+function vcmp(a,b){var x=String(a||"0").split("."),y=String(b||"0").split(".");
+  for(var i=0;i<3;i++){var d=(parseInt(x[i]||0,10)||0)-(parseInt(y[i]||0,10)||0);if(d)return d}return 0}
+window.sahbiVcmp=vcmp;
+var updateBlocked=false,lastVersionCheck=0;
+function showUpdateGate(latest,msg){
+  updateBlocked=true;
+  try{sbGateOk=false;sbGateReason="update"}catch(e){}
+  var old=document.getElementById("sbUpdateGate");if(old)old.remove();
+  var d=document.createElement("div");d.id="sbUpdateGate";
+  d.setAttribute("style","position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#fff7ed,#ffedd5);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:inherit");
+  d.innerHTML='<div style="max-width:420px;background:#fff;border-radius:24px;padding:28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.15)">'
+    +'<div style="font-size:52px">🚀</div>'
+    +'<h2 style="margin:8px 0">في نسخة جديدة من صاحبي!</h2>'
+    +'<p style="line-height:1.8;font-weight:700">A new version of Sahbi is out (v'+latest+').<br>حدّث التطبيق عشان تكمل — النسخة دي (v'+APP_VERSION+') وقفت.<br>Update the app to keep using Sahbi.</p>'
+    +(msg?'<p style="line-height:1.7"></p>':'')
+    +'<button id="sbUpdateRetry" style="width:100%;padding:16px;font-size:18px;font-weight:900;border-radius:16px;border:0;background:#f97316;color:#fff;cursor:pointer">حدّثت خلاص؟ حاول تاني 🔄</button>'
+    +'<p style="color:#78716c;font-size:13px;margin-top:12px">بياناتك محفوظة زي ما هي ✅ Your data is safe.</p></div>';
+  document.body.appendChild(d);
+  if(msg)d.querySelectorAll("p")[1].textContent=msg;
+  document.getElementById("sbUpdateRetry").onclick=function(){lastVersionCheck=0;checkVersion(true)};
+}
+window.sahbiShowUpdateGate=showUpdateGate;
+async function checkVersion(force){
+  if(!force&&Date.now()-lastVersionCheck<60000)return {ok:true,skipped:true};
+  lastVersionCheck=Date.now();
+  try{
+    var r=await sbFetch("/rest/v1/rpc/sahbi_app_version",{p_current:APP_VERSION},null);
+    if(r.offline||r.notReady||r.http>=400||!r.data)return {ok:false,error:"unavailable"}; /* fail open */
+    var d=r.data,latest=d.latest_version||d.min_version||APP_VERSION;
+    var min=d.min_version||latest;
+    if(vcmp(APP_VERSION,min)<0||d.update_required===true){showUpdateGate(latest,d.message||"");return {ok:true,update_required:true,latest:latest}}
+    if(updateBlocked){updateBlocked=false;var g=document.getElementById("sbUpdateGate");if(g)g.remove();
+      try{if(sbSession())sbGateRetry()}catch(e){}}
+    return {ok:true,update_required:false,latest:latest};
+  }catch(e){return {ok:false,error:"unavailable"}}
+}
+window.sahbiCheckVersion=checkVersion;
+/* Safe-read RPC retry: network drop only, never for writes/redeem/payment */
+var SAFE_RPC={sahbi_check_status:1,sahbi_circle_list:1,sahbi_circle_members:1,
+  sahbi_circle_messages:1,sahbi_call_poll:1,sahbi_circle_leaderboard:1,
+  sahbi_language_leaderboard:1,sahbi_app_version:1};
+if(typeof sbRpc==="function"){
+  var _rpc=sbRpc;
+  sbRpc=async function(name,params){
+    var d=await _rpc(name,params);
+    if(SAFE_RPC[name]){var n=0;
+      while(d&&(d.error==="offline"||d.error==="server_not_ready")&&n<2){n++;
+        await new Promise(function(res){setTimeout(res,1500*n)});
+        d=await _rpc(name,params)}}
+    return d};
+}
+/* Gate auto-recovery + periodic version check */
+var retrying=false;
+setInterval(async function(){
+  try{
+    if(updateBlocked){checkVersion(false);return}
+    if(typeof sbGateOk!=="undefined"&&!sbGateOk&&sbSession()&&
+       (sbGateReason==="offline"||sbGateReason==="server_not_ready")&&!retrying){
+      retrying=true;
+      try{await sbGateRetry()}catch(e){}
+      retrying=false;
+    }
+    checkVersion(false);
+  }catch(e){retrying=false}
+},6000);
+function boot67(){checkVersion(true)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot67);else boot67();
 })();
 </script>
 </body></html>
