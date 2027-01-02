@@ -4793,8 +4793,8 @@ document.addEventListener("visibilitychange",function(){
    var b=document.getElementById("kidsBanner");
    if(kids&&home&&!b){b=document.createElement("div");b.id="kidsBanner";b.className="card";
      b.innerHTML="<h3>👨‍👩‍👧 وضع الأطفال — للأهل</h3><p style='line-height:1.8;font-weight:700'>"+
-     "أهلاً بيكم 👋 هنا تتابعوا تقدم ابنكم/بنتكم: كويزات قصيرة مناسبة لسنه، ونجوم وتشجيع من غير ضغط. "+
-     "اسألوه بعد كل كويز: اتعلمت إيه النهاردة؟ 🌟 الأسئلة تدريبية أصلية على موضوعات المنهج المصري، مش نص الكتاب الرسمي.</p>";
+     "أهلاً بيكم 👋 كويزات قصيرة ونجوم وتشجيع. "+
+     "ولي الأمر يوافق ويراقب الاستخدام. 🌟</p>";
      home.insertBefore(b,home.firstChild);}
    if(b)b.classList.toggle("hidden",!kids);
    var cb=document.getElementById("checkBtn");
@@ -4870,7 +4870,7 @@ document.addEventListener("visibilitychange",function(){
     ob.insertBefore(note,ob.children[1]||null);}
    var g=GRADES.filter(function(x){return x[0]===v})[0];
    note.textContent="🎓 "+(g?g[1]+" — "+g[2]:v)+
-    (isKids(v)?" • وضع الأهل شغال 👨‍👩‍👧 والقاموس وفيديوهات اللغات موجودة 📚▶️":" • الوضع العادي 🚀");}
+    (isKids(v)?" • وضع الأهل 👨‍👩‍👧 (ولي الأمر يوافق ويراقب)":" • الوضع العادي 🚀");}
   window.scrollTo(0,0);
  }
  window.sahbiGradeGatePick=pick;
@@ -5443,52 +5443,7 @@ document.addEventListener("visibilitychange",function(){
 })();
 </script>
 
-<script>
-/* v3.4 structure: Primary 4-6 -> give-phone-to-adult screen,
-   then Parent/Kids Mode continues. Kids is inside Student Mode. */
-(function(){
- var confirmed="";
- function build(){
-   if(document.getElementById("givePhone"))return;
-   var ob=document.getElementById("onboard");if(!ob)return;
-   var sec=document.createElement("section");
-   sec.id="givePhone";sec.className="card hidden";
-   sec.style.cssText="text-align:center;padding:34px 22px";
-   sec.innerHTML='<div style="font-size:64px">📱👨‍👩‍👧</div>'+
-    '<h2>ادي الموبايل لحد كبير</h2>'+
-    '<p class="muted" style="line-height:1.8;font-weight:800">Give the phone to an adult please 🙏<br>'+
-    'وضع الأطفال بيكمل مع الأهل: متابعة وتشجيع من غير ضغط. Parent/Kids Mode continues with a parent.</p>'+
-    '<button class="cta" id="givePhoneContinue" style="width:100%;padding:18px;font-size:18px;font-weight:900">أنا حد كبير، كمّل ✅ I am an adult, continue</button>';
-   ob.parentNode.insertBefore(sec,ob);
-   document.getElementById("givePhoneContinue").onclick=function(){
-     sec.classList.add("hidden");
-     var g=confirmed;confirmed="";
-     if(g&&typeof window.sahbiGradeGatePick==="function")
-       window.sahbiGradeGatePick(g);};
- }
- function hook(){
-   build();
-   document.querySelectorAll('#gradeGateBtns [data-grade]').forEach(function(b){
-     if(b.dataset.givePhoneHook)return;b.dataset.givePhoneHook="1";
-     b.addEventListener("click",function(ev){
-       var v=b.dataset.grade;
-       if((v==="prim4"||v==="prim5"||v==="prim6")&&confirmed!==v){
-         ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();
-         confirmed=v;build();
-         var gate=document.getElementById("gradeGate");
-         if(gate)gate.classList.add("hidden");
-         var sec=document.getElementById("givePhone");
-         if(sec)sec.classList.remove("hidden");
-         window.scrollTo(0,0);}
-     },true);});
- }
- window.sahbiGivePhoneHook=hook;
- function boot(){hook();var n=0,t=setInterval(function(){hook();
-   if(++n>40)clearInterval(t)},300);}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
- else boot();
-})();
-</script>
+<!-- v6.6: kids give-phone safety gate removed (Adam). Minimal parent note stays in grade pick + terms. -->
 
 
 
@@ -9036,6 +8991,100 @@ function boot(){build()}
 if(document.readyState==="loading")
   document.addEventListener("DOMContentLoaded",boot);else boot();
 setTimeout(boot,1000);setTimeout(boot,2500);
+})();
+</script>
+
+<script>
+/* ===== v6.6 Simpler + organized + video posters (Adam 2027-01-02) =====
+   - Kids: no give-phone/security gate; one minimal parent-consent line.
+   - Every YouTube SEARCH link becomes a poster card (gradient 16:9
+     poster + play button + title). No fake video IDs/thumbnails:
+     poster is generated CSS, link still opens YouTube search.
+   - Bottom nav trimmed to 5: Home, Subjects, Plan, Ranks, Dictionary.
+     Free Roam / Circle / Chess / Ultra live in one organized Home hub
+     grouped Learn / Together / Play, so nothing is lost, just tidy.
+   - Onboarding mode cards get clear 1-2-3 steps. */
+(function(){"use strict";
+ var css=document.createElement("style");css.id="v66css";
+ css.textContent=
+ ".ytPoster{display:block;text-decoration:none;color:inherit;background:var(--card,#fff);border:1px solid rgba(127,127,127,.25);border-radius:18px;overflow:hidden;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.08)}"+
+ ".ytPoster .ytThumb{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.45)}"+
+ ".ytPoster .ytPlay{width:62px;height:44px;border-radius:12px;background:#ff0033;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.35)}"+
+ ".ytPoster .ytMeta{padding:12px 14px}.ytPoster .ytTitle{font-weight:900;line-height:1.55;font-size:16px}"+
+ ".ytPoster .ytSub{opacity:.72;font-weight:700;font-size:13px;margin-top:3px}"+
+ ".ytGrid{display:grid;grid-template-columns:1fr;gap:4px}@media(min-width:640px){.ytGrid{grid-template-columns:1fr 1fr;gap:12px}}"+
+ "#hub66 .hubGroup{margin:14px 0 6px;font-weight:900;opacity:.85}"+
+ "#hub66 .hubGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}"+
+ "#hub66 .hubBtn{padding:16px 10px;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer}"+
+ "#hub66 .hubBtn small{display:block;font-weight:700;opacity:.75;margin-top:3px;font-size:12px}"+
+ "#tabs button{flex:1}"+
+ ".steps66{display:flex;gap:8px;justify-content:center;margin:10px 0;font-weight:900;flex-wrap:wrap}"+
+ ".steps66 span{padding:6px 12px;border-radius:999px;background:rgba(127,127,127,.16)}";
+ document.head.appendChild(css);
+ var GRADS=[["#f97316","#dc2626","▶"],["#2563eb","#7c3aed","🌍"],["#059669","#0ea5e9","📚"],["#db2777","#f59e0b","🎧"],["#0891b2","#2563eb","🗣️"],["#7c3aed","#db2777","⭐"]];
+ function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
+ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function enhance(root){
+  (root||document).querySelectorAll('a[href*="youtube.com/results"]').forEach(function(a){
+   if(a.classList.contains("ytPoster")||a.dataset.yt66)return;
+   var title=(a.textContent||"").replace(/^▶️?\s*/,"").trim()||"YouTube";
+   var g=GRADS[hash(title)%GRADS.length];
+   a.dataset.yt66="1";a.classList.add("ytPoster");a.removeAttribute("style");
+   a.innerHTML='<span class="ytThumb" style="background:linear-gradient(135deg,'+g[0]+','+g[1]+')"><span style="position:absolute;inset:auto auto 10px 14px;font-size:30px">'+g[2]+'</span><span class="ytPlay">▶</span></span>'+
+    '<span class="ytMeta" style="display:block"><span class="ytTitle">'+esc(title)+'</span>'+
+    '<span class="ytSub" style="display:block">YouTube • بحث فيديوهات / Video search ↗</span></span>';
+  });
+  /* group consecutive posters into a tidy grid */
+  document.querySelectorAll("#dictVideos,#adultVideos,#subjYtCard").forEach(function(box){
+   if(box.dataset.grid66)return;var posters=box.querySelectorAll(":scope > a.ytPoster");
+   if(posters.length<2)return;box.dataset.grid66="1";
+   var grid=document.createElement("div");grid.className="ytGrid";
+   posters[0].parentNode.insertBefore(grid,posters[0]);
+   posters.forEach(function(x){grid.appendChild(x)});
+  });
+ }
+ window.sahbiEnhancePosters=enhance;
+ function go(page){try{show(page)}catch(e){}
+   if(page==="dict"&&typeof renderDict==="function")try{renderDict()}catch(e){}
+   if(page==="freeroam"&&typeof window.sahbiRenderFreeRoam==="function")try{sahbiRenderFreeRoam()}catch(e){}
+   window.scrollTo(0,0);}
+ function hub(){
+  var home=document.getElementById("home");if(!home||document.getElementById("hub66"))return;
+  var d=document.createElement("div");d.id="hub66";d.className="card";
+  d.innerHTML="<h3>🧭 كل حاجة في مكانها / Everything, organized</h3>"+
+   '<p class="hubGroup">📚 اتعلم / Learn</p><div class="hubGrid">'+
+   '<button class="ghost hubBtn" data-go="subjects">📚 المواد<small>Subjects & quizzes</small></button>'+
+   '<button class="ghost hubBtn" data-go="plan">🗓️ الخطة<small>Study plan</small></button>'+
+   '<button class="ghost hubBtn" data-go="dict">📖 القاموس<small>Dictionary + videos</small></button>'+
+   '<button class="ghost hubBtn" data-go="freeroam">🌍 لغات حرة<small>Free Roam A1–C2</small></button></div>'+
+   '<p class="hubGroup">👥 مع صحابك / Together</p><div class="hubGrid">'+
+   '<button class="ghost hubBtn" data-go="circle">🏫 الدايرة<small>Circle • calls • chat</small></button>'+
+   '<button class="ghost hubBtn" data-go="board">👑 الترتيب<small>Ranks & leaderboards</small></button></div>'+
+   '<p class="hubGroup">🎮 العب / Play</p><div class="hubGrid">'+
+   '<button class="ghost hubBtn" data-go="chessHub">♟️ شطرنج<small>Chess (Ultra)</small></button>'+
+   '<button class="ghost hubBtn" data-go="ultraHub">👑 Ultra<small>Coding • Focus • IQ</small></button></div>';
+  d.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+  var hero=home.querySelector(".hero");
+  if(hero&&hero.nextSibling)home.insertBefore(d,hero.nextSibling);else home.insertBefore(d,home.firstChild);
+ }
+ function trimNav(){
+  var nav=document.getElementById("tabs");if(!nav)return;
+  var keep={home:1,subjects:1,plan:1,board:1,dict:1};
+  nav.querySelectorAll("button[data-p]").forEach(function(b){
+   if(!keep[b.dataset.p])b.style.display="none";});
+ }
+ function steps(){
+  var sec=document.getElementById("modeSelect");
+  if(sec&&!document.getElementById("steps66")){
+   var d=document.createElement("div");d.id="steps66";d.className="steps66";
+   d.innerHTML="<span>١ اختار وضعك</span><span>٢ صفك / لغتك</span><span>٣ حسابك وخلاص ✅</span>";
+   var grid=sec.querySelector("div");if(grid)sec.insertBefore(d,grid);}
+ }
+ function tidy(){try{enhance();hub();trimNav();steps()}catch(e){}}
+ function boot(){tidy();var n=0,t=setInterval(function(){tidy();if(++n>30)clearInterval(t)},400);
+  if(window.MutationObserver){var mo=new MutationObserver(function(){enhance();trimNav()});
+   mo.observe(document.body,{childList:true,subtree:true});}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
 </body></html>
