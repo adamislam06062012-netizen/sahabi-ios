@@ -7132,9 +7132,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 
 <script>
-/* Ultra Focus Mode: up to 24h, someone else sets PIN (hashed local),
- terms required, locks Sahbi in-app only (cannot lock whole phone OS),
- early unlock = PIN, safe emergency exit after warning, timer persists. */
+/* Ultra Focus Mode v6.3: up to 24h, someone else sets PIN (hashed local),
+ true/false terms must all be answered correctly, FULL-SCREEN in-app lock
+ covering the whole Sahbi screen (honest limit: cannot lock whole phone OS
+ from inside an app), early unlock = PIN only, NO emergency exit,
+ timer persists across restarts. */
 (function(){"use strict";
 function isUltra(){return typeof window.sahbiIsUltra==="function"&&window.sahbiIsUltra()}
 async function hashPin(pin,salt){var d=new TextEncoder().encode(salt+":"+pin);
@@ -7147,53 +7149,86 @@ window.sahbiFocusStart=async function(hours,pin,terms){
  if(!isUltra())return{ok:false,error:"ultra_only"};
  hours=Number(hours!=null?hours:(document.getElementById("focusHours")||{}).value);
  pin=String(pin!=null?pin:(document.getElementById("focusPin")||{}).value||"");
- terms=terms!=null?!!terms:!!(document.getElementById("focusTerms")||{}).checked;
- if(!terms){msg("لازم توافق على الشروط الأول ☑️");return{ok:false,error:"terms_required"}}
+ if(terms==null)terms=window.sahbiFocusTermsOk();
+ if(!terms){msg("جاوب صح/غلط على الشروط كلها صح الأول ✅❌");return{ok:false,error:"terms_required"}}
  if(!(hours>0)||hours>24){msg("الوقت من دقيقة لحد 24 ساعة بس ⏰");return{ok:false,error:"max_24h"}}
  if(!/^\d{4,8}$/.test(pin)){msg("PIN 4-8 أرقام — خلي حد تاني يختاره 🔐");return{ok:false,error:"bad_pin"}}
  var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
  localStorage.setItem("sahbi_focus",JSON.stringify({
   until:Date.now()+hours*3600000,salt:salt,hash:await hashPin(pin,salt)}));
- render();return{ok:true,until:state().until}};
+ goFull();nativeLock(true);render();return{ok:true,until:state().until}};
 window.sahbiFocusUnlock=async function(pin){
  var s=state();if(!s)return{ok:true};
  pin=String(pin!=null?pin:(document.getElementById("focusUnlockPin")||{}).value||"");
  if(await hashPin(pin,s.salt)===s.hash){localStorage.removeItem("sahbi_focus");
-  render();return{ok:true}}
+  try{if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  nativeLock(false);render();return{ok:true}}
  msg("❌ PIN غلط");return{ok:false,error:"wrong_pin"}};
-window.sahbiFocusEmergency=function(confirmed){
- if(!confirmed){if(typeof confirm==="function"&&
-   !confirm("⚠️ خروج طوارئ: هتخرج من التركيز دلوقتي. متأكد؟"))return{ok:false,error:"cancelled"}}
- localStorage.removeItem("sahbi_focus");render();return{ok:true,emergency:true}};
+/* NO emergency exit (Adam 2027-01-02): PIN or timer end only. */
+/* True/false terms: every statement must be judged correctly to start.
+ Answers: 1 صح, 2 صح, 3 صح, 4 غلط. */
+window.sahbiFocusTermsOk=function(){
+ var want=["true","true","true","false"];
+ for(var i=0;i<4;i++){var r=document.querySelector(
+   'input[name="focusTF'+i+'"]:checked');
+  if(!r||r.value!==want[i])return false}
+ return true};
+function nativeLock(on){
+ /* Android: screen pinning (startLockTask). Windows: topmost borderless
+    full-screen. iOS: no bridge, in-app full-screen only (honest). */
+ try{if(window.SahbiAndroid&&SahbiAndroid.focusLock)
+   SahbiAndroid.focusLock(!!on)}catch(e){}
+ try{if(window.sahbiNativeFocusLock)sahbiNativeFocusLock(!!on)}catch(e){}}
+function goFull(){try{var d=document.documentElement;
+ if(d.requestFullscreen&&!document.fullscreenElement){
+  var q=d.requestFullscreen();if(q&&q.catch)q.catch(function(){})}}catch(e){}}
 function msg(t){var e=document.getElementById("focusMsg");if(e)e.textContent=t}
 function fmt(ms){var s=Math.max(0,Math.round(ms/1000));
  return ((s/3600)|0)+":"+("0"+(((s%3600)/60)|0)).slice(-2)+":"+("0"+(s%60)).slice(-2)}
 function render(){var el=document.getElementById("focusMode");if(!el)return;
  var s=state();
- if(s&&Date.now()>=s.until){localStorage.removeItem("sahbi_focus");s=null}
+ if(s&&Date.now()>=s.until){localStorage.removeItem("sahbi_focus");s=null;nativeLock(false)}
  var lock=document.getElementById("focusLock");
- if(s){if(!lock){lock=document.createElement("div");lock.id="focusLock";
-   lock.style.cssText="position:fixed;inset:0;background:#0b1220f5;z-index:9998;display:flex;align-items:center;justify-content:center;color:#fff";
-   document.body.appendChild(lock)}
-  lock.innerHTML='<div style="max-width:360px;width:92%;text-align:center;background:#111827;padding:28px;border-radius:20px">'+
-  '<h2>🎯 وضع التركيز Ultra</h2><p style="font-size:34px;font-weight:900">'+fmt(s.until-Date.now())+'</p>'+
-  '<p style="line-height:1.8">صاحبي مقفول لحد ما الوقت يخلص أو الـ PIN يتدخل.<br>'+
-  'ملحوظة صادقة: ده بيقفل صاحبي بس، مش الموبايل كله.</p>'+
-  '<input id="focusUnlockPin" type="password" inputmode="numeric" placeholder="PIN" style="width:100%;padding:14px;font-size:20px;border-radius:12px;text-align:center">'+
-  '<button class="cta" style="width:100%;margin-top:10px" onclick="sahbiFocusUnlock()">فتح بالـ PIN 🔓</button>'+
-  '<button class="ghost" style="width:100%;margin-top:8px" onclick="sahbiFocusEmergency()">🚨 خروج طوارئ</button>'+
-  '<p id="focusMsg" style="font-weight:900"></p></div>';
-  el.innerHTML="";return}
+ if(s){document.body.classList.add("sahbiFocusLocked");
+  if(!lock){lock=document.createElement("div");lock.id="focusLock";
+   lock.setAttribute("role","dialog");lock.setAttribute("aria-modal","true");
+   document.body.appendChild(lock);nativeLock(true);
+   lock.innerHTML='<div class="focusLockCard">'+
+   '<div style="font-size:54px">🎯</div><h2 style="margin:6px 0">وضع التركيز Ultra</h2>'+
+   '<p id="focusLockTime" style="font-size:52px;font-weight:900;margin:10px 0;font-variant-numeric:tabular-nums"></p>'+
+   '<p style="line-height:1.9">الشاشة كلها مقفولة لحد ما الوقت يخلص أو الـ PIN يتدخل.<br>'+
+   '<b>مفيش خروج طوارئ.</b> الخروج بدري بالـ PIN بس 🔐<br>'+
+   '<span style="opacity:.75;font-size:13px">أندرويد: تثبيت شاشة · ويندوز: فوق كل حاجة ملء الشاشة · آيفون: جوّه صاحبي بس.</span></p>'+
+   '<input id="focusUnlockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="width:100%;padding:16px;font-size:22px;border-radius:14px;text-align:center;box-sizing:border-box">'+
+   '<button class="cta" style="width:100%;margin-top:12px;padding:16px;font-size:18px" onclick="sahbiFocusUnlock()">فتح بالـ PIN 🔓</button>'+
+   '<p id="focusMsg" style="font-weight:900;min-height:24px"></p></div>'}
+  var lt=document.getElementById("focusLockTime");
+  if(lt)lt.textContent=fmt(s.until-Date.now());
+  el.innerHTML="";el.dataset.mode="locked";return}
+ document.body.classList.remove("sahbiFocusLocked");
  if(lock)lock.remove();
- if(!isUltra()){el.innerHTML='<div class="card"><h3>🔒 وضع التركيز ألترا Ultra بس</h3>'+
-  '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 👑</button></div>';return}
+ if(!isUltra()){if(el.dataset.mode!=="lockedTier"){el.dataset.mode="lockedTier";
+  el.innerHTML='<div class="card"><h3>🔒 وضع التركيز ألترا Ultra بس</h3>'+
+  '<button class="cta" onclick="buyTier(\'ultra\');show(\'settings\')">اشترك ألترا 👑</button></div>'}return}
+ if(el.dataset.mode==="form"&&document.getElementById("focusPin"))return;
+ el.dataset.mode="form";
+ var TF=[
+  "مفيش خروج طوارئ — الخروج بدري بالـ PIN بس.",
+  "لو الـ PIN اتنسى، هستنى لحد ما الوقت يخلص.",
+  "القفل ملء الشاشة: أندرويد تثبيت شاشة وويندوز فوق كل حاجة، وآيفون جوّه صاحبي بس.",
+  "صاحبي مسؤول لو الوقت اللي اخترته كان طويل عليّا."];
  el.innerHTML='<div class="card"><h3>🎯 وضع التركيز Ultra Focus</h3>'+
  '<p style="line-height:1.8">اختار وقت مذاكرة لحد <b>24 ساعة</b>، وخلي <b>حد تاني يختار الـ PIN</b> وميقولكش عليه. '+
- 'صاحبي هيتقفل جوّه التطبيق بس — مش هنقدر نقفل الموبايل كله.</p>'+
+ 'الشاشة كلها هتتقفل جوّه صاحبي — ومفيش خروج طوارئ.</p>'+
  '<label>الوقت بالساعات (0.5 - 24)</label><input id="focusHours" type="number" min="0.1" max="24" step="0.5" value="1">'+
- '<label>PIN من شخص تاني (4-8 أرقام)</label><input id="focusPin" type="password" inputmode="numeric">'+
- '<label style="display:block;line-height:1.8;margin:12px 0"><input id="focusTerms" type="checkbox"> '+
- 'أوافق: صاحبي مش مسؤول لو الـ PIN اتنسى أو الوقت كان طويل عليّا، والخروج بدري بالـ PIN أو خروج الطوارئ بعد التحذير.</label>'+
+ '<label>PIN من شخص تاني (4-8 أرقام)</label><input id="focusPin" type="password" inputmode="numeric" autocomplete="off">'+
+ '<div style="margin:16px 0;padding:14px;border:2px solid var(--o,#f97316);border-radius:16px">'+
+ '<b>📜 الشروط — صح ولا غلط؟ جاوب الأربعة صح عشان تبدأ</b>'+
+ TF.map(function(q,i){return '<div style="margin-top:14px;line-height:1.7"><b>'+(i+1)+'.</b> '+q+
+  '<div style="display:flex;gap:10px;margin-top:6px">'+
+  '<label style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#16a34a22;cursor:pointer;font-weight:900"><input type="radio" name="focusTF'+i+'" value="true" style="width:20px;height:20px;vertical-align:middle"> ✅ صح</label>'+
+  '<label style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#dc262622;cursor:pointer;font-weight:900"><input type="radio" name="focusTF'+i+'" value="false" style="width:20px;height:20px;vertical-align:middle"> ❌ غلط</label>'+
+  '</div></div>'}).join("")+'</div>'+
  '<button class="cta" style="width:100%" onclick="sahbiFocusStart()">ابدأ التركيز 🎯</button>'+
  '<p id="focusMsg" style="font-weight:900"></p></div>'}
 window.sahbiRenderFocus=render;
@@ -7280,7 +7315,7 @@ var TERMS=[
 ["مدربين الشطرنج / Chess coaches","أسماء الأساليب (Magnus-style/Gotham-style/Alien Gambit) مستوحاة بس — مش الأشخاص الحقيقيين ومش تابعين ليهم ولا معتمدين منهم. Coach styles are inspired only, not the real people, not affiliated or endorsed."],
 ["المحتوى والشات / Content & chat","إنت مسؤول عن اللي بتكتبه في الشات والدايرة. ممنوع الإساءة أو مشاركة بيانات شخصية. المالك يقدر يعطّل حساب مخالف. You are responsible for your chat/content. No abuse or sharing personal data. Accounts may be deactivated for violations."],
 ["الأطفال / Kids & parents","وضع الأطفال لأولياء الأمور: ولي الأمر يوافق ويراقب استخدام الطفل. Kids mode is for parents/guardians, who consent to and supervise the child's use."],
-["وضع التركيز / Focus PIN","الـ PIN بيختاره شخص تاني وبيتحفظ مشفر على الجهاز. صاحبي مش مسؤول لو الـ PIN اتنسى أو الوقت كان طويل. القفل جوّه صاحبي بس، مش الموبايل كله، وفي خروج طوارئ بعد تحذير. Focus PIN is set by someone else, hashed on device. Sahbi is not liable for a forgotten PIN or chosen duration. Lock is in-app only, with emergency exit after warning."],
+["وضع التركيز / Focus PIN","الـ PIN بيختاره شخص تاني وبيتحفظ مشفر على الجهاز. مفيش خروج طوارئ: الخروج بدري بالـ PIN بس، ولو اتنسى هتستنى الوقت يخلص. صاحبي مش مسؤول لو الـ PIN اتنسى أو الوقت كان طويل. القفل بيغطي شاشة صاحبي كلها، بس التطبيق ميقدرش يقفل الموبايل كله من برّه. Focus PIN is set by someone else, hashed on device. No emergency exit: early unlock by PIN only, otherwise wait for the timer. Sahbi is not liable for a forgotten PIN or chosen duration. Lock covers the whole Sahbi screen; an app cannot lock the whole phone OS."],
 ["الأسعار الإقليمية / Regional prices","الأسعار بره مصر مقربة وممكن تتغير مع سعر الصرف. الدفع بيتراجع بالمبلغ والعملة المعروضة. Regional prices are rounded approximations and may change with exchange rates."],
 ["توفر الخدمة / Availability","صاحبي أونلاين بس وممكن يقف للصيانة أو مشاكل سيرفر/إنترنت. الذكاء على جهازك مش سحابي. Sahbi is online-only and may pause for maintenance/server issues. AI helper is on-device, not cloud."],
 ["الخصوصية / Privacy","بنحفظ بيانات حسابك وتقدمك عشان التطبيق يشتغل (Supabase). مش بنبيع بياناتك. متشاركش كلمة السر أو الـ PIN مع حد، ولا تبعتهم في شات. We store account/progress data to run the app (Supabase). We don't sell your data. Never share passwords/PINs."]];
@@ -8101,7 +8136,7 @@ if(typeof sbCacheStatus==="function"&&!sbCacheStatus._v61){
     }catch(e){}
     return _cache(d,email)};
   sbCacheStatus._v61=1;window.sbCacheStatus=sbCacheStatus;}
-window.sahbiV61={version:"6.2",applyFloor:applyFloor};
+window.sahbiV61={version:"6.3",applyFloor:applyFloor};
 })();
 </script>
 <style id="sahbiV62Responsive">
@@ -8137,5 +8172,19 @@ header{max-width:100vw}
  nav button .em{font-size:19px!important}
 }
 @media(max-width:380px){.uGrid{grid-template-columns:minmax(0,1fr)!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<style id="sahbiV63Focus">
+/* v6.3 Focus: full-screen lock, no emergency exit */
+body.sahbiFocusLocked{overflow:hidden!important;height:100dvh!important}
+#focusLock{position:fixed!important;inset:0!important;width:100dvw!important;
+ height:100dvh!important;max-width:none!important;max-height:none!important;
+ background:#0b1220!important;z-index:2147483647!important;display:flex!important;
+ align-items:center;justify-content:center;color:#fff;margin:0!important;
+ padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;overflow:hidden!important;touch-action:none}
+#focusLock .focusLockCard{max-width:min(420px,100%)!important;width:100%!important;
+ text-align:center;background:#111827;padding:28px 22px;border-radius:24px;
+ box-sizing:border-box;max-height:100%;overflow-y:auto}
+#focusMode input[type=radio]{min-height:0!important;accent-color:var(--o,#f97316)}
 </style>
 </body></html>
