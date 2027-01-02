@@ -8187,4 +8187,119 @@ body.sahbiFocusLocked{overflow:hidden!important;height:100dvh!important}
  box-sizing:border-box;max-height:100%;overflow-y:auto}
 #focusMode input[type=radio]{min-height:0!important;accent-color:var(--o,#f97316)}
 </style>
+
+<style>
+.lbRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:14px;margin:8px 0;background:var(--card,#fff)}
+.lbRow.me{outline:2px solid var(--o,#f97316);font-weight:900}
+.lbRank{font-size:20px;min-width:52px;text-align:center;font-weight:900}
+.lbName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbMeta{font-size:13px;opacity:.85;white-space:nowrap}
+.lbTabs{display:flex;gap:8px;margin:10px 0}.lbTabs button{flex:1}
+.lbTier{font-size:12px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line,#ddd);white-space:nowrap}
+.lbBar{height:14px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0}
+.lbBar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#ec4899,#6366f1);transition:width .5s}
+.lbLadder{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+</style>
+<script>
+/* v6.4 leaderboards: Circle ranks + per-language ranks (opt-in) */
+(function(){
+ var LANGS=[["ar","🇪🇬 عربي"],["en","🇬🇧 English"],["zh","🇨🇳 中文"],["es","🇪🇸 Español"],["de","🇩🇪 Deutsch"],["fr","🇫🇷 Français"],["it","🇮🇹 Italiano"],["pt","🇵🇹 Português"],["ru","🇷🇺 Русский"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["tr","🇹🇷 Türkçe"],["hi","🇮🇳 हिन्दी"],["nl","🇳🇱 Nederlands"],["sv","🇸🇪 Svenska"],["el","🇬🇷 Ελληνικά"],["pl","🇵🇱 Polski"],["uk","🇺🇦 Українська"],["id","🇮🇩 Indonesia"],["vi","🇻🇳 Tiếng Việt"],["fa","🇮🇷 فارسی"]];
+ function esc2(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function chosen(){try{return (typeof sahbiChosenLang==="function"&&sahbiChosenLang())||""}catch(e){return ""}}
+ function optIn(){try{return localStorage.getItem("sahbiLbOptIn")==="1"}catch(e){return false}}
+ function medal(r){return r===1?"🥇":r===2?"🥈":r===3?"🥉":"#"+r}
+ function badges(r){var b="";if(r.rank===1)b+=" 👑";if((r.streak|0)>=7)b+=" 🔥";if((r.xp|0)>=500)b+=" ⭐";return b}
+ var TIERS=[["quartz","🤍","Quartz كوارتز",0],["bronze","🥉","Bronze برونزي",100],["silver","🥈","Silver فضي",250],["gold","🥇","Gold دهبي",500],["sapphire","🔷","Sapphire ياقوت أزرق",900],["emerald","💚","Emerald زمرد",1400],["ruby","♦️","Ruby ياقوت أحمر",2000],["diamond","💎","Diamond ألماس",3000],["obsidian","🖤","Obsidian أوبسيديان",5000]];
+ function tierOf(xp){var t=TIERS[0];for(var i=0;i<TIERS.length;i++)if((xp|0)>=TIERS[i][3])t=TIERS[i];return t}
+ function tierChip(r){var t=TIERS.filter(function(x){return x[0]===r.tier})[0]||tierOf(r.xp);
+  return '<span class="lbTier">'+t[1]+' '+t[2].split(" ")[0]+'</span>'}
+ window.sahbiLbTierOf=function(xp){var t=tierOf(xp);return{id:t[0],icon:t[1],label:t[2],min:t[3]}};
+ function myTierHtml(){var xp=(typeof S!=="undefined"&&S?S.xp:0)|0;
+  var t=tierOf(xp),idx=TIERS.indexOf(t),next=TIERS[idx+1];
+  var pct=next?Math.min(100,Math.round((xp-t[3])/(next[3]-t[3])*100)):100;
+  return '<h3>🏆 رتبتك / Your rank: '+t[1]+' '+t[2]+'</h3>'+
+   '<div class="lbBar"><div style="width:'+pct+'%"></div></div>'+
+   '<p class="muted">'+(next?("⭐ "+xp+" XP — باقي "+(next[3]-xp)+" XP على "+next[1]+" "+next[2]+" ("+pct+"%)")
+     :"⭐ "+xp+" XP — أعلى رتبة! Obsidian 🖤👑")+'</p>'+
+   '<div class="lbLadder">'+TIERS.map(function(x){
+     return '<span class="lbTier"'+(x===t?' style="outline:2px solid var(--o,#f97316)"':"")+'>'+x[1]+' '+x[2].split(" ")[0]+' '+x[3]+'+</span>'}).join("")+'</div>'}
+ function rowsHtml(rows,showLevel){
+  if(!rows||!rows.length)return '<p class="muted">لسه مفيش حد هنا — كن أول واحد 🏆<br>No one here yet — be the first.</p>';
+  return rows.map(function(r){
+   return '<div class="lbRow'+(r.is_me?" me":"")+'"><span class="lbRank">'+medal(r.rank)+'</span>'+
+   '<span class="lbName">'+esc2(r.display_name||"عضو")+badges(r)+(r.is_me?" (إنت)":"")+'</span>'+
+   tierChip(r)+(showLevel&&r.level?'<span class="lbMeta">'+esc2(r.level)+'</span>':"")+
+   '<span class="lbMeta">⭐ '+(r.xp|0)+' XP · 🔥 '+(r.streak|0)+'</span></div>'}).join("")}
+ function rpc2(name,params){
+  if(window.__sahbiLbMock)return window.__sahbiLbMock(name,params);
+  if(typeof sbRpc==="function")return sbRpc(name,params);
+  return Promise.resolve({ok:false,error:"server_not_ready"})}
+ function myLevel(lang){try{return (S&&S.langLevels&&S.langLevels[lang])||"A1"}catch(e){return "A1"}}
+ window.sahbiLbSync=function(lang){
+  lang=lang||chosen(); if(!lang)return Promise.resolve({ok:false,error:"no_lang"});
+  return rpc2("sahbi_leaderboard_sync",{p_lang:lang,p_xp:Math.max(0,(typeof S!=="undefined"&&S?S.xp:0)|0),
+   p_streak:Math.max(0,(typeof S!=="undefined"&&S?S.streak:0)|0),p_level:myLevel(lang),p_opt_in:optIn()})};
+ window.sahbiLbSetOptIn=function(on){
+  try{localStorage.setItem("sahbiLbOptIn",on?"1":"0")}catch(e){}
+  var lang=(document.getElementById("lbLang")||{}).value||chosen();
+  return window.sahbiLbSync(lang).then(function(){return window.sahbiLbLoadLang()})};
+ window.sahbiLbLoadLang=function(){
+  var sel=document.getElementById("lbLang"),box=document.getElementById("lbLangRows");
+  if(!sel||!box)return Promise.resolve();
+  var lang=sel.value;
+  return window.sahbiLbSync(lang).then(function(){
+   return rpc2("sahbi_language_leaderboard",{p_lang:lang,p_limit:50})}).then(function(r){
+   if(!r||!r.ok){box.innerHTML='<p class="muted">'+(r&&r.error==="not_logged_in"?"سجّل دخول الأول عشان تشوف الترتيب 🔐":"الترتيب مش جاهز دلوقتي — جرّب تاني بعد تحديث السيرفر (SQL 16) 🛠️")+'</p>';return}
+   var head=r.my_rank?'<p><b>ترتيبك: '+medal(r.my_rank)+' #'+r.my_rank+'</b></p>':
+     (optIn()?'<p class="muted">إنت داخل الترتيب — العب واجمع XP 🏆</p>':'<p class="muted">فعّل «اظهر في الترتيب» عشان اسمك يبان هنا. من غيرها إنت بتتفرج بس 👀</p>');
+   box.innerHTML=head+rowsHtml(r.rows,true)})};
+ window.sahbiLbLoadCircles=function(){
+  var sel=document.getElementById("lbCircle"),box=document.getElementById("lbCircleRows");
+  if(!sel||!box)return Promise.resolve();
+  return rpc2("sahbi_circle_list",{}).then(function(r){
+   var circles=(r&&r.ok&&r.circles)||[];
+   if(!circles.length){sel.innerHTML="";box.innerHTML='<p class="muted">اعمل دايرة أو ادخل بكود دعوة الأول 🏫 وبعدين ترتيبكم هيظهر هنا.</p>';return}
+   var cur=sel.value;
+   sel.innerHTML=circles.map(function(c){return '<option value="'+esc2(c.circle_id)+'">'+esc2(c.name)+' ('+(c.members|0)+')</option>'}).join("");
+   if(cur)sel.value=cur; if(!sel.value&&circles[0])sel.value=circles[0].circle_id;
+   return window.sahbiLbLoadCircle()})};
+ window.sahbiLbLoadCircle=function(){
+  var sel=document.getElementById("lbCircle"),box=document.getElementById("lbCircleRows");
+  if(!sel||!box||!sel.value)return Promise.resolve();
+  return rpc2("sahbi_circle_leaderboard",{p_circle:sel.value}).then(function(r){
+   if(!r||!r.ok){box.innerHTML='<p class="muted">ترتيب الدايرة مش جاهز — حدّث السيرفر (SQL 16) وجرّب تاني 🛠️</p>';return}
+   box.innerHTML=rowsHtml(r.rows,false)})};
+ window.sahbiLbRefresh=function(){var mt=document.getElementById("lbMyTier");if(mt)mt.innerHTML=myTierHtml();return Promise.all([window.sahbiLbLoadCircles(),window.sahbiLbLoadLang()])};
+ function build(){
+  var board=document.getElementById("board");
+  if(!board||document.getElementById("lbCard"))return;
+  var card=document.createElement("div");card.className="card";card.id="lbCard";
+  var ch=chosen();
+  card.innerHTML='<div id="lbMyTier">'+myTierHtml()+'</div>'+
+   '<h3 style="margin-top:16px">🏆 ترتيب الدايرة / Circle leaderboard</h3>'+
+   '<p class="muted">أعضاء دايرتك بس — بالدعوة فقط، مفيش غرباء.</p>'+
+   '<select id="lbCircle" onchange="sahbiLbLoadCircle()"></select><div id="lbCircleRows"></div>'+
+   '<h3 style="margin-top:20px">🌍 ترتيب اللغة / Language leaderboard</h3>'+
+   '<label>اللغة / Language</label><select id="lbLang" onchange="sahbiLbLoadLang()">'+
+   LANGS.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===ch?" selected":"")+'>'+l[1]+'</option>'}).join("")+'</select>'+
+   '<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="lbOptIn" style="width:22px;height:22px" '+(optIn()?"checked":"")+' onchange="sahbiLbSetOptIn(this.checked)"> اظهر في الترتيب / Show me on the leaderboard</label>'+
+   '<p class="muted">اختياري تمامًا: بيظهر اسمك وXP والسلسلة والمستوى بس — من غير إيميل.</p>'+
+   '<div id="lbLangRows"></div>'+
+   '<button class="ghost" style="width:100%;margin-top:10px" onclick="sahbiLbRefresh()">🔄 تحديث الترتيب / Refresh</button>';
+  board.appendChild(card);
+  if(!ch){var s=document.getElementById("lbLang");if(s)s.value="en"}
+ }
+ function hook(){
+  build();
+  if(typeof show==="function"&&!show._lb){
+   var orig=show;
+   show=function(p){var r=orig.apply(this,arguments);
+    if(p==="board"){build();window.sahbiLbRefresh()}
+    return r};
+   show._lb=1}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();
+ setTimeout(hook,800);
+})();
+</script>
 </body></html>
