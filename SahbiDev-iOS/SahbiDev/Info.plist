@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>صاحبي ديف Sahbi Dev</string>
+	<key>CFBundleName</key>
+	<string>SahbiDev</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
+	<key>UILaunchStoryboardName</key>
+	<string></string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>صاحبي بيستخدم الكاميرا لإثبات إنك ذاكرت النهاردة بس، الصورة على جهازك. Sahbi uses the camera only for your studied-today proof, on your device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>اختر صورة إثبات المذاكرة. Choose a studied-today proof photo.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>صاحبي مش بيسجل صوت، ده بس لو المتصفح طلب إذن الكاميرا. Sahbi does not record audio.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.sahbi.app.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sahbi</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

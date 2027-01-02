@@ -1,0 +1,22 @@
+name: SahbiDev
+options:
+  bundleIdPrefix: com.sahbi
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  SahbiDev:
+    type: application
+    platform: iOS
+    sources:
+      - SahbiDev
+    info:
+      path: SahbiDev/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sahbi.dev
+        MARKETING_VERSION: "2.3"
+        CURRENT_PROJECT_VERSION: "23"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
