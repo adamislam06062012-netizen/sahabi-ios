@@ -8018,7 +8018,90 @@ function boot(){decorate();setInterval(function(){
  var p=document.getElementById("ultraHub");
  if(p&&p.classList.contains("show"))decorate()},800)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-window.sahbiV55={version:"6.0",decorate:decorate};
+window.sahbiV55={version:"6.1",decorate:decorate};
+})();
+</script>
+
+<script>
+/* ===== v6.1 promo tiers + Ultra code integrity (Adam 2027-01-02) =====
+   Promo free-days now grants the promo's OWN tier (Ultra promo = Ultra,
+   was hard-coded Basic server-side; SQL 15). Client applies
+   effective_tier/promo_tier as a floor, names the tier in the message,
+   and status cache can never overwrite a higher unexpired tier. */
+(function(){
+function rank(k){return (typeof sbRank==="function")?sbRank(k):0}
+function local(k){return (typeof sbTierLocal==="function")?sbTierLocal(k):k}
+function applyFloor(eff,exp){
+  if(!eff)return;
+  try{sbApplyServerTier(eff,exp,null,true)}catch(e){}
+  var a=(typeof curAcct==="function")?curAcct():null;
+  var until=exp?Date.parse(exp):0;
+  if(a&&S&&until>Date.now()&&rank(eff)>rank(curTier())){
+    var nt=local(eff);a.tier=nt;S.tier=nt;
+    a.plusUntil=Math.max(a.plusUntil||0,until);
+    S.plusUntil=Math.max(S.plusUntil||0,until);}
+  try{var c=sbCache()||{};
+    if(rank(eff)>=rank(c.effective_tier)){c.effective_tier=eff;c.tier=eff;
+      c.tier_expires_at=exp}
+    c.status="active";c.ts=Date.now();sbWrite(SB_CACHE,c)}catch(e){}
+  try{persist();saveDB()}catch(e){}}
+if(typeof redeemPromo==="function"){
+ redeemPromo=async function(){
+  if(!S||(typeof sbGateOk!=="undefined"&&!sbGateOk)||!sbSession())
+    return {ok:false,error:"online_only"};
+  var t=tNow();normalizeS();
+  var el=document.getElementById("promoInput");
+  var raw=sbNormalizeCode(el?el.value:"");
+  if(!raw){sbMsg("promoMsg",t.sbpromo);return {ok:false,error:"empty"}}
+  if(S.codeLockUntil>Date.now()){
+    sbMsg("promoMsg",lockMsg(t,S.codeLockUntil));
+    return {ok:false,error:"locked"}}
+  var d=await sbRpc("sahbi_redeem_promo",{p_code:raw});
+  if(d.ok===true&&d.kind==="free_days"){
+    var eff=d.effective_tier||d.tier||d.promo_tier;
+    applyFloor(eff,d.tier_expires_at);
+    if(el)el.value="";
+    var msg=(t.sbpromofree||"🎟️")+" "+tierName(curTier())+
+      (d.value?" · "+d.value+"d":"");
+    sbMsg("promoMsg",msg);
+    try{if(window.sahbiRefreshTierUI)sahbiRefreshTierUI()}catch(e){}
+    renderPlus();renderAI();toast(msg);return d}
+  if(d.ok===true&&d.kind==="percent"){
+    sbWrite(SB_DISC,{code:raw,percent:d.value,
+      tier:d.promo_tier||d.tier||null,ts:Date.now()});
+    if(el)el.value="";
+    var pm=t.sbpromopct+" (-"+d.value+"%)"+
+      ((d.promo_tier||d.tier)?" · "+tierName(local(d.promo_tier||d.tier)):"");
+    sbMsg("promoMsg",pm);renderPay();toast(pm);return d}
+  if(d.error==="promo_already_used_by_you"){
+    sbMsg("promoMsg",t.sbpromoused);return d}
+  if(d.error==="invalid_promo"){
+    S.codeFails=(S.codeFails||0)+1;
+    if(S.codeFails>=5){S.codeLockUntil=Date.now()+10*60000;S.codeFails=0;
+      sbMsg("promoMsg",lockMsg(t,S.codeLockUntil))}
+    else sbMsg("promoMsg",t.sbpromobad);
+    persist();return d}
+  if(d.error==="no_profile_or_deactivated"){
+    sbMsg("promoMsg",t.offmsg);return d}
+  sbMsg("promoMsg",d.error==="offline"?t.sbonlyoffline:
+    d.error==="server_not_ready"?t.sbonlynotready:t.sbcodeonline);
+  return {ok:false,error:d.error||"server_error"}};
+}
+/* status cache: a lower effective_tier from a stale/old server response
+   must not erase a higher unexpired tier already cached/redeemed */
+if(typeof sbCacheStatus==="function"&&!sbCacheStatus._v61){
+  var _cache=sbCacheStatus;
+  sbCacheStatus=function(d,email){
+    try{var c=sbCache()||{};
+      var cExp=c.tier_expires_at?Date.parse(c.tier_expires_at):0;
+      if(c.effective_tier&&cExp>Date.now()&&
+         rank(d.effective_tier)<rank(c.effective_tier)){
+        d=Object.assign({},d,{effective_tier:c.effective_tier,
+          tier:c.tier||c.effective_tier,tier_expires_at:c.tier_expires_at});}
+    }catch(e){}
+    return _cache(d,email)};
+  sbCacheStatus._v61=1;window.sbCacheStatus=sbCacheStatus;}
+window.sahbiV61={version:"6.1",applyFloor:applyFloor};
 })();
 </script>
 </body></html>
