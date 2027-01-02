@@ -14,8 +14,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sahbi.app
-        MARKETING_VERSION: "6.4"
-        CURRENT_PROJECT_VERSION: "33"
+        MARKETING_VERSION: "6.5"
+        CURRENT_PROJECT_VERSION: "34"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"

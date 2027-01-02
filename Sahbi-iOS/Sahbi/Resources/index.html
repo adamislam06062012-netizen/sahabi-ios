@@ -8302,4 +8302,741 @@ body.sahbiFocusLocked{overflow:hidden!important;height:100dvh!important}
  setTimeout(hook,800);
 })();
 </script>
+<script>
+/* ===== v6.5 Multi-month checkout (Adam 2027-01-02) =====
+   Pro / Pro Max / Ultra: buy 1 / 3 / 6 / 12 months at once.
+   Total = monthly price x months, days = months x 30.
+   Basic stays one term: 90 EGP / 183 days (no month picker).
+   Proof code SAHBI-PAY2 carries tier.months.days.total; server
+   (SQL 18) validates amount+months+days and Dev approval grants
+   exactly that duration. "I paid" still NEVER unlocks by itself. */
+(function(){"use strict";
+var MONTHS=[1,3,6,12];
+function lg(){try{return (typeof S!=="undefined"&&S&&S.lang)||"ar"}catch(e){return "ar"}}
+function monthsOf(tier){
+  if(tier==="basic")return 1;
+  var el=document.getElementById("payMonths");
+  var m=el?parseInt(el.value,10):1;
+  return MONTHS.indexOf(m)>=0?m:1}
+function daysOf(tier,months){return tier==="basic"?183:months*30}
+function totalEgp(tier,months,disc){
+  var base=tier==="basic"?TIERS.basic.price:TIERS[tier].price*months;
+  return Math.round(base*(100-(disc?disc.percent:0))/100)}
+function regional(tier,months,disc){
+  try{
+    if(typeof window.sahbiRegionPrice!=="function")return null;
+    var r=window.sahbiRegionPrice(tier);
+    if(!r||r.region==="EG"||r.currency==="EGP")return null;
+    var amt=tier==="basic"?r.amount:r.amount*months;
+    amt=Math.round(amt*(100-(disc?disc.percent:0))/100*100)/100;
+    return{region:r.region,currency:r.currency,amount:amt};
+  }catch(e){return null}}
+function fmt(n){return Number(n).toLocaleString("en-US")}
+function monthLabel(tier,m){
+  var L=lg();
+  if(tier==="basic")return L==="en"?"Full term — 183 days · 90 EGP":
+    L==="franco"?"Term kamel — 183 youm · 90 geneh":
+    "ترم كامل — ١٨٣ يوم · 90 جنيه";
+  var total=TIERS[tier].price*m,days=m*30;
+  var per=L==="en"?"month":L==="franco"?"shahr":"شهر";
+  var mos=L==="en"?"months":L==="franco"?"shohour":"شهور";
+  var day=L==="en"?"days":L==="franco"?"youm":"يوم";
+  var egp=L==="en"?"EGP":L==="franco"?"geneh":"جنيه";
+  return (m===1?"1 "+per:m+" "+mos)+" — "+days+" "+day+" · "+fmt(total)+" "+egp}
+function ensurePicker(){
+  var tierEl=document.getElementById("payTier");
+  if(!tierEl||document.getElementById("payMonths"))return;
+  var L=lg();
+  var label=document.createElement("label");
+  label.id="payMonthsLabel";
+  label.textContent=L==="en"?"How many months? 📅":
+    L==="franco"?"Kam shahr? 📅":"كام شهر؟ 📅";
+  var sel=document.createElement("select");
+  sel.id="payMonths";
+  sel.setAttribute("onchange","renderPay()");
+  tierEl.parentNode.insertBefore(label,tierEl.nextSibling);
+  tierEl.parentNode.insertBefore(sel,label.nextSibling);
+}
+function syncPicker(tier){
+  ensurePicker();
+  var sel=document.getElementById("payMonths"),
+      label=document.getElementById("payMonthsLabel");
+  if(!sel)return;
+  var cur=monthsOf(tier);
+  var opts=tier==="basic"?[1]:MONTHS;
+  var html=opts.map(function(m){
+    return '<option value="'+m+'"'+(m===cur?" selected":"")+">"+
+      monthLabel(tier,m)+"</option>"}).join("");
+  if(sel.innerHTML!==html)sel.innerHTML=html;
+  sel.value=String(cur);
+  sel.disabled=(tier==="basic");
+  if(label)label.style.opacity=(tier==="basic")?"0.55":"1";
+}
+window.sahbiCheckoutMonths=monthsOf;
+window.sahbiCheckoutDays=daysOf;
+window.sahbiCheckoutTotal=totalEgp;
+window.sahbiCheckoutRegional=regional;
+
+renderPay=function(){
+  var box=document.getElementById("payDetails");
+  if(!box||typeof S==="undefined"||!S)return;
+  var t=tNow(),tierEl=document.getElementById("payTier"),
+      methEl=document.getElementById("payMethod");
+  var tier=tierEl&&TIERS[tierEl.value]?tierEl.value:"basic";
+  var method=methEl&&PAY_METHODS[methEl.value]?methEl.value:"vcash";
+  syncPicker(tier);
+  var months=monthsOf(tier),days=daysOf(tier,months);
+  var det=sbPayDetail(method),disc=sbDiscount();
+  var amount=totalEgp(tier,months,disc);
+  var reg=regional(tier,months,disc);
+  var L=lg();
+  var bundle=tier==="basic"?monthLabel(tier,1):
+    (L==="en"?months+(months===1?" month":" months")+" · "+days+" days":
+     L==="franco"?months+" shahr · "+days+" youm":
+     months+" شهر · "+days+" يوم");
+  var html="<p><b>"+fmt(amount)+" EGP</b> · "+esc(tierName(tier))+
+    " · "+esc(bundle)+" · "+esc(PAY_METHODS[method])+"</p>";
+  if(tier!=="basic")
+    html+="<p class='muted'>"+fmt(TIERS[tier].price)+" EGP × "+months+
+      " = <b>"+fmt(TIERS[tier].price*months)+" EGP</b></p>";
+  if(reg)
+    html+="<p><b>"+fmt(reg.amount)+" "+esc(reg.currency)+"</b> · "+
+      esc(reg.region)+" 🌍</p>";
+  if(disc)html+="<p><b>"+esc(t.sbpromopctline)+disc.percent+"%</b></p>";
+  if(det.placeholder)
+    html+="<p>"+esc(t.payunavailable)+"</p>";
+  else
+    html+="<p>"+esc(t.payto)+"<b dir='ltr'>"+esc(det.raw)+"</b></p>";
+  html+="<ol style='line-height:1.9;margin:8px 0;padding-inline-start:22px'>"+
+    "<li>"+esc(t.paystep1)+"</li><li>"+esc(t.paystep2)+"</li><li>"+
+    esc(t.paystep3)+"</li></ol>"+
+    "<p class='muted' style='font-size:13px;line-height:1.6'>"+
+    esc(t.payhonest)+"</p>";
+  box.innerHTML=html;
+  var pb=document.getElementById("payPaidBtn");
+  if(pb)pb.disabled=det.placeholder;
+  var gb=document.getElementById("payGatewayBtn");
+  if(gb)gb.disabled=true;
+};
+
+payIPaid=async function(){
+  var a=curAcct();
+  if(!a||typeof S==="undefined"||!S||!sbGateOk)
+    return{ok:false,error:"online_only"};
+  var t=tNow(),tierEl=document.getElementById("payTier"),
+      methEl=document.getElementById("payMethod"),
+      out=document.getElementById("payProofOut");
+  var tier=tierEl&&TIERS[tierEl.value]?tierEl.value:"basic";
+  var method=methEl?methEl.value:"vcash";
+  if(method==="gateway"||!PAY_METHODS[method]){
+    sbMsg("payMsg",t.paygatewayblocked);toast(t.paygatewayblocked);
+    return{ok:false,error:"gateway_not_connected"}}
+  if(sbPayDetail(method).placeholder){
+    sbMsg("payMsg",t.payunavailable);toast(t.payunavailable);
+    return{ok:false,error:"method_unavailable"}}
+  syncPicker(tier);
+  var months=monthsOf(tier),days=daysOf(tier,months);
+  var disc=sbDiscount();
+  var amount=totalEgp(tier,months,disc);
+  var reg=regional(tier,months,disc);
+  var payload="SAHBI-PAY2."+tier+"."+months+"."+days+"."+amount+"."+
+    method+"."+a.id+"."+payNonce();
+  var code=payload+"."+hashStr(payload+"|sahbi-pay-v2").slice(0,8);
+  /* NEVER unlocks: no tier/plusUntil change here, ever. */
+  if(out)out.textContent=code;
+  if(out&&out.scrollIntoView)
+    out.scrollIntoView({behavior:"smooth",block:"center"});
+  if(!sbSession()){sbMsg("payMsg",t.sbpaymustonline);
+    return{ok:false,proof:code,error:"online_only"}}
+  var methMap={vcash:"vodafone_cash",instapay:"instapay",bank:"bank_transfer"};
+  var d;
+  if(reg){
+    d=await sbRpc("sahbi_submit_payment_proof_v2",{p_proof_code:code,
+      p_tier:sbTierServer(tier),p_region:reg.region,
+      p_amount_local:reg.amount,p_method:methMap[method],
+      p_promo_code:disc?disc.code:null,
+      p_months:months,p_duration_days:days});
+  }else{
+    d=await sbRpc("sahbi_submit_payment_proof",{p_proof_code:code,
+      p_tier:sbTierServer(tier),p_amount_egp:amount,
+      p_method:methMap[method],p_promo_code:disc?disc.code:null,
+      p_months:months,p_duration_days:days});
+  }
+  if(d.ok===true&&(d.status==="pending"||d.status==="already_submitted"||
+                   d.status==="pending_review")){
+    if(disc)sbWrite(SB_DISC,null);
+    sbMsg("payMsg",t.sbpaypending);renderPay();toast(t.sbpaypending);
+    return{ok:true,proof:code,status:d.status,tier:tier,
+           months:months,duration_days:days,amount_egp:amount}}
+  if(d.error==="wrong_amount"){
+    var exp=d.expected_egp!=null?d.expected_egp+" EGP":
+      (d.expected!=null?d.expected+" "+(d.currency||""):"");
+    sbMsg("payMsg",t.sbpaywrong+exp);
+    return{ok:false,proof:code,error:d.error}}
+  if(d.error==="invalid_promo"){sbWrite(SB_DISC,null);renderPay();
+    sbMsg("promoMsg",t.sbpromobad);sbMsg("payMsg",t.sbpaymustonline);
+    return{ok:false,proof:code,error:d.error}}
+  if(d.error==="bad_months"||d.error==="bad_duration"||
+     d.error==="server_not_ready"){
+    sbMsg("payMsg",lg()==="en"?
+      "Server needs SQL 18 for multi-month checkout — ask Adam to run it, then tap I paid again. Nothing unlocked yet.":
+      "السيرفر محتاج SQL 18 عشان الشراء بكذا شهر — قول لآدم يشغّله وبعدين دوس «دفعت» تاني. لسه مفيش تفعيل.");
+    return{ok:false,proof:code,error:d.error}}
+  sbMsg("payMsg",t.sbpaymustonline);
+  return{ok:false,proof:code,error:d.error||"server_error"}};
+
+/* Terms: multi-month bundles sentence */
+try{
+  if(window.sahbiTerms&&window.sahbiTerms[0]&&
+     window.sahbiTerms[0][1].indexOf("12 شهر")<0){
+    window.sahbiTerms[0][1]+=" برو/برو ماكس/ألترا ممكن تتشرى 1 أو 3 أو 6 أو 12 شهر مرة واحدة (المجموع = سعر الشهر × عدد الشهور، والمدة = الشهور × 30 يوم). الأساسي ترم واحد 183 يوم. Pro/Max/Ultra can be bought for 1, 3, 6 or 12 months at once (total = monthly price x months, duration = months x 30 days). Basic is one 183-day term.";
+    if(typeof window.sahbiRenderTerms==="function")window.sahbiRenderTerms();
+  }
+}catch(e){}
+function boot(){ensurePicker();try{renderPay()}catch(e){}}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",boot);else boot();
+setTimeout(boot,800);
+})();
+</script>
+<script>
+/* ===== v6.5 Circle voice + text audit fix =====
+   Before: callee never polled (incoming calls missed), signaling was
+   broadcast, text only loaded on open/send, circle lost on reload,
+   presence dots were fake. Now: prominent voice card, targeted
+   1-to-1 WebRTC signaling via Supabase RPC polling (SQL 19),
+   incoming accept/decline, mute, ICE queue, call timeout, text
+   auto-refresh every 2.5s, heartbeat presence, circle restore.
+   Honest limit: STUN only, no TURN server connected — some strict
+   networks will not connect; text chat always works. */
+(function(){"use strict";
+var circle=null,members=[],me=null,lastMsg=0,lastSig=0;
+var pc=null,localStream=null,callId=null,peerId=null,peerName="";
+var state="idle",muted=false,incoming=null,iceQueue=[],callTimer=null;
+var pollT=null,msgT=null,heartT=null,seenMsg={};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function kids(){try{return window.sahbiCircleMode&&sahbiCircleMode()==="kids"}catch(e){return false}}
+async function rpc(name,params){
+  if(window.__sahbiCircleMock)return window.__sahbiCircleMock(name,params);
+  if(typeof sbRpc==="function")return sbRpc(name,params);
+  return{ok:false,error:"server_not_ready"}}
+function myUid(){
+  try{var s=typeof sbSession==="function"?sbSession():null;
+    return (s&&s.user_id)||me||null}catch(e){return me}}
+function status(t){var e=document.getElementById("callStatus65");
+  if(e)e.textContent=t;
+  var old=document.getElementById("callStatus");
+  if(old)old.textContent=t}
+function fmtTime(iso){try{var d=new Date(iso);
+  return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
+
+function build(){
+  var sec=document.getElementById("circle");
+  if(!sec||document.getElementById("voiceCard65"))return;
+  var style=document.createElement("style");
+  style.textContent=
+   "#voiceCard65{background:linear-gradient(135deg,#14532d,#166534 55%,#15803d);color:#fff;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 16px 36px #14532d44}"+
+   "#voiceCard65 h3{margin:0 0 6px;font-size:24px}#callStatus65{line-height:1.7;opacity:.95;font-weight:700}"+
+   ".callBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}"+
+   ".callBtns button{min-height:54px;font-size:16px}"+
+   "#incoming65{display:none;background:#fef3c7;color:#92400e;border-radius:16px;padding:16px;margin-top:12px;font-weight:900}"+
+   "#incoming65.on{display:block;animation:sahbiBounce 1s ease-in-out infinite}"+
+   ".chatMsg65{max-width:86%;border-radius:16px;padding:10px 14px;margin:8px 0;line-height:1.6;clear:both}"+
+   ".chatMsg65.me{background:#dcfce7;margin-inline-start:auto;border:1px solid #86efac}"+
+   ".chatMsg65.them{background:var(--card);border:1px solid var(--line);margin-inline-end:auto}"+
+   ".chatMeta{font-size:12px;opacity:.65;font-weight:700}"+
+   "#circleMsgs{max-height:46vh;overflow:auto;padding:4px}"+
+   ".memberCall{margin-inline-start:8px}";
+  document.head.appendChild(style);
+  var card=document.createElement("div");
+  card.id="voiceCard65";
+  card.innerHTML='<h3>📞 مكالمة صوتية / Voice call</h3>'+
+   '<p id="callStatus65">ادخل دايرة، اختار صاحبك من الأعضاء ودوس 📞 — أو استنى مكالمة جاية، هتظهر هنا على طول.</p>'+
+   '<div id="incoming65"><span id="incomingTxt65"></span>'+
+   '<div class="callBtns" style="grid-template-columns:1fr 1fr">'+
+   '<button class="cta" onclick="sahbiCallAccept()">✅ رد / Accept</button>'+
+   '<button class="ghost" onclick="sahbiCallDecline()">❌ رفض / Decline</button></div></div>'+
+   '<div class="callBtns">'+
+   '<button class="cta" id="callStart65" onclick="sahbiCallStart()">📞 اتصل</button>'+
+   '<button class="ghost" id="callMute65" onclick="sahbiCallMute()">🔇 كتم</button>'+
+   '<button class="ghost" id="callEnd65" onclick="sahbiCallEnd()">📴 إنهاء</button></div>'+
+   '<p style="font-size:13px;opacity:.85;line-height:1.7">صوت بس، بينك وبين صاحبك مباشرة (WebRTC). بعض الشبكات الصعبة ممكن ما توصّلش من غير TURN — الشات الكتابي شغال دايمًا 💬</p>';
+  var grid=sec.querySelector(".circleGrid");
+  if(grid&&grid.parentNode)grid.parentNode.insertBefore(card,grid);
+  else sec.appendChild(card);
+  /* chat: enter to send + live label */
+  var inp=document.getElementById("circleInput");
+  if(inp&&!inp._v65){inp._v65=1;
+    inp.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){e.preventDefault();window.sahbiCircleSend()}})}
+  var heads=sec.querySelectorAll(".circlePanel h3");
+  heads.forEach(function(h){
+    if(h.textContent.trim()==="النقاش")
+      h.textContent="💬 الشات / Text chat — بيتحدث لوحده"});
+  /* prominent home/board cards */
+  ["circleCardHome","circleCardAdult","circleCardBoard"].forEach(function(id){
+    var d=document.getElementById(id);if(!d)return;
+    d.innerHTML='<h3>🏫 دايرة الأصدقاء — شات + مكالمة صوتية 📞💬</h3>'+
+     '<p class="muted">اتكلم واتصل بأصحابك جوه دايرتك الخاصة — بكود دعوة بس، مفيش غرباء.</p>'+
+     '<button class="cta" style="width:100%" onclick="show(\'circle\')">📞 افتح الدايرة واتصل</button>'});
+}
+function renderInfo(){
+  var info=document.getElementById("circleInfo");
+  if(info)info.innerHTML=circle?
+    (esc(circle.name)+'<br><span class="inviteChip">'+
+     esc(circle.invite_code)+'</span><br><span class="muted">شارك الكود مع أصحابك فقط</span>'):
+    "أنشئ دايرة أو انضم بكود دعوة.";
+  if(typeof window.sahbiCircleRender==="function"){
+    try{window.sahbiCircleRender()}catch(e){}}
+  if(info&&circle)info.innerHTML=esc(circle.name)+
+    '<br><span class="inviteChip">'+esc(circle.invite_code)+
+    '</span><br><span class="muted">شارك الكود مع أصحابك فقط</span>';
+}
+function saveCircle(){
+  try{if(circle)localStorage.setItem("sahbi_circle65",JSON.stringify(circle));
+      else localStorage.removeItem("sahbi_circle65")}catch(e){}}
+function setCircle(r){
+  circle=r;lastMsg=0;lastSig=0;seenMsg={};
+  var box=document.getElementById("circleMsgs");if(box)box.innerHTML="";
+  saveCircle();renderInfo();loadMembers();loadMsgs(true);startLoops();
+  status("✅ إنت في «"+(circle.name||"الدايرة")+"» — اختار صاحبك ودوس 📞 أو اكتب في الشات 💬");
+}
+async function restore(){
+  if(circle)return;
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem("sahbi_circle65")||"null")}catch(e){}
+  var r=await rpc("sahbi_circle_list",{});
+  if(r&&r.ok&&r.circles&&r.circles.length){
+    var pick=(saved&&r.circles.find(function(c){
+      return c.circle_id===saved.circle_id}))||r.circles[0];
+    setCircle(pick);return;
+  }
+  if(saved&&r&&r.ok){circle=null;saveCircle()}
+}
+window.sahbiCircleCreate=async function(){
+  var name=(document.getElementById("circleName")||{}).value||"دايرة أصحابي";
+  var mode=window.sahbiCircleMode?sahbiCircleMode():"student";
+  var r=await rpc("sahbi_circle_create",{p_name:name,p_mode:mode});
+  if(r&&r.ok){setCircle(r);toast("اتعملت الدايرة 🏫 كودك: "+r.invite_code)}
+  else toast("معلش 😅 الدايرة محتاجة حساب أونلاين وSQL 09+19 على السيرفر")};
+window.sahbiCircleJoin=async function(){
+  var code=((document.getElementById("circleCode")||{}).value||"")
+    .trim().toUpperCase();
+  if(!code){toast("اكتب كود الدعوة 🔑");return}
+  var mode=window.sahbiCircleMode?sahbiCircleMode():"student";
+  var r=await rpc("sahbi_circle_join",{p_code:code,p_mode:mode});
+  if(r&&r.ok){setCircle(r);toast("دخلت الدايرة 🏫")}
+  else toast("الكود مش صح أو السيرفر لسه مش جاهز 😅")};
+
+async function loadMembers(){
+  if(!circle)return;
+  var r=await rpc("sahbi_circle_members",{p_circle:circle.circle_id});
+  var el=document.getElementById("circleMembers");
+  if(!r||!r.ok||!el)return;
+  members=r.members||[];if(r.me)me=r.me;
+  var uid=myUid();
+  el.innerHTML="<h3>الأعضاء ("+members.length+")</h3>"+
+   members.map(function(m){
+    var nm=m.display_name||"عضو",isMe=uid&&m.user_id===uid;
+    var on=m.online||isMe;
+    return '<div class="memberRow"><span class="avatarDot">'+
+     esc(nm.trim().charAt(0).toUpperCase()||"S")+'</span><b>'+esc(nm)+
+     (isMe?" (إنت)":"")+'</b>'+
+     '<span class="muted" style="font-size:12px">'+(on?"🟢 أونلاين":"⚪ أوفلاين")+'</span>'+
+     (isMe?"":'<button class="ghost memberCall" onclick="sahbiCallStart(\''+
+       esc(m.user_id)+'\')">📞</button>')+
+     '<span class="onlineDot" style="background:'+(on?"#22c55e":"#94a3b8")+
+     '"></span></div>'}).join("");
+}
+window.sahbiCircleLoadMembers=loadMembers;
+
+function renderMsg(m){
+  if(seenMsg[m.id])return;seenMsg[m.id]=1;
+  lastMsg=Math.max(lastMsg,m.id);
+  var box=document.getElementById("circleMsgs");if(!box)return;
+  var uid=myUid(),isMe=uid&&m.sender_id===uid;
+  var body=window.sahbiCircleFilter?sahbiCircleFilter(m.body):m.body;
+  var d=document.createElement("div");
+  d.className="chatMsg65 "+(isMe?"me":"them");
+  d.innerHTML="<b>"+esc(isMe?"إنت":(m.display_name||"صاحبنا"))+":</b> "+
+    esc(body)+' <span class="chatMeta">'+esc(fmtTime(m.created_at))+"</span>";
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+async function loadMsgs(first){
+  if(!circle)return;
+  var r=await rpc("sahbi_circle_messages",
+    {p_circle:circle.circle_id,p_after:first?0:lastMsg,p_limit:100});
+  if(r&&r.ok&&r.messages)r.messages.forEach(renderMsg);
+}
+window.sahbiCircleLoadMsgs=function(){return loadMsgs(false)};
+window.sahbiCircleSend=async function(){
+  var inp=document.getElementById("circleInput");
+  if(!inp||!inp.value.trim())return;
+  if(!circle){toast("اعمل دايرة أو ادخل بكود الأول 🏫");return}
+  var body=window.sahbiCircleFilter?
+    sahbiCircleFilter(inp.value.trim()):inp.value.trim();
+  var r=await rpc("sahbi_circle_send",{p_circle:circle.circle_id,p_body:body});
+  if(r&&r.ok){inp.value="";
+    if(r.id)renderMsg({id:r.id,sender_id:r.sender_id||myUid(),
+      display_name:r.display_name,body:r.body,created_at:r.created_at});
+    loadMsgs(false)}
+  else toast("الرسالة متبعتتش 😅 اتأكد إنك داخل أونلاين وSQL 09+19 اتعمل")};
+
+/* ---------- voice ---------- */
+function iceServers(){
+  var list=[{urls:"stun:stun.l.google.com:19302"},
+            {urls:"stun:stun1.l.google.com:19302"}];
+  try{var t=JSON.parse(localStorage.getItem("sahbi_turn")||"null");
+    if(t&&t.urls)list.push(t)}catch(e){}
+  return list}
+async function signal(kind,payload,target){
+  if(!circle)return{ok:false};
+  return rpc("sahbi_call_signal",{p_circle:circle.circle_id,p_kind:kind,
+    p_payload:payload||{},p_target:target||peerId||null,p_call:callId})}
+async function ensurePc(){
+  if(pc)return pc;
+  pc=new RTCPeerConnection({iceServers:iceServers()});
+  pc.onicecandidate=function(e){
+    if(e.candidate)signal("ice",
+      e.candidate.toJSON?e.candidate.toJSON():e.candidate)};
+  pc.ontrack=function(e){
+    var a=document.getElementById("callAudio");
+    if(a){a.srcObject=e.streams[0];a.play&&a.play().catch(function(){})}
+    state="live";clearTimeout(callTimer);
+    status("📞 المكالمة شغالة مع "+(peerName||"صاحبك")+"!")};
+  pc.onconnectionstatechange=function(){
+    if(!pc)return;
+    if(pc.connectionState==="connected"){state="live";
+      status("📞 المكالمة شغالة مع "+(peerName||"صاحبك")+"!")}
+    else if(pc.connectionState==="failed")
+      status("😅 المكالمة ما وصّلتش — الشبكة دي محتاجة TURN (لسه مش متوصّل). الشات الكتابي شغال 💬");
+    else if(pc.connectionState==="disconnected")
+      status("📴 الاتصال اتقطع…")};
+  return pc}
+async function getMic(){
+  if(localStream)return localStream;
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  return localStream}
+async function addTracks(p){
+  var s=await getMic();
+  var have=p.getSenders().map(function(x){return x.track});
+  s.getTracks().forEach(function(t){
+    if(have.indexOf(t)<0)p.addTrack(t,s)})}
+function cleanup(keepStatus){
+  clearTimeout(callTimer);
+  if(pc){try{pc.close()}catch(e){}pc=null}
+  if(localStream){localStream.getTracks().forEach(function(t){t.stop()});
+    localStream=null}
+  state="idle";callId=null;peerId=null;peerName="";muted=false;
+  incoming=null;iceQueue=[];
+  var inc=document.getElementById("incoming65");
+  if(inc)inc.classList.remove("on");
+  var mb=document.getElementById("callMute65");
+  if(mb)mb.textContent="🔇 كتم";
+  if(!keepStatus)status("📴 المكالمة خلصت. دوس 📞 عشان تتصل تاني.");
+}
+window.sahbiCallStart=async function(targetId){
+  if(!circle){toast("ادخل دايرة الأول 🏫");return}
+  if(state!=="idle"){toast("إنت في مكالمة أصلًا 📞");return}
+  var uid=myUid();
+  var others=members.filter(function(m){return m.user_id!==uid});
+  var target=targetId?
+    members.find(function(m){return m.user_id===targetId}):
+    (others.length===1?others[0]:others.find(function(m){return m.online})||others[0]);
+  if(!target){status("😅 مفيش حد تاني في الدايرة — ادعي صاحبك بالكود الأول 🔑");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
+     !window.RTCPeerConnection){
+    status("🎤 المكالمة مش متاحة على الجهاز/المتصفح ده — الشات الكتابي شغال 💬");return}
+  try{
+    peerId=target.user_id;peerName=target.display_name||"صاحبك";
+    callId="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    state="calling";
+    var p=await ensurePc();await addTracks(p);
+    var offer=await p.createOffer();
+    await p.setLocalDescription(offer);
+    var r=await signal("offer",offer,peerId);
+    if(r&&r.ok===false)throw new Error(r.error||"signal_failed");
+    status("📞 بنتصل بـ "+peerName+"… استناه يرد (لازم يكون فاتح الدايرة)");
+    clearTimeout(callTimer);
+    callTimer=setTimeout(function(){
+      if(state==="calling"){signal("bye",{},peerId);
+        cleanup(true);status("⏰ "+peerName+" ما ردّش — جرّب تاني أو ابعتله في الشات 💬")}},
+      45000);
+  }catch(e){
+    cleanup(true);
+    status(e&&e.name==="NotAllowedError"?
+      "🎤 محتاج إذن الميكروفون عشان المكالمة. فعّله من إعدادات الجهاز/المتصفح.":
+      "😅 المكالمة ما بدأتش — اتأكد من النت وSQL 19، أو استخدم الشات 💬")}};
+window.sahbiCallAccept=async function(){
+  if(!incoming)return;
+  var inc=incoming;incoming=null;
+  var box=document.getElementById("incoming65");
+  if(box)box.classList.remove("on");
+  try{
+    peerId=inc.sender_id;peerName=inc.display_name||"صاحبك";
+    callId=inc.call_id||callId;state="live";
+    var p=await ensurePc();await addTracks(p);
+    await p.setRemoteDescription(inc.payload);
+    for(var i=0;i<iceQueue.length;i++){
+      try{await p.addIceCandidate(iceQueue[i])}catch(e){}}
+    iceQueue=[];
+    var ans=await p.createAnswer();
+    await p.setLocalDescription(ans);
+    await signal("answer",ans,peerId);
+    status("📞 المكالمة شغالة مع "+peerName+"!");
+  }catch(e){cleanup(true);
+    status("🎤 ما قدرناش نرد — اتأكد من إذن الميكروفون والنت.")}};
+window.sahbiCallDecline=function(){
+  if(incoming){callId=incoming.call_id;
+    signal("decline",{},incoming.sender_id)}
+  incoming=null;
+  var box=document.getElementById("incoming65");
+  if(box)box.classList.remove("on");
+  status("❌ رفضت المكالمة.")};
+window.sahbiCallMute=function(){
+  if(!localStream){toast("ابدأ مكالمة الأول 📞");return}
+  muted=!muted;
+  localStream.getAudioTracks().forEach(function(t){t.enabled=!muted});
+  var mb=document.getElementById("callMute65");
+  if(mb)mb.textContent=muted?"🔊 شغّل الصوت":"🔇 كتم";
+  status(muted?"🔇 صوتك مكتوم — صاحبك مش سامعك":"📞 صوتك شغال")};
+window.sahbiCallEnd=function(remote){
+  if(!remote&&peerId)signal("bye",{},peerId);
+  cleanup(false)};
+
+async function pollSignals(){
+  if(!circle)return;
+  var r=await rpc("sahbi_call_poll",{p_circle:circle.circle_id,p_after:lastSig});
+  if(!r||!r.ok||!r.signals)return;
+  for(var i=0;i<r.signals.length;i++){
+    var s=r.signals[i];lastSig=Math.max(lastSig,s.id);
+    try{
+      if(s.kind==="offer"){
+        if(state==="calling"&&peerId===s.sender_id){
+          /* glare: both called — lower uid stays caller */
+          if(String(myUid())<String(s.sender_id))continue;
+          cleanup(true)}
+        if(state!=="idle")continue;
+        incoming=s;callId=s.call_id;
+        var box=document.getElementById("incoming65"),
+            txt=document.getElementById("incomingTxt65");
+        if(txt)txt.textContent="📞 مكالمة جاية من "+
+          (s.display_name||"صاحبك")+"!";
+        if(box)box.classList.add("on");
+        status("📞 مكالمة جاية من "+(s.display_name||"صاحبك")+" — رد أو ارفض 👆");
+        try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+      }
+      else if(s.kind==="answer"&&pc&&state==="calling"){
+        await pc.setRemoteDescription(s.payload);
+        for(var j=0;j<iceQueue.length;j++){
+          try{await pc.addIceCandidate(iceQueue[j])}catch(e){}}
+        iceQueue=[];state="live";clearTimeout(callTimer);
+        status("📞 المكالمة شغالة مع "+peerName+"!")}
+      else if(s.kind==="ice"){
+        if(pc&&pc.remoteDescription){
+          try{await pc.addIceCandidate(s.payload)}catch(e){}}
+        else iceQueue.push(s.payload)}
+      else if(s.kind==="decline"){
+        cleanup(true);status("❌ "+(s.display_name||peerName||"صاحبك")+" رفض المكالمة.")}
+      else if(s.kind==="bye"){
+        if(incoming&&s.sender_id===incoming.sender_id){
+          incoming=null;
+          var b2=document.getElementById("incoming65");
+          if(b2)b2.classList.remove("on");
+          status("📴 المكالمة اللي جاية اتلغت.")}
+        else if(state!=="idle"){cleanup(true);
+          status("📴 صاحبك قفل المكالمة.")}}
+    }catch(e){}}
+}
+function startLoops(){
+  if(pollT)clearInterval(pollT);
+  if(msgT)clearInterval(msgT);
+  if(heartT)clearInterval(heartT);
+  pollSignals();
+  pollT=setInterval(pollSignals,2000);
+  msgT=setInterval(function(){loadMsgs(false)},2500);
+  var beat=function(){if(circle)
+    rpc("sahbi_circle_heartbeat",{p_circle:circle.circle_id})
+      .then(function(){loadMembers()})};
+  beat();heartT=setInterval(beat,20000);
+}
+window.sahbiCallPoll=function(){startLoops()};
+window.sahbiCircle65State=function(){
+  return{circle:circle,members:members,state:state,
+         lastMsg:lastMsg,lastSig:lastSig,incoming:!!incoming}};
+
+var _show=window.show;
+if(typeof _show==="function"&&!_show._v65c){
+  window.show=function(p){var r=_show.apply(this,arguments);
+    if(p==="circle"){build();restore().then(function(){
+      loadMembers();loadMsgs(false);pollSignals()})}
+    return r};
+  window.show._v65c=1}
+function boot(){build();restore()}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",boot);else boot();
+setTimeout(boot,900);
+})();
+</script>
+<script>
+/* ===== v6.5 Bluetooth text chat — Ultra only, NO internet =====
+   Nearby text chat over Bluetooth LE, nothing goes to a server.
+   Android: native SahbiBluetooth bridge (host or connect).
+   Windows: Web Bluetooth central if the WebView/browser exposes it
+   (connects to an Android host). iOS WKWebView has no Web Bluetooth
+   and no CoreBluetooth bridge yet — honest fallback, coming later.
+   Messages chunked (60 chars) with reassembly; kids filter applies. */
+(function(){"use strict";
+var SVC="6f3a0001-5341-4842-4921-000000000001",
+    RX="6f3a0002-5341-4842-4921-000000000001",
+    TX="6f3a0003-5341-4842-4921-000000000001";
+var connected=false,peer="",parts={},webChar=null,webDevice=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function isUltra(){try{return window.sahbiIsUltra&&sahbiIsUltra()}catch(e){return false}}
+function native(){return window.SahbiBluetooth||null}
+function platform(){
+  if(native())return "android";
+  if(navigator.bluetooth)return "web";
+  return "none"}
+function status(t){var e=document.getElementById("btStatus65");
+  if(e)e.textContent=t}
+function myName(){try{var a=typeof curAcct==="function"?curAcct():null;
+  return (a&&(a.name||a.username))||"Sahbi"}catch(e){return "Sahbi"}}
+function addMsg(name,body,me){
+  var box=document.getElementById("btMsgs65");if(!box)return;
+  var d=document.createElement("div");
+  d.className="chatMsg65 "+(me?"me":"them");
+  d.innerHTML="<b>"+esc(me?"إنت":name)+":</b> "+esc(body);
+  box.appendChild(d);box.scrollTop=box.scrollHeight}
+function receive(raw){
+  var env;try{env=JSON.parse(raw)}catch(e){addMsg(peer||"Bluetooth",raw,false);return}
+  if(!env||!env.id){addMsg(peer||"Bluetooth",raw,false);return}
+  var key=env.id;
+  if(!parts[key])parts[key]={total:env.total,got:{},from:env.from};
+  parts[key].got[env.part]=env.chunk;
+  if(Object.keys(parts[key].got).length>=parts[key].total){
+    var body="";
+    for(var i=0;i<parts[key].total;i++)body+=parts[key].got[i]||"";
+    var from=parts[key].from;delete parts[key];
+    if(window.sahbiCircleFilter)body=sahbiCircleFilter(body);
+    addMsg(from||peer||"Bluetooth",body,false)}}
+window.__sahbiBtEvent=function(type,data){
+  if(type==="hosting")status("📡 مستني صاحبك يتصل… خليه يدوس «اتصل» وهو قريب منك (نفس المكان).");
+  else if(type==="scanning")status("🔎 بندوّر على صاحبي قريب بالبلوتوث…");
+  else if(type==="found")status("🔎 لقينا "+data+" — بنتصل…");
+  else if(type==="connected"){connected=true;peer=data||"Sahbi";
+    status("✅ متصل بـ "+peer+" بالبلوتوث — اكتب وابعت، من غير نت خالص 📴")}
+  else if(type==="disconnected"){connected=false;
+    status("📴 الاتصال اتقطع — قرّبوا من بعض وحاولوا تاني.")}
+  else if(type==="message")receive(data);
+  else if(type==="stopped"){connected=false;status("⏹️ وقفنا البلوتوث.")}
+  else if(type==="error"){
+    var map={no_bluetooth:"📵 الجهاز ده مفيهوش بلوتوث.",
+      bluetooth_off:"📵 شغّل البلوتوث الأول وبعدين حاول تاني.",
+      permission_requested:"🔐 وافق على إذن البلوتوث وبعدين دوس تاني.",
+      no_advertiser:"📵 الجهاز ده ما يقدرش يستضيف — خلي صاحبك يستضيف وإنت اتصل.",
+      no_scanner:"📵 البحث بالبلوتوث مش متاح هنا.",
+      no_sahbi_service:"😅 الجهاز ده مش مشغّل صاحبي بلوتوث.",
+      send_failed:"😅 الرسالة ما اتبعتتش — اتأكد إنكم متصلين وقريبين."};
+    status(map[data]||("😅 مشكلة بلوتوث: "+data))}};
+function chunks(body){
+  var id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  var out=[],size=60,total=Math.max(1,Math.ceil(body.length/size));
+  for(var i=0;i<total;i++)out.push(JSON.stringify(
+    {id:id,part:i,total:total,from:myName(),
+     chunk:body.slice(i*size,(i+1)*size)}));
+  return out}
+async function sendRaw(text){
+  if(native())return !!native().send(text);
+  if(webChar){
+    await webChar.writeValue(new TextEncoder().encode(text));
+    return true}
+  return false}
+window.sahbiBtHost=function(){
+  if(!isUltra()){status("👑 شات البلوتوث للألترا بس — رقّي لألترا عشان تفتحه.");return}
+  if(native()){status("📡 بنجهّز الاستضافة…");native().host(myName())}
+  else if(platform()==="web")
+    status("💻 على ويندوز الاتصال بس — خلي موبايل أندرويد يستضيف وإنت دوس «اتصل».");
+  else status("🍎 الآيفون لسه ما عندوش بلوتوث صاحبي (CoreBluetooth جاي بعدين) — استخدم أندرويد أو ويندوز قريب منك.")};
+window.sahbiBtConnect=async function(){
+  if(!isUltra()){status("👑 شات البلوتوث للألترا بس — رقّي لألترا عشان تفتحه.");return}
+  if(native()){status("🔎 بندوّر…");native().connect();return}
+  if(platform()!=="web"){
+    status("🍎 الآيفون لسه ما عندوش بلوتوث صاحبي (CoreBluetooth جاي بعدين) — استخدم أندرويد أو ويندوز قريب منك.");return}
+  try{
+    status("🔎 اختار جهاز صاحبي من القايمة…");
+    webDevice=await navigator.bluetooth.requestDevice(
+      {filters:[{services:[SVC]}]});
+    var server=await webDevice.gatt.connect();
+    var svc=await server.getPrimaryService(SVC);
+    webChar=await svc.getCharacteristic(RX);
+    var tx=await svc.getCharacteristic(TX);
+    await tx.startNotifications();
+    tx.addEventListener("characteristicvaluechanged",function(e){
+      receive(new TextDecoder().decode(e.target.value))});
+    webDevice.addEventListener("gattserverdisconnected",function(){
+      connected=false;status("📴 الاتصال اتقطع.")});
+    connected=true;peer=webDevice.name||"Sahbi";
+    status("✅ متصل بـ "+peer+" بالبلوتوث — اكتب وابعت، من غير نت خالص 📴");
+  }catch(e){
+    status("😅 ما اتصلناش — اتأكد إن صاحبك مستضيف وقريب، ووافق على البلوتوث.")}};
+window.sahbiBtStop=function(){
+  if(native())native().stop();
+  if(webDevice&&webDevice.gatt&&webDevice.gatt.connected)
+    webDevice.gatt.disconnect();
+  webChar=null;connected=false;status("⏹️ وقفنا البلوتوث.")};
+window.sahbiBtSend=async function(){
+  if(!isUltra()){status("👑 شات البلوتوث للألترا بس.");return}
+  var inp=document.getElementById("btInput65");
+  if(!inp||!inp.value.trim())return;
+  if(!connected&&!native()&&!webChar){
+    status("📴 مش متصل بحد — استضيف أو اتصل الأول (لازم تكونوا قريبين).");return}
+  var body=inp.value.trim().slice(0,1000);
+  if(window.sahbiCircleFilter)body=sahbiCircleFilter(body);
+  var list=chunks(body),ok=true;
+  for(var i=0;i<list.length;i++){
+    var sent=false;
+    try{sent=await sendRaw(list[i])}catch(e){sent=false}
+    if(!sent){ok=false;break}
+    await new Promise(function(r){setTimeout(r,60)})}
+  if(ok){inp.value="";addMsg(myName(),body,true)}
+  else status("😅 الرسالة ما اتبعتتش — اتأكد إنكم متصلين وقريبين من بعض.")};
+function build(){
+  var sec=document.getElementById("circle");
+  if(!sec||document.getElementById("btCard65"))return;
+  var card=document.createElement("div");
+  card.id="btCard65";card.className="card";
+  var plat=platform();
+  var note=plat==="android"?
+    "📱 أندرويد: واحد يستضيف والتاني يتصل — لازم تكونوا قريبين (نفس الأوضة تقريبًا).":
+    plat==="web"?
+    "💻 ويندوز: دوس «اتصل» واختار موبايل صاحبك المستضيف من القايمة.":
+    "🍎 الآيفون: بلوتوث صاحبي لسه ما وصلش (CoreBluetooth جاي بعدين) — جرّب أندرويد/ويندوز.";
+  card.innerHTML='<h3>📶 شات بلوتوث / Bluetooth chat 👑 Ultra</h3>'+
+   '<p class="muted" style="line-height:1.7">شات كتابي قريب بالبلوتوث بس — <b>من غير نت خالص</b>، مفيش حاجة بتروح سيرفر. للألترا بس 👑<br>'+note+'</p>'+
+   '<p id="btStatus65" style="font-weight:900;line-height:1.7">'+
+   (isUltra()?"جاهز — استضيف أو اتصل بصاحب قريب منك 📶":
+              "👑 للألترا بس — رقّي لألترا عشان تفتح شات البلوتوث.")+'</p>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">'+
+   '<button class="cta" onclick="sahbiBtHost()">📡 استضيف</button>'+
+   '<button class="ghost" onclick="sahbiBtConnect()">🔎 اتصل</button>'+
+   '<button class="ghost" onclick="sahbiBtStop()">⏹️ وقّف</button></div>'+
+   '<div id="btMsgs65" style="max-height:36vh;overflow:auto;margin-top:12px"></div>'+
+   '<input id="btInput65" placeholder="اكتب رسالة بلوتوث…" maxlength="1000" style="margin-top:10px">'+
+   '<button class="cta" style="width:100%;margin-top:8px" onclick="sahbiBtSend()">ابعت بالبلوتوث 📶</button>';
+  sec.appendChild(card);
+  var inp=document.getElementById("btInput65");
+  if(inp)inp.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();window.sahbiBtSend()}});
+}
+window.sahbiBtBuild=build;
+function boot(){build()}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",boot);else boot();
+setTimeout(boot,1000);setTimeout(boot,2500);
+})();
+</script>
 </body></html>
+
