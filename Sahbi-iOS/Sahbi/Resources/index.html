@@ -6944,7 +6944,7 @@ function render(){var el=document.getElementById("chessBody");if(!el)return;
   '<button class="cta" onclick="buyTier(\'pro\');show(\'settings\')">اشترك برو</button>'+
   '<h3>أو ادخل ضيف ديو مجانًا</h3><p class="muted">واحد بس من الاتنين محتاج Pro+ (المضيف)، والتاني يدخل ضيف Basic/مجاني.</p>'+
   '<input id="duoGuestCode" placeholder="كود الديو من صاحبك"><button class="ghost" style="width:100%" onclick="sahbiDuoGuestJoin()">ادخل ضيف ديو</button></div>';return}
- var c=st(),big=kids()?'style="font-size:20px;padding:18px"':"",ultra=isUltra();
+ var c=st(),big=kids()?'style="font-size:20px;padding:18px"':"",ultra=isUltra();var th=curTheme();
  var tabs=[["play","Play العب"],["puzzles","Puzzles ألغاز"],["coaches","Coaches المدربين"],["duo","Duo ديو"]];
  var h='<div class="chessShell" style="--sqL:'+th.l+';--sqD:'+th.d+'">'+
   '<div class="chessTabs">'+tabs.map(function(t){
@@ -7886,6 +7886,139 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function boot(){hero();var n=0,t=setInterval(function(){hero();if(++n>10)clearInterval(t)},600)}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
  window.sahbiV54={version:"5.4"};
+})();
+</script>
+<script>
+/* ===== v6.0 Ultra hub premium + every button works (Adam 2027-01-02) =====
+   Audit: hub was one plain stack; chess/focus/IQ/coins were text-only
+   (no buttons); focus form re-rendered every 1s wiping PIN typing;
+   themes only changed two CSS vars (invisible); chess render crashed
+   (th undefined, fixed in chess script). Fix: premium hero + 8-tile
+   grid wired to real sections/pages, focus card moved into Ultra with
+   input preservation, visible theme skins. Original handlers kept. */
+(function(){"use strict";
+var css=document.createElement("style");css.id="v55Css";
+css.textContent=
+"#ultraHub h2{font-size:26px}"+
+".uHero{background:linear-gradient(135deg,#1a1033,#4c1d95 55%,#b45309);color:#fff;border:none!important;border-radius:26px;padding:24px;box-shadow:0 18px 40px #4c1d9544}"+
+".uHero h3{font-size:22px;margin:0 0 8px}.uHero p{line-height:1.9}"+
+".uStats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}"+
+".uStat{background:#ffffff22;border:1px solid #ffffff44;border-radius:16px;padding:10px 14px;font-weight:900}"+
+".uGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 16px}"+
+".uTile{border:none;border-radius:22px;padding:20px 14px;text-align:center;color:#fff;cursor:pointer;box-shadow:0 12px 26px #0003;transition:transform .15s}"+
+".uTile:active{transform:scale(.97)}.uTile .ic{font-size:34px;display:block;margin-bottom:8px}"+
+".uTile b{font-size:16px;display:block}.uTile span{font-size:12px;opacity:.9;font-weight:700;line-height:1.6;display:block;margin-top:4px}"+
+".uT1{background:linear-gradient(135deg,#0f766e,#14b8a6)}.uT2{background:linear-gradient(135deg,#1e3a8a,#3b82f6)}"+
+".uT3{background:linear-gradient(135deg,#312e2b,#57534e)}.uT4{background:linear-gradient(135deg,#9d174d,#ec4899)}"+
+".uT5{background:linear-gradient(135deg,#6d28d9,#a855f7)}.uT6{background:linear-gradient(135deg,#b45309,#f59e0b)}"+
+".uT7{background:linear-gradient(135deg,#065f46,#10b981)}.uT8{background:linear-gradient(135deg,#7c2d12,#ea580c)}"+
+"#ultraBody .card{border-radius:24px;box-shadow:0 10px 28px #0002}"+
+"#ultraBody .planRow{align-items:center;justify-content:space-between}"+
+"#ultraBody textarea{border-radius:14px;padding:12px;border:1px solid var(--line);background:#111827;color:#e5e7eb}"+
+".uLocked .uTile{filter:grayscale(.4);opacity:.85}"+
+"body.ultra-royal header{background:linear-gradient(135deg,#92400e,#f59e0b)!important}"+
+"body.ultra-neon header{background:linear-gradient(135deg,#4c1d95,#06b6d4)!important}"+
+"body.ultra-emerald header{background:linear-gradient(135deg,#064e3b,#10b981)!important}"+
+"body.ultra-royal .cta{background:linear-gradient(135deg,#b45309,#f59e0b)!important}"+
+"body.ultra-neon .cta{background:linear-gradient(135deg,#7c3aed,#06b6d4)!important}"+
+"body.ultra-emerald .cta{background:linear-gradient(135deg,#047857,#10b981)!important}";
+document.head.appendChild(css);
+function ultra(){try{return typeof window.sahbiIsUltra==="function"&&window.sahbiIsUltra()}catch(e){return false}}
+function scrollToId(id){var e=document.getElementById(id);if(e&&e.scrollIntoView)setTimeout(function(){e.scrollIntoView({behavior:"smooth",block:"start"})},80)}
+window.sahbiUltraGo=function(where){
+ if(where==="chess"){show("chessHub");return}
+ if(where==="iq"){show("freeroam");scrollToId("frIq");return}
+ if(where==="coins"){show("home");scrollToId("jokeBal");return}
+ scrollToId(where)};
+var TILES=[
+ ["💻","البرمجة Coding","Python · C++ · JS","uT1","uSecCode"],
+ ["🛡️","الأمن السيبراني","دفاعي · ٥/يوم","uT2","uSecCyber"],
+ ["♟️","الشطرنج Chess","بوت · مدربين · Elo","uT3","chess"],
+ ["🎯","التركيز Focus","قفل لحد 24 ساعة","uT4","uSecFocus"],
+ ["🧠","اختبار IQ","12 سؤال تفكير","uT5","iq"],
+ ["📈","التحليلات","تقدمك بالأرقام","uT6","uSecAnalytics"],
+ ["🏅","الشهادة","تقرير تقدمك","uT7","uSecCert"],
+ ["🎨","الثيمات والإطار","شكل حصري ليك","uT8","uSecThemes"]];
+function gridHtml(locked){
+ return '<div class="uGrid'+(locked?" uLocked":"")+'">'+TILES.map(function(t){
+  return '<button class="uTile '+t[3]+'" onclick="sahbiUltraGo(\''+t[4]+'\')"><span class="ic">'+t[0]+'</span><b>'+t[1]+'</b><span>'+t[2]+'</span></button>'}).join("")+"</div>"}
+var saved={};
+document.addEventListener("input",function(e){
+ if(e.target&&/^(focusHours|focusPin|focusUnlockPin)$/.test(e.target.id))saved[e.target.id]=e.target.value;
+ if(e.target&&e.target.id==="focusTerms")saved.focusTerms=e.target.checked},true);
+function restoreFocus(){
+ ["focusHours","focusPin","focusUnlockPin"].forEach(function(id){
+  var e=document.getElementById(id);
+  if(e&&saved[id]!=null&&e.value!==saved[id])e.value=saved[id]});
+ var t=document.getElementById("focusTerms");
+ if(t&&saved.focusTerms!=null)t.checked=saved.focusTerms}
+setInterval(restoreFocus,300);
+function decorate(){
+ var body=document.getElementById("ultraBody");if(!body)return;
+ if(body.querySelector(".uGrid"))return;
+ var cards=body.querySelectorAll(":scope > .card");
+ if(!ultra()){
+  var d=document.createElement("div");d.innerHTML=gridHtml(true);
+  body.insertBefore(d.firstChild,body.firstChild);
+  body.querySelectorAll(".uTile").forEach(function(b){
+   b.onclick=function(){show("settings");scrollToId("tierCards")}});
+  if(cards[0])cards[0].classList.add("uHero");
+  return}
+ var ids={code:"uSecCode",cyber:"uSecCyber",analytics:"uSecAnalytics",cert:"uSecCert",themes:"uSecThemes"};
+ cards.forEach(function(c,i){
+  var txt=c.textContent||"";
+  if(i===0){c.classList.add("uHero");
+   var a=(typeof window.sahbiUltraAnalytics==="function")?window.sahbiUltraAnalytics():{};
+   var left=(typeof window.sahbiUltraLeft==="function")?window.sahbiUltraLeft:function(){return "?"};
+   var st=document.createElement("div");st.className="uStats";
+   st.innerHTML='<span class="uStat">💻 برمجة فاضل '+left("code")+'/5</span>'+
+    '<span class="uStat">🛡️ أمن فاضل '+left("cyber")+'/5</span>'+
+    '<span class="uStat">🪙 عملاتك '+(a.coins||0)+' · ٥×</span>'+
+    '<span class="uStat">⭐ XP '+(a.xp||0)+'</span>'+
+    '<span class="uStat">🔥 ستريك '+(a.streak||0)+'</span>';
+   c.appendChild(st);return}
+  if(txt.indexOf("البرمجة —")>-1)c.id=ids.code;
+  else if(txt.indexOf("الأمن السيبراني —")>-1)c.id=ids.cyber;
+  else if(txt.indexOf("تحليلات ألترا")>-1)c.id=ids.analytics;
+  else if(txt.indexOf("تقرير شهادة")>-1)c.id=ids.cert;
+  else if(txt.indexOf("ثيمات ألترا")>-1)c.id=ids.themes});
+ var g=document.createElement("div");g.innerHTML=gridHtml(false);
+ if(cards[0]&&cards[0].nextSibling)body.insertBefore(g.firstChild,cards[0].nextSibling);
+ else body.appendChild(g.firstChild);
+ if(!document.getElementById("uSecFocus")){
+  var sec=document.createElement("div");sec.id="uSecFocus";
+  var cyber=document.getElementById(ids.cyber);
+  if(cyber&&cyber.nextSibling)body.insertBefore(sec,cyber.nextSibling);else body.appendChild(sec);
+  var fm=document.getElementById("focusMode");
+  if(!fm){fm=document.createElement("div");fm.id="focusMode"}
+  sec.appendChild(fm);
+  if(typeof window.sahbiRenderFocus==="function")try{window.sahbiRenderFocus()}catch(e){}
+  restoreFocus()}
+ if(!document.getElementById("uCoins")){
+  var a2=(typeof window.sahbiUltraAnalytics==="function")?window.sahbiUltraAnalytics():{};
+  var cc=document.createElement("div");cc.className="card";cc.id="uCoins";
+  cc.innerHTML='<h3>🪙 عملات ألترا ٥×</h3><p style="line-height:1.9">كل عملة تكسبها بتتضرب في <b>٥</b> وانت ألترا. رصيدك دلوقتي: <b>'+(a2.coins||0)+' عملة</b>.</p>'+
+   '<button class="cta" onclick="sahbiUltraGo(\'coins\')">شوف عملاتك والنكت 🪙</button>';
+  body.appendChild(cc)}}
+["sahbiUltraRender","sahbiUltraLang","sahbiUltraOpenLesson","sahbiUltraOpenCyber",
+ "sahbiUltraTheme","sahbiUltraFrame"].forEach(function(name){
+ var orig=window[name];if(typeof orig!=="function"||orig._v55)return;
+ var wrapped=function(){var r=orig.apply(this,arguments);decorate();return r};
+ wrapped._v55=1;window[name]=wrapped});
+if(typeof window.sahbiV48Go==="function"&&!window.sahbiV48Go._v55){
+ var _go=window.sahbiV48Go;
+ window.sahbiV48Go=function(where){
+  if(where==="focus"){show("ultraHub");scrollToId("uSecFocus");return}
+  return _go(where)};
+ window.sahbiV48Go._v55=1}
+if(typeof show==="function"&&!show._v55){var _sh55=show;
+ show=function(p){var r=_sh55(p);if(p==="ultraHub")decorate();return r};
+ show._v55=1;window.show=show}
+function boot(){decorate();setInterval(function(){
+ var p=document.getElementById("ultraHub");
+ if(p&&p.classList.contains("show"))decorate()},800)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.sahbiV55={version:"6.0",decorate:decorate};
 })();
 </script>
 </body></html>
